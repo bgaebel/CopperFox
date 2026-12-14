@@ -28,11 +28,13 @@
   34–54 laut Roadmap (Punkt 7 erstellt, Bewertung F11); Punkt 8: `PySide6-Essentials` 6.12.1
   installiert, `tools/viewer.py` zeigt die vier DA08_CPU-Blätter und das PcbDoc mit Zoom,
   Lagenliste, Klick auf Bauteil (Schaltplan) und Netz-Hervorhebung (Platine); Blatt 0,2–2,7 s,
-  Platine rund 2,9 s bis zur Anzeige, Neuzeichnen unter 0,1 s (Punkt 8 erledigt)
+  Platine rund 2,9 s bis zur Anzeige, Neuzeichnen unter 0,1 s (Punkt 8 erledigt); nach Björns
+  Test: Blatt füllt die Ansicht, Schaltplan-Texte an der richtigen Höhe, Mausrad zoomt genau am
+  Mauszeiger; F11–F14 und F16 beantwortet (A14–A16, E12), `LICENSE` (AGPL-3.0, E4) angelegt
 - **Nächster Schritt:** Björn prüft die geschriebenen PcbDocs in Altium (F10, Pfade in
-  `research/m0.md`) und die Testdateien der Lückenprüfung (F14), bewertet die Lückenliste
-  (F11–F16, vor allem F11: Roadmap neu schätzen); danach M0 Punkt 9 Go/No-Go. Offen bei Punkt 1
-  noch die Installation unter Linux
+  `research/m0.md`), beantwortet F15 (Neuguss in M1), F17 (Roadmap nach Features), F18
+  (Gate-Platinen M2) und entscheidet Go/No-Go (F19, M0 Punkt 9). Linux-Prüfung auf später
+  verschoben (Björn 14.12.2026)
 - **Blockiert durch:** nichts (F10 blockiert nur den Haken an Punkt 4)
 
 ## Offene Fragen
@@ -46,12 +48,15 @@
 | F5 | Altium-Abo: Laufzeit, Kündigungsfrist | Björn | irrelevant für den Plan, kein Termin daraus |
 | F6 | Testdaten im Repository | Björn | entschieden: keine Firmendaten (E8) |
 | F7 | Git im Dropbox-Ordner, `.venv` | Björn | entschieden (E9) |
-| F11 | Lückenliste bewerten (`research/m0-luecken.md`): Die Lücken ergeben rund 65–135 Wochen Teilzeit gegenüber 34–54 in der Roadmap. Roadmap neu schätzen? Vorschläge: M1 in M1a/M1b teilen, M2 auf Gerber/Bohr/PnP/BOM schärfen, M3 anheben oder begrenzen. Grundlage für Go/No-Go (M0 Punkt 9) | Björn | offen |
-| F12 | Welche Ausgaben verlangen Fertiger und Bestücker: Excellon mit klassischen Endungen oder Altiums Gerber-X2-Paket? IPC-2581, ODB++, IPC-D-356, welches Pick-and-Place-Format? Welche drei Platinen gelten für das M2-Gate? | Björn | offen |
-| F13 | Umfang des M3-Gates: DRC nur für Björns Regelsatz (rund 15 Arten) oder alle Regeln? Neuguss gleich Altium heißt gleiche Topologie und Fläche oder deckungsgleich auf 2,5 µm? Darf der DRC Altiums gespeicherten Guss verwenden? | Björn | offen |
-| F14 | Öffnet Altium die Testdateien der Lückenprüfung ohne Meldung? `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\sch\out\e2_move\DA08_CPU.PrjPcb` und `e3_rot` (R306 verschoben/gedreht), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\view3d\moved_U300b.PcbDoc` (U300 verschoben), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\rules\out\DA08_CPU_rules.PcbDoc` (Regel angehängt), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\pour\out\necks_forced.PcbDoc` (Polygon-Record neu geschrieben), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\project\prj_out\DA08_CPU__DA08_CPU.PrjPcb`, `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\project\lib_out\*` (neu angelegte Libraries) | Björn | offen |
-| F15 | Neuguss in M1: Soll CopperFox schon in M1 selbst gießen (`GndFlaechen.pas` der Vorlage gießt neu), oder nach schreibenden Schritten nur warnen und den Guss Altium überlassen? | Björn | offen |
-| F16 | Kommen in künftigen Projekten Varianten, DbLib/Vault-Bauteile, Starrflex oder Plane-Lagen vor? Sonst werden die Lücken dazu zurückgestellt | Björn | offen |
+| F11 | Lückenliste bewerten (`research/m0-luecken.md`): Die Lücken ergeben rund 65–135 Wochen Teilzeit gegenüber 34–54 in der Roadmap. Roadmap neu schätzen? Vorschläge: M1 in M1a/M1b teilen, M2 auf Gerber/Bohr/PnP/BOM schärfen, M3 anheben oder begrenzen. Grundlage für Go/No-Go (M0 Punkt 9) | Björn | erledigt 14.12.2026: „Die Zeitangabe ist mir egal, es dauert wie lange es dauert; wichtig sind die Features“ (E12). Umbau der Roadmap nach Features → F17 |
+| F12 | Welche Ausgaben verlangen Fertiger und Bestücker: Excellon mit klassischen Endungen oder Altiums Gerber-X2-Paket? IPC-2581, ODB++, IPC-D-356, welches Pick-and-Place-Format? Welche drei Platinen gelten für das M2-Gate? | Björn | erledigt 14.12.2026: fast nur Gerber X2 als fertiges Zip; „alles, was im Zip steht, brauche ich“ (A14, 17 Dateien, `research/m0.md`). Gate-Platinen → F18 |
+| F13 | Umfang des M3-Gates: DRC nur für Björns Regelsatz (rund 15 Arten) oder alle Regeln? Neuguss gleich Altium heißt gleiche Topologie und Fläche oder deckungsgleich auf 2,5 µm? Darf der DRC Altiums gespeicherten Guss verwenden? | Björn | erledigt 14.12.2026: Guss muss nicht exakt wie Altium aussehen, sich aber so anfühlen; Verbesserungen erwünscht; Details, wenn die Grundstruktur steht (A15) |
+| F14 | Öffnet Altium die Testdateien der Lückenprüfung ohne Meldung? `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\sch\out\e2_move\DA08_CPU.PrjPcb` und `e3_rot` (R306 verschoben/gedreht), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\view3d\moved_U300b.PcbDoc` (U300 verschoben), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\rules\out\DA08_CPU_rules.PcbDoc` (Regel angehängt), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\pour\out\necks_forced.PcbDoc` (Polygon-Record neu geschrieben), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\project\prj_out\DA08_CPU__DA08_CPU.PrjPcb`, `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\project\lib_out\*` (neu angelegte Libraries) | Björn | erledigt 14.12.2026: „alles passed“ |
+| F15 | Neuguss in M1: Soll CopperFox schon in M1 selbst gießen (`GndFlaechen.pas` der Vorlage gießt neu), oder nach schreibenden Schritten nur warnen und den Guss Altium überlassen? | Björn | offen; Rückfrage Björn 14.12.2026 „Was meinst du mit gießen?“ – erklärt: Kupferflächen (Polygon Pour) nach Änderungen neu berechnen |
+| F16 | Kommen in künftigen Projekten Varianten, DbLib/Vault-Bauteile, Starrflex oder Plane-Lagen vor? Sonst werden die Lücken dazu zurückgestellt | Björn | erledigt 14.12.2026: Starrflex und Flex nicht ausgeschlossen; Varianten, DbLib/Vault und Plane-Lagen vorerst nicht (A16). Altium Part Search → `ideas.md` |
+| F17 | Roadmap nach Features umbauen? Vorschläge 1–8 aus `research/m0-luecken.md` (M1 in M1a „Vorlage ohne DelphiScripts“ und M1b „Update PCB und Libraries“ teilen, ERC aus M1 nehmen, M2 auf das Gerber-X2-Zip schärfen, Konnektivität und Editor-Kern einmal bauen, Doku-Werkzeug einplanen, Altium-Prüfschleife früh), Wochenangaben nur zur Orientierung | Björn | offen |
+| F18 | Welche drei Platinen gelten für das M2-Gate (Gerber-X2-Zip deckungsgleich mit Altium)? Vorschlag: EtherCATConnectBoard (2 Lagen), DA08_CPU-Nutzen aus `DA08_CPU_Probe` (4 Lagen, Nutzen) und eine weitere, für die ein Altium-Zip vorliegt | Björn | offen |
+| F19 | Go/No-Go für M0 (Punkt 9): mit altium-monkey als Lese- und Schreibschicht weiterbauen (Go) oder Grundlage wechseln (No-Go: AltiumSharp oder eigene Schicht)? Grundlage: Punkte 2–8 in `research/m0.md`, Lückenliste | Björn | offen |
 | F10 | Öffnet Altium die mit `apply_routing` geschriebenen PcbDocs (`m0-route\kurz+vias`, `m0-route\del`) ohne Meldung? Bahnen und Vias wie in History v44 bzw. v43? Berechnet Altium Luftlinien und Netzlängen beim Öffnen neu? DRC wie bei v44? | Björn | offen |
 | F9 | Öffnet Altium die mit `apply_job` geschriebenen Blätter (DA08_CPU, _Beispiel) ohne Meldung? Validate wie beim Original? Wie wirken Designator/Comment-Lage und T-Abzweige ohne automatische Junction? | Björn | erledigt 14.12.2026: „Prüfung in Altium bestanden“ |
 | F8 | Öffnet Altium die Rundlauf-Kopien ohne Meldung (auch den neu kodierten Platinenumriss)? Validate, DRC und Netzliste gleich wie im Original? | Björn | erledigt 14.12.2026: „Test in Windows durchgeführt! Alles ohne Fehler.“ |

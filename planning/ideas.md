@@ -26,5 +26,10 @@ Grund überführen und hier abhaken.
       Halbzylinder-Flächen als eine Achse erkennen
 - [ ] Prüfung „Objekte außerhalb der Platine“ (Texte, Pads, Bahnen jenseits des Umrisses) für
       `cfx check`; Anlass: DA08_CPU-Bestückungsdruck nach dem Verkleinern der Platine
+- [ ] Bauteilsuche wie Altiums Manufacturer Part Search: Altiums Suche hängt an Altium 365 und hat
+      keine offene Schnittstelle; möglich wären eigene Abfragen über Octopart/Nexar, DigiKey,
+      Mouser oder LCSC (jeweils mit eigenem API-Schlüssel) – Frage von Björn, 14.12.2026
+- [ ] Viewer: verknüpfte Bilder (Firmenlogo im Schriftfeld) selbst laden; Mindest-Strichbreite
+      1 Pixel wie Altium; Datum/Uhrzeit-Sondertexte im Schriftfeld füllen
 - [ ] Viewer: Lagenfarben aus Altiums Systemeinstellungen oder einer eigenen Farbdatei lesen statt
       fest im Code; aktive Lage nach oben holen wie in Altium

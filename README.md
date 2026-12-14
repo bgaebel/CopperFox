@@ -30,7 +30,6 @@ Open-source schematic, PCB and manufacturing toolchain that works **directly on 
 
 ## License
 
-AGPL-3.0-or-later (required by the altium-monkey dependency). The `LICENSE` file is added when the
-GitHub repository is created.
+AGPL-3.0-or-later (required by the altium-monkey dependency), see [`LICENSE`](LICENSE).
 
 Altium and Altium Designer are trademarks of Altium LLC. CopperFox is not affiliated with Altium.

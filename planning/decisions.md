@@ -70,3 +70,13 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   STEP-Geometrie mit OpenCascade (OCP).
 - **Grund:** alles in Python, direkte Nutzung von altium-monkey und OpenCascade, Windows und Linux.
 - **Alternative:** Web-Oberfläche (Tauri + TypeScript) – zwei Sprachen, 3D/STEP aufwendiger.
+
+## E12 – Roadmap ohne Zeitvorgabe, gesteuert über Features (14.12.2026)
+
+- **Entscheidung:** Die Wochenangaben der Roadmap sind nur Orientierung; ein Meilenstein ist
+  fertig, wenn sein Gate erfüllt ist, nicht nach Ablauf einer Zeit. Die Lückenliste
+  (`research/m0-luecken.md`) dient als Feature-Liste, nicht als Terminplan.
+- **Grund:** Björn, 14.12.2026: „Die Roadmap ist mir in der Zeitangabe egal … es dauert, wie lange
+  es dauert. Wichtig sind eher die Features.“ Die Schätzung der Lückenliste (rund 65–135 Wochen
+  gegenüber 34–54) ist damit kein Grund für ein No-Go.
+- **Alternative:** Roadmap neu schätzen und Umfang kürzen, bis die Zeit passt – verworfen.

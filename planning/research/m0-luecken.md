@@ -177,6 +177,22 @@ Autoposition), L13, L15, L18, L21 (stille Fehler), L29 (`InLayerClass`), dazu di
 7. **A8 Doku-Werkzeug** (L45) einem Meilenstein zuordnen, z. B. nach M4.
 8. **Altium-Prüfschleife (L12) früh in M1**, solange das Abo läuft (E5).
 
+## Antworten Björn (14.12.2026)
+
+- **Zeit (F11, E12):** Die Wochen sind nur Orientierung; es zählen die Features. Die Liste bleibt
+  als Feature-Liste; die Vorschläge oben zum Umbau der Roadmap sind als F17 offen.
+- **Fertigung (F12, A14):** Gerber X2 als Zip wie Altiums Export (17 Dateien, `research/m0.md`).
+  L23 wird Pflicht für M2; L24, L25, L27 nur bei Bedarf. Gate-Platinen: F18.
+- **Guss und DRC (F13, A15):** nicht deckungsgleich, aber wie Altium in der Wirkung;
+  Verbesserungen erwünscht. L28–L36 bleiben, das Gate wird nach Wirkung statt Byte-Gleichheit
+  formuliert.
+- **Umfang (F16, A16):** Starrflex und Flex möglich (Datenmodell vorhanden, Testplatine fehlt);
+  Varianten (L26), DbLib/Vault und Plane-Lagen im Nutzen (L16) zurückgestellt.
+- **F14:** alle Testdateien in Altium ohne Befund – Bauteile im Schaltplan verschieben/drehen,
+  Bauteil auf der Platine verschieben, Regel anhängen, Polygon-Record neu schreiben, PrjPcb und
+  neue Libraries schreiben funktionieren als Datei. Die Lücken L1–L4 bleiben (fehlende
+  öffentliche Funktionen, private Flags), aber das Format ist auch dort kein Hindernis.
+
 ## Offene Fragen aus der Lückenliste
 
 In `status.md` als F11–F16 übernommen. Weitere Detailfragen (z. B. Regel der Autoposition,

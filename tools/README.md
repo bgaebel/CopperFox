@@ -12,7 +12,7 @@ Developer helper scripts (not part of the package).
 | `make_fab.py` | M0: write Gerber (classic Altium extensions with X2 attributes) and Excellon drill files of a PcbDoc with altium-monkey; `--moment` sets `.Print_Date`. Writes only to `--out`. |
 | `compare_gerber.py` | compare two folders of Gerber/Excellon output geometrically (shapely): layers paired by X2 file function, symmetric difference beyond a tolerance, drill hits one by one. |
 | `step_pick.py` | M0: load STEP models with OpenCascade (OCP), render them off screen with VTK and tap a hole axis and an edge: pixel → triangle → B-rep face → axis or nearest edge. Writes PNGs to `--out`. |
-| `viewer.py` | M0: PySide6 window for a PrjPcb (read only): schematic sheets from altium-monkey's paint IR as SVG, click selects the component; PCB from the board SVG as one Qt item per object with layer list and net highlight. `--screenshots DIR` saves PNGs, clicks with real mouse events and prints timings. |
+| `viewer.py` | M0: PySide6 window for a PrjPcb (read only): schematic sheets from altium-monkey's paint IR as SVG, click selects the component; PCB from the board SVG as one Qt item per object with layer list and net highlight. `--screenshots DIR` saves PNGs, clicks with real mouse events, checks fit on start/resize and wheel zoom/pan (anchor, limits, fractional positions) and prints timings. |
 | `format_diff.py` (planned) | compare two Altium files stream by stream to understand format details |
 
 Example (Windows, venv outside Dropbox):

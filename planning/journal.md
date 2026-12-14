@@ -4,6 +4,38 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, Björns Rückmeldungen zu M0 (F11–F16, Viewer)
+
+1. Björns Antworten eingetragen: F14 bestanden; F11 Zeit egal, Features zählen (E12); F12
+   Gerber-X2-Zip wie Altium (A14); F13 Guss/DRC wie Altium in der Wirkung, Verbesserungen
+   erwünscht (A15); F16 Starrflex/Flex möglich, Varianten/DbLib/Vault/Plane vorerst nicht (A16);
+   Linux später; `CFX_TESTDATA` gesetzt (Benutzervariable, DA08-Elektronik-Ordner). Neu offen:
+   F17 (Roadmap nach Features), F18 (Gate-Platinen M2), F19 (Go/No-Go); F15 erklärt, Antwort
+   offen; F10 weiter offen.
+2. Viewer nach Björns Test korrigiert (`tools/viewer.py`): Blatt füllt die Ansicht (Einpassen ohne
+   grauen Arbeitsbereich), Schaltplan-Texte um die Oberlänge nach unten (QtSvg ignoriert
+   `dominant-baseline`), Mausrad zoomt am Mauszeiger (eigene Rechnung statt Qt-Anker, Szene
+   gepolstert). `--screenshots` prüft Zoom und Verschieben mit echten Mausrad-Ereignissen:
+   höchstens 1 Pixel Abweichung.
+3. Gegenprüfung als Workflow `viewer-verify` (zwei Agenten): Darstellung gleich Altium (Texte im
+   Mittel +1,8 mil); eigentlicher Grund für „Blatt zu klein“ gefunden: Einpassen vor dem Anzeigen
+   (57 % Maßstab). Behoben samt veraltetem Zoom-Anker, fehlender Zoom-Grenze, Verschieben mit
+   Bruchteil-Pixeln, Abbruch bei Texten mit Einheiten, Stauchung 0,06 %. Selbsttest um diese
+   Fälle erweitert; Gegenprobe mit wieder eingebauten Fehlern: alle erkannt.
+4. Altiums Zip `DA08_CPU_Panel_150_Panel_Rev11.zip` gesichtet: 17 Gerber-X2-Dateien, Abgleich mit
+   Punkt 5 in `research/m0.md`; L23 wird für M2 Pflicht.
+5. `LICENSE` angelegt (AGPL-3.0, wortgleich aus altium-monkeys Paket, MD5 eb1e6478…; E4),
+   README verweist darauf.
+6. Geändert: `tools/viewer.py`, `LICENSE`, `README.md`, `planning/status.md`,
+   `planning/requirements.md`, `planning/decisions.md`, `planning/roadmap.md`,
+   `planning/research/m0.md`, `planning/research/m0-luecken.md`, `planning/ideas.md`, dieses
+   Journal.
+
+7. Sieben gemergte M0-Branches gelöscht (Björn, Punkt 14).
+8. Committet (Branch `m0-feedback`, per Fast-Forward nach `main`) und `main` nach GitHub gepusht.
+
+**Nächster Schritt:** Björn testet den Viewer erneut; F10, F15, F17, F18, F19.
+
 ## 14.12.2026 – Claude Code, M0 Punkt 8 (PySide6-Durchstich)
 
 1. Render-Wege aus der Lückenprüfung (`m0-gaps\view3d`) übernommen: Schaltplan → SVG/Paint-IR
