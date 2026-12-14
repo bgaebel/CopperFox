@@ -19,8 +19,11 @@ plus Pilotprojekt. M2/M3 und M4 können sich überlappen.
 ## M0 im Detail
 
 - [ ] altium-monkey installieren (Windows und Linux), Version festhalten
+      – Windows erledigt 14.12.2026 (2026.11.26), Linux offen
 - [ ] Rundlauf mit DA08_CPU und _Beispiel: jede SchDoc, PcbDoc, SchLib, PcbLib lesen und unverändert
       schreiben; in Altium öffnen, Validate, DRC und Netzliste vergleichen
+      – Lesen/Schreiben und Netzlisten-Vergleich erledigt 14.12.2026 (`tools/roundtrip.py`,
+      `research/m0.md`), Prüfung in Altium offen (Björn)
 - [ ] `_Beispiel/job.txt` direkt in SchDocs schreiben, mit dem Ergebnis von `PlaceFromNetlist`
       vergleichen (`verify_sheets.py`)
 - [ ] eine `routing_kurz.txt` direkt ins PcbDoc schreiben, Ergebnis gegen `RouteOnPcb` vergleichen

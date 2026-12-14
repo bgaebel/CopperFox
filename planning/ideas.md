@@ -12,3 +12,5 @@ Grund überführen und hier abhaken.
 - [ ] Übergangslösung bis M1: DelphiScripts per Altium-Kommandozeile starten, damit Claude schon jetzt
       ausführen kann (nur falls M1 sich verzögert)
 - [ ] Visueller Vergleich zweier Revisionen (Schaltplan und PCB) als Bild-Diff
+- [ ] `roundtrip.py --reencode` auch für SchDoc/SchLib (Records aus den Objekten statt aus den
+      gespeicherten Feldern zusammensetzen), um den Schaltplan-Encoder ohne Änderung zu prüfen

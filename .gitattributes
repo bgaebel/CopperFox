@@ -1,2 +1,13 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Altium and CAD files: never touch line endings or contents (any letter case)
+*.[Ss][Cc][Hh][Dd][Oo][Cc]  binary
+*.[Pp][Cc][Bb][Dd][Oo][Cc]  binary
+*.[Ss][Cc][Hh][Ll][Ii][Bb]  binary
+*.[Pp][Cc][Bb][Ll][Ii][Bb]  binary
+*.[Ii][Nn][Tt][Ll][Ii][Bb]  binary
+*.[Pp][Rr][Jj][Pp][Cc][Bb]  -text
+*.[Oo][Uu][Tt][Jj][Oo][Bb]  -text
+*.[Ss][Tt][Ee][Pp]          -text
+*.[Ss][Tt][Pp]              -text

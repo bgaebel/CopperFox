@@ -24,6 +24,9 @@ auf Altium-Dateien (Altium-Format bleibt Master). Das Repository enthält Planun
   (Umgebungsvariable `CFX_TESTDATA`), nie committen.
 - **Altium nicht dekompilieren.** Lücken im Dateiformat nur durch Vergleich eigener Dateien
   klären (`tools/format_diff.py`, geplant).
+- **Jeden Arbeitsschritt dokumentieren** (Vorgabe Björn, 14.12.2026): laufend, nicht erst am Ende,
+  in `planning/journal.md` (neueste Session oben; Schritte, geänderte Dateien, A/E/F-Verweise,
+  nächster Schritt). Nichts gilt als erledigt, was nicht im Projektordner steht.
 - **Am Ende jeder Session** den Block „Stand“ in `planning/status.md` aktualisieren: Meilenstein,
   erledigt, nächster Schritt, offene Fragen.
 

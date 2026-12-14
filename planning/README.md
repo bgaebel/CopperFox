@@ -7,6 +7,7 @@ der Claude-Doc-Projektplan (https://claude.ai/artifact/3dbb9RX1opPP8L9cWYeKjc) i
 | Datei / Ordner | Inhalt | Wann ändern |
 | --- | --- | --- |
 | `status.md` | Block „Stand“: Meilenstein, erledigt, nächster Schritt, offene Fragen | am Ende jeder Session |
+| `journal.md` | Arbeitsprotokoll: jeder Schritt jeder Session, neueste oben | laufend während der Session |
 | `requirements.md` | Anforderungen A1, A2, … | wenn du etwas festlegst |
 | `decisions.md` | Entscheidungen E1, E2, … mit Begründung und Alternativen | bei jeder Entscheidung |
 | `roadmap.md` | Meilensteine M0–M8, Gates, Aufwand, Status | bei Fortschritt oder Planänderung |
