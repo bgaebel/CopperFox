@@ -3,40 +3,22 @@
 ## Stand
 
 - **Datum:** 14.12.2026
-- **Meilenstein:** M0 Machbarkeit – abgeschlossen 14.12.2026 mit Go (E14); nächster: M1a
-- **Erledigt:** Projektplan, Anforderungen A1–A13, Entscheidungen E1–E11, Name CopperFox,
-  Ordnerstruktur, GitHub-Repository https://github.com/bgaebel/CopperFox (privat),
-  `.gitattributes`; M0: altium-monkey 2026.11.26 unter Windows installiert, Rundlauf
-  `tools/roundtrip.py` mit _Beispiel und DA08_CPU (30 Dateien) byte-gleich, in Altium ohne Fehler
-  (Punkt 2 erledigt); Punkt 3: `tools/apply_job.py` schreibt die `job.txt` von _Beispiel und
-  DA08_CPU ohne Altium, Netzlisten gleich, `verify_sheets.py` OK, Prüfung in Altium bestanden
-  (Punkt 3 erledigt); Abweichungen nur optisch (Autoposition der Texte, automatische Junctions,
-  Blattnummer; `research/m0.md`); Punkt 4: `tools/apply_routing.py` legt `routing_kurz.txt`
-  und `routing_vias.txt` von DA08_CPU ohne Altium, gegen die Altium-Stände aus der History
-  verglichen (`tools/compare_pcb.py`): Bahnen byte-gleich, Vias gleich bis auf ihre GUID, Löschen
-  geprüft; offen sind nur abgeleitete Daten (Luftlinien, Netzlängen, Bohr-/Via-Cache);
-  Punkt 5: `tools/make_fab.py` und `tools/compare_gerber.py` – Gerber und Bohrdaten aus
-  altium-monkey gegen Altiums Ausgabe (EtherCATConnectBoard, DA08_CPU-Nutzen aus `DA08_CPU_Probe`):
-  Einzelplatinen auf allen Lagen innerhalb 2,5 µm gleich, alle Bohrungen gleich; beim Nutzen
-  fehlen die Innenlagen der eingebetteten Platine, dazu `.Layer_ID` und Datumsformat (Punkt 5
-  erledigt); Punkt 6: `cadquery-ocp` 8.0.1.1.0 und `vtk` 9.6.2 installiert, 46 STEP-Modelle
-  aus vier DA08_CPU-Libraries byte-gleich ausgelesen und geladen, `tools/step_pick.py` tippt
-  Kante (46/46) und Bohrungsachse (8 von 8 Modellen mit sichtbarer Bohrung) an (Punkt 6 erledigt);
-  Punkt 7: Lückenliste `research/m0-luecken.md` (47 Lücken, aus 124 gegengeprüften Einzelbefunden):
-  Dateiformat kein Hindernis, aber altium-monkey ist kein Bearbeitungs- und Rechenkern (Löschen,
-  Verschieben, Update PCB, Repour, DRC, Konnektivität, Undo fehlen); rund 65–135 Wochen statt
-  34–54 laut Roadmap (Punkt 7 erstellt, Bewertung F11); Punkt 8: `PySide6-Essentials` 6.12.1
-  installiert, `tools/viewer.py` zeigt die vier DA08_CPU-Blätter und das PcbDoc mit Zoom,
-  Lagenliste, Klick auf Bauteil (Schaltplan) und Netz-Hervorhebung (Platine); Blatt 0,2–2,7 s,
-  Platine rund 2,9 s bis zur Anzeige, Neuzeichnen unter 0,1 s (Punkt 8 erledigt); nach Björns
-  Test: Blatt füllt die Ansicht, Schaltplan-Texte an der richtigen Höhe, Mausrad zoomt genau am
-  Mauszeiger; F11–F14 und F16 beantwortet (A14–A16, E12), `LICENSE` (AGPL-3.0, E4) angelegt;
-  F10 bestanden, Go (F19, E14), Repour schon in M1 (F15, E15), Roadmap nach Features umgebaut
-  mit M1a/M1b (F17), Altium-Fachbegriffe englisch (E13); M2-Gate-Platinen gewählt (F18):
-  EtherCATConnectBoard, DA08_CPU-Nutzen, DA08_AnalogBoard-Nutzen Rev40; Plane-Lagen in M2 (F20, A17)
-- **Nächster Schritt:** M1a beginnen: Paket `src/copperfox/` mit Anpassungsschicht um altium-monkey, `cfx`-Gerüst und
-  automatische Prüfschleife in Altium (L14, L10, L12). Linux-Prüfung auf später verschoben
-- **Blockiert durch:** nichts
+- **Meilenstein:** M1a Vorlage ohne DelphiScripts – in Arbeit (M0 abgeschlossen 14.12.2026, Go, E14)
+- **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
+  `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
+  Paket `src/copperfox/` mit `cfx` (`python -m copperfox`), Schreibschutz `guard.py` (L11:
+  Snapshot in Git oder Kopie, alles oder nichts, Altium-Prüfung), Anpassungsschicht
+  `io/pcb.py` (L14, Löschen von Bahnen/Vias L1), Übergabedateien `io/handoff.py`.
+  Befehle: `cfx pcb route` (ersetzt RouteOnPcb.pas; gegen Altium-History gleich) und
+  `cfx sch apply-job` (ersetzt PlaceFromNetlist.pas; Harness-Fehler aus M0 behoben). Zwei
+  unabhängige Prüfungen, alle bestätigten Befunde behoben; 43 Tests grün (3 mit
+  `CFX_TESTDATA`). Einrichtung für andere Rechner/Instanzen: `docs/development.md`.
+- **Nächster Schritt:** `cfx pcb millpath` (FraesKontur, nur öffentliche API), dann
+  `cfx lib create-parts`/`normalize`, `cfx pcb place` (Bauteil verschieben, L2/L4, Flip-Map),
+  `cfx pcb pour-gnd` mit Repour (L1, L4, L28–L30, L35), L7, `cfx mcp`. Danach Prüfschleife in
+  Altium (F21) und Umstellung der Vorlage (L9, in einer Session im Vorlagen-Repo).
+  Linux-Prüfung auf später verschoben
+- **Blockiert durch:** nichts; F21 und F22 brauchen Björn
 
 ## Offene Fragen
 
@@ -62,3 +44,5 @@
 | F9 | Öffnet Altium die mit `apply_job` geschriebenen Blätter (DA08_CPU, _Beispiel) ohne Meldung? Validate wie beim Original? Wie wirken Designator/Comment-Lage und T-Abzweige ohne automatische Junction? | Björn | erledigt 14.12.2026: „Prüfung in Altium bestanden“ |
 | F8 | Öffnet Altium die Rundlauf-Kopien ohne Meldung (auch den neu kodierten Platinenumriss)? Validate, DRC und Netzliste gleich wie im Original? | Björn | erledigt 14.12.2026: „Test in Windows durchgeführt! Alles ohne Fehler.“ |
 | F20 | Plane-Lagen: In F16 „vorerst nicht“ – aber DA08_AnalogBoard und DA08_PowerSupply haben negative Plane-Lagen, und sie stehen in deren Gerber-Zip. Gelten Plane-Lagen damit doch für M2 (Gate-Platine AnalogBoard), oder bleibt es bei „vorerst nicht“ (dann BridgeExcitation als dritte Gate-Platine)? | Björn | erledigt 14.12.2026: „Ja, Planes in M2“ (A17); AnalogBoard bleibt Gate-Platine |
+| F21 | Erster Lauf der Prüfschleife in Altium (L12): Altium per Kommandozeile ein Prüfskript ausführen lassen (`X2.EXE -RScriptingSystem:RunScriptFile(...)`, ungetestet), dann Validate und DRC über ein OutJob, das Björn einmal speichert. Nur mit Björn am Rechner (Anmeldung, eine Instanz, Dialoge). Wann? | Björn | offen |
+| F22 | `pip install -e .` braucht setuptools aus PyPI (Download). Erlauben, damit `cfx.exe` in der venv liegt? Bis dahin `python -m copperfox` über eine `.pth`-Datei (`docs/development.md`) | Björn | offen |

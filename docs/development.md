@@ -1,0 +1,64 @@
+# Development setup
+
+How to get a working environment on a new machine or in a new Claude session.
+
+## Python environment
+
+The venv lives **outside** the Dropbox folder (E9), e.g. `%USERPROFILE%\.venvs\copperfox`.
+
+```powershell
+py -3.13 -m venv "$env:USERPROFILE\.venvs\copperfox"
+& "$env:USERPROFILE\.venvs\copperfox\Scripts\python.exe" -m pip install `
+    altium-monkey==2026.11.26 shapely==2.1.2 ruff==0.17.7 `
+    PySide6-Essentials==6.12.1 cadquery-ocp==8.0.1.1.0
+```
+
+`cadquery-ocp` pulls in `vtk` 9.6.2 and `matplotlib`. Versions as tested on 14.12.2026;
+altium-monkey is pinned on purpose (its internals are wrapped in `src/copperfox/io/`, gap L14).
+
+Make the package importable without building it (no setuptools in the venv yet): put a file
+`copperfox-dev.pth` into the venv's `Lib\site-packages` that holds the absolute path of this
+repository's `src` folder. Then:
+
+```powershell
+& "$env:USERPROFILE\.venvs\copperfox\Scripts\python.exe" -m copperfox version
+```
+
+Alternatively `pip install -e .` (needs setuptools from PyPI) installs the `cfx` command.
+
+## Test data
+
+- `CFX_TESTDATA`: folder with the DA08 electronics projects (company data, never committed),
+  e.g. `...\Dropbox\_Entwicklung\Projekte\Verstaerker\DA08\Elektronik`. Tests that replay real
+  projects are skipped without it.
+- `CFX_TEMPLATE` (optional): the Altium project template folder; by default it is looked up in
+  the same Dropbox folder (`_Entwicklung\Elektronik\Altium-Projekt-Vorlage`).
+- Scratch output goes to `%USERPROFILE%\CopperFox-work\` (outside repository and Dropbox).
+
+## Checks
+
+```powershell
+& "$env:USERPROFILE\.venvs\copperfox\Scripts\ruff.exe" check src tests
+& "$env:USERPROFILE\.venvs\copperfox\Scripts\ruff.exe" format --check src tests
+& "$env:USERPROFILE\.venvs\copperfox\Scripts\python.exe" -m unittest discover -s tests
+```
+
+## Commands so far
+
+| Command | Replaces | Writes |
+| --- | --- | --- |
+| `cfx sch apply-job <job.txt> [--blank SCHDOC] [--force] [--out DIR] [--allow-altium]` | `PlaceFromNetlist.pas` | the sheets named in the job, `job.log` |
+| `cfx pcb route <routing_*.txt>... [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `RouteOnPcb.pas` | the PcbDoc, `<routing>.log` per file |
+
+Exit codes: 0 no errors, 1 line errors (files still written, as the DelphiScripts did),
+2 input refused, 3 refused by the write protection. Writes in place go through
+`copperfox.guard.WriteSession` (snapshot first, all or nothing, decision E18); `--out` writes a
+copy and is refused when it points into a source folder.
+
+## Where to continue
+
+Read `planning/status.md` (block "Stand") first, then the top entry of `planning/journal.md`.
+The M1a plan per DelphiScript is in `planning/research/m1a.md`; gap numbers (L…) refer to
+`planning/research/m0-luecken.md`. Analysis notes of the template scripts (port plans with
+line references) are in `planning/research/m1a-analyse.md`, an extract of the full analysis
+digest that stays outside the repository (`%USERPROFILE%\CopperFox-work\m1a-understand\`).

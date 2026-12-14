@@ -1,6 +1,8 @@
 # tools
 
-Developer helper scripts (not part of the package).
+Developer helper scripts (not part of the package). `apply_job.py` and `apply_routing.py` are the
+M0 prototypes; use `cfx sch apply-job` and `cfx pcb route` instead (they write in place behind
+the write protection, or with `--out` into a copy).
 
 | Script | Purpose |
 | --- | --- |

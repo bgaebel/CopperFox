@@ -1,0 +1,36 @@
+[project]
+name = "copperfox"
+version = "0.1.0.dev0"
+description = "Schematic, PCB and manufacturing toolchain working directly on Altium Designer files"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    # Pinned on purpose (gap L14): CopperFox reaches into a few internals of this library,
+    # all wrapped in copperfox.io. Raise the pin only after the round-trip tests pass.
+    "altium-monkey==2026.11.26",
+    "shapely>=2.1",
+]
+
+[project.optional-dependencies]
+gui = ["PySide6-Essentials>=6.12"]
+step = ["cadquery-ocp>=8.0", "vtk>=9.6"]
+
+[project.scripts]
+cfx = "copperfox.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "RUF"]

@@ -3,7 +3,8 @@
 Open-source schematic, PCB and manufacturing toolchain that works **directly on Altium Designer files**
 (SchDoc, PcbDoc, SchLib, PcbLib, PrjPcb) – no Altium installation, no login, Windows and Linux.
 
-> Status: planning (milestone M0, feasibility). No usable code yet.
+> Status: milestone M1a (replace the Altium template's DelphiScripts). First commands:
+> `cfx sch apply-job`, `cfx pcb route`. Setup: [`docs/development.md`](docs/development.md).
 
 ## Goals
 
@@ -16,7 +17,8 @@ Open-source schematic, PCB and manufacturing toolchain that works **directly on 
 
 ## Command line
 
-`cfx` (planned), e.g. `cfx schematic`, `cfx route`, `cfx fab`, `cfx docs`.
+`cfx sch apply-job`, `cfx pcb route` (more to come: `cfx pcb place`, `cfx pcb millpath`,
+`cfx pcb pour-gnd`, `cfx lib …`, `cfx fab`, `cfx docs`).
 
 ## Repository layout
 

@@ -1,0 +1,144 @@
+"""``cfx pcb …``: board commands that replace the template's PCB DelphiScripts."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from copperfox.commands._output import InputError, check_out, write_copy
+from copperfox.guard import WriteSession
+from copperfox.io.handoff import HandoffError, log_path, read_lines
+from copperfox.io.pcb import PcbSession
+from copperfox.pcb.route import Router
+
+
+def register(subparsers: argparse._SubParsersAction) -> None:
+    """Add ``cfx pcb`` and its sub-commands."""
+    pcb = subparsers.add_parser("pcb", help="edit a PcbDoc")
+    commands = pcb.add_subparsers(dest="pcb_command", metavar="COMMAND", required=True)
+
+    route = commands.add_parser(
+        "route",
+        help="apply routing_*.txt files (replaces RouteOnPcb.pas)",
+        description="Apply routing files of the Altium project template to a PcbDoc. Writes the "
+        "PcbDoc in place (with a snapshot first) and <file>.log next to each routing file.",
+    )
+    route.add_argument("routing", nargs="+", type=Path, help="routing files, applied in order")
+    add_common(route)
+    route.set_defaults(func=run_route)
+
+
+def add_common(parser: argparse.ArgumentParser) -> None:
+    """Options shared by the commands that write a PcbDoc."""
+    parser.add_argument(
+        "--pcb", type=Path, help="PcbDoc to edit (default: the only PcbDoc next to the input)"
+    )
+    parser.add_argument(
+        "--out", type=Path, help="write the PcbDoc and logs into this folder instead (a copy)"
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="apply even if the input looks wrong (name, folder, older than the PcbDoc)",
+    )
+    parser.add_argument(
+        "--allow-altium",
+        action="store_true",
+        help="write although Altium runs (only if the PcbDoc is closed in Altium)",
+    )
+
+
+def find_pcb(inputs: list[Path], given: Path | None) -> Path:
+    """The PcbDoc to edit: the given one, or the only PcbDoc next to the first input."""
+    if given is not None:
+        if not given.is_file():
+            raise InputError(f"PcbDoc not found: {given}")
+        return given.resolve()
+    folder = inputs[0].resolve().parent
+    found = sorted(folder.glob("*.PcbDoc"))
+    if len(found) != 1:
+        names = ", ".join(p.name for p in found) or "none"
+        raise InputError(f"choose the PcbDoc with --pcb (found in {folder}: {names})")
+    return found[0]
+
+
+def check_inputs(inputs: list[Path], pcb: Path, force: bool) -> None:
+    """The checks RouteOnPcb.pas asked about: file name, folder and age against the PcbDoc."""
+    for path in inputs:
+        if not path.is_file():
+            raise InputError(f"input not found: {path}")
+        log = log_path(path).resolve()
+        if log == path.resolve() or log == pcb:
+            raise InputError(f"the log of {path.name} would replace {log.name}")
+        if force:
+            continue
+        name = path.name.upper()
+        if not (name.startswith("ROUTING_") and name.endswith(".TXT")):
+            raise InputError(
+                f"{path.name} is not a routing file (routing_*.txt); reports such as "
+                "gnd_flaechen.txt contain nothing to place (use --force to apply anyway)"
+            )
+        if path.resolve().parent != pcb.parent:
+            raise InputError(
+                f"{path.name} is not in the folder of {pcb.name} (use --force to apply anyway)"
+            )
+        if path.stat().st_mtime < pcb.stat().st_mtime:
+            raise InputError(
+                f"{path.name} is older than {pcb.name}; it probably no longer fits the board. "
+                "Run the Python tool again (tools/schritt.py) or use --force."
+            )
+
+
+def run_route(args: argparse.Namespace) -> int:
+    """Apply routing files; exit 0 if every line applied, 1 on line problems."""
+    try:
+        pcb = find_pcb(args.routing, args.pcb)
+        check_inputs(args.routing, pcb, args.force)
+        folders = sorted({pcb.parent, *(p.resolve().parent for p in args.routing)})
+        check_out(args.out, folders)
+        inputs = [(path, read_lines(path)) for path in args.routing]
+        logs_named = [log_path(path).resolve() for path in args.routing]
+        if len(set(logs_named)) != len(logs_named):
+            raise InputError("the same routing file is given twice")
+    except (InputError, HandoffError) as exc:
+        print(f"cfx pcb route: {exc}", file=sys.stderr)
+        return 2
+    try:
+        session = PcbSession.open(pcb)
+    except Exception as exc:  # altium-monkey raises various errors on unreadable files
+        print(f"cfx pcb route: cannot read {pcb.name}: {exc}", file=sys.stderr)
+        return 2
+    router = Router(session)
+    logs: list[tuple[Path, str]] = []
+    problems = 0
+    for path, lines in inputs:
+        result = router.apply(lines)
+        problems += result.problems
+        logs.append((log_path(path), "\n".join(result.log) + "\n"))
+        print(
+            f"{path.name}: {result.summary()}"
+            + (f" {result.problems} problems" * bool(result.problems))
+        )
+    data = session.to_bytes()
+    if args.out is not None:
+        crlf = [(log.name, text.replace("\n", "\r\n").encode("utf-8")) for log, text in logs]
+        try:
+            written = write_copy(args.out, [*crlf, (pcb.name, data)], "pcb route --out")
+        except InputError as exc:
+            print(f"cfx pcb route: {exc}", file=sys.stderr)
+            return 2
+        print(f"written: {written[-1]}")
+    else:
+        targets = [log for log, _ in logs] + [pcb]
+        others = [f for f in folders if f != pcb.parent]  # inputs elsewhere (only with --force)
+        with WriteSession(
+            pcb.parent, targets, "pcb route", allow_altium=args.allow_altium, extra_roots=others
+        ) as write:
+            for log, text in logs:  # logs first: schritt.py expects the PcbDoc to be newer
+                write.write_text(log, text)
+            write.write_bytes(pcb, data)
+        for snapshot in write.snapshots:
+            print(snapshot.describe())
+        print(f"written: {pcb}")
+    return 0 if problems == 0 else 1

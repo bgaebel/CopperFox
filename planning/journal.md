@@ -4,6 +4,71 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, M1a begonnen: Paket-Gerüst und Schreibschutz
+
+1. Analyse als Workflow `m1a-understand` gestartet: DelphiScripts der Vorlage (was sie tun,
+   welche Eingabe, was altium-monkey davon kann), Altium per Kommandozeile für die Prüfschleife
+   (L12), Bearbeitungs-Prototypen aus der Lückenprüfung, Ablauf und Selbsttest der Vorlage;
+   ein Kritiker prüft die Ergebnisse gegen. Ausgaben nur in `CopperFox-work\m1a-understand\`.
+2. Paket-Gerüst: `pyproject.toml` (altium-monkey auf 2026.11.26 festgenagelt, L14; Befehl `cfx`),
+   `src/copperfox/` mit `cli.py` (Unterbefehle aus `copperfox.commands`), `cfx version`.
+   Ohne Build-Backend in der venv vorerst als Entwicklungspfad (`copperfox-dev.pth` in der venv,
+   Aufruf `python -m copperfox`); `pip install -e .` bräuchte einen Download (setuptools).
+3. Schreibschutz `src/copperfox/guard.py` (L11): Ziele nur im Projektordner, gesperrte Dateien
+   und laufendes Altium werden abgelehnt (abschaltbar), Sicherung vorher als Git-Snapshot unter
+   `refs/cfx/snapshots/` (Branch, Index, Arbeitsbaum unberührt) oder als Kopie in
+   `.cfx/backup/`, Schreiben über Temp-Dateien erst am Ende. Zustände als Enum. 8 Tests
+   (`tests/test_guard.py`, unittest) grün, ruff sauber.
+4. Analyse ausgewertet (`research/m1a.md`): Befehlsschema `cfx sch|pcb|lib|altium …` (E16),
+   Reihenfolge Fundament → `cfx pcb route` → Prüfschleife → übrige Skripte; L29, L35 und die
+   Mech-Lagenpaare aus L6 kommen nach M1a (E17, `roadmap.md`).
+5. Schreibschutz erweitert: zweiter Schreib-Ordner (Libraries), Dateizeiten steigen in
+   Schreibreihenfolge (Log nie neuer als das danach geschriebene PcbDoc, sonst meldet
+   `schritt.py` „geladen, nicht gespeichert“), `write_text` mit Windows-Zeilenenden.
+6. Anpassungsschicht: `io/handoff.py` (Übergabedateien: UTF-8 oder cp1252, `#`, Log-Pfad),
+   `io/pcb.py` (`PcbSession`: einziger Ort mit altium-monkey-Interna – Builder, Löschen mit
+   PrimitiveGuids-Zeile, Korrektur der GUID-Tabelle nach reinem Löschen, Via-Vorgaben).
+7. `cfx pcb route` (`pcb/route.py`, `commands/pcb.py`) ersetzt `RouteOnPcb.pas`: schreibt das
+   PcbDoc an Ort und Stelle hinter dem Schreibschutz, `<routing>.log` daneben vor dem PcbDoc,
+   Startprüfungen wie das Skript (Name, Ordner, Alter; `--force`), `--out` für eine Kopie,
+   `--allow-altium`; leeres Netz = ohne Netz ohne Fehler. Gegen History v40→v41 und v43→v44
+   von DA08_CPU: Bahnen und Vias gleich wie Altium.
+8. `cfx sch apply-job` (`sch/apply_job.py`, `commands/sch.py`) ersetzt `PlaceFromNetlist.pas`:
+   Blätter an Ort und Stelle, `job.log` neben der Job-Datei, gefüllte Blätter werden abgelehnt
+   (doppelte Bauteile; `--blank`/`--force`). Harness-Fehler des M0-Werkzeugs behoben (Connector
+   erst nach seinen HENTRY-Zeilen einfügen): DA08_CPU_Probe 0 statt 32 Fehler, Harness-Objekte
+   gleich wie Altiums Blätter; Schrift/Farbe der Harness Entries und Linienbreite übernommen.
+   DA08_CPU: Netzliste gleich wie mit dem M0-Werkzeug (F9).
+9. Tests: 24 (`test_guard`, `test_pcb_route`, `test_sch_apply_job`), davon 3 mit
+   `CFX_TESTDATA` gegen DA08-Daten; alle grün, ruff sauber. Unabhängige Prüfung als Workflow
+   `m1a-review` gestartet (Ausgaben nur in `CopperFox-work\m1a-review\`).
+10. Prüfergebnis: 20 Befunde, 18 bestätigt, 2 widerlegt. Behoben (E18): Schreiben „alles oder
+    nichts“ mit Rückbau; Git-Snapshot nur für verfolgte Dateien, Rest als Kopie in `.cfx`
+    (ignoriert sich selbst; vorher landete jede PcbDoc-Fassung im Repo); Blob-Vergleich statt
+    `git status`; unklarer Altium-Zustand = Ablehnung; `--out` im Quellordner abgelehnt;
+    Name `routing_*.txt` streng; UTF-16 und Binärdateien erkannt; unbekannte Routing-Zeilen
+    als Fehler; `--force` mit Routing-Datei aus anderem Ordner schreibt das Log dort; unlesbare
+    Blätter/PcbDocs ohne Absturz; gefülltes Blatt an allen platzierten Objekten erkannt (nicht
+    nur Bauteile); Harness-Type mit Systemschrift und Farbe. Tests jetzt 36, alle grün.
+    Zweite Prüfung `m1a-recheck` gestartet (Korrekturen und neue Fehler).
+11. Zweite Prüfung: Korrekturen halten bis auf Randfälle, die behoben sind: `--out` als Alias
+    des Quellordners (`\\?\`, UNC, Kurzname, Junction) wird über die Dateiidentität erkannt;
+    `--out` schreibt jetzt ebenfalls über den Schreibschutz (alles oder nichts, gleiche Namen
+    abgelehnt); Dateien mit `--skip-worktree`/`--assume-unchanged` werden kopiert, wenn der
+    Git-Snapshot sie nicht enthält; misslingt der Rückbau, nennt die Meldung die betroffenen
+    Dateien; gesperrte Temp-Dateien bringen den Abbruch nicht mehr zum Absturz; der
+    Sicherungsordner ignoriert sich selbst (`.cfx/backup/.gitignore`); UTF-16 mit kaputtem BOM
+    und NUL-Bytes werden abgelehnt; Log, das die Eingabe ersetzen würde, abgelehnt; `--out` in
+    den Ordner eines abgelehnten Blatts abgelehnt. 43 Tests grün.
+12. Übergabe für andere Instanzen: `docs/development.md` (venv, Pakete, `.pth`, Testdaten,
+    Prüfbefehle, Befehle), README auf M1a, `.cfx/` in `.gitignore`, Portierpläne der
+    Analyse in `research/m1a-analyse.md`; Status mit F21 (Prüfschleife mit Björn) und F22
+    (`pip install -e .`). Auf Björns Wunsch committet (Branch `m1a-route-job`, nach `main`
+    übernommen, nicht gepusht).
+
+**Nächster Schritt:** `cfx pcb millpath` (FraesKontur), danach Libraries-Befehle,
+`cfx pcb place`, Repour; Prüfschleife in Altium (L12) nur zusammen mit Björn.
+
 ## 14.12.2026 – Claude Code, M0 abgeschlossen (Go), Roadmap nach Features
 
 1. Björns Antworten: F10 bestanden, F15 Repour schon in M1 (E15), F17 Roadmap umbauen, F19 Go

@@ -113,3 +113,54 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
 - **Folge:** Repour (L28) und Konnektivität (L30) wandern von M3 nach M1a; M3 behält DRC und den
   Feinschliff des Pours (L34–L36).
 
+## E16 – cfx-Befehle für die Übergaben der Vorlage (14.12.2026)
+
+- **Entscheidung:** Je DelphiScript der Vorlage ein Befehl mit derselben Eingabedatei:
+  `cfx sch apply-job` (PlaceFromNetlist), `cfx pcb place` (PlaceOnPcb), `cfx pcb route`
+  (RouteOnPcb), `cfx pcb pour-gnd` (GndFlaechen), `cfx pcb millpath` (FraesKontur),
+  `cfx lib create-parts` (CreateLibParts), `cfx lib normalize` (NormalizeLibParams); dazu
+  `cfx altium check` (L12), `cfx doctor`, `cfx mcp` (L10).
+  Die Befehle schreiben standardmäßig direkt in die Projektdatei (über den Schreibschutz,
+  `guard.py`), `--out DIR` schreibt eine Kopie. Das Protokoll `<eingabe>.log` liegt wie bei den
+  .pas neben der Eingabe, auf Englisch, und wird vor der Altium-Datei geschrieben, damit
+  `schritt.py` die Stufe als geladen und gespeichert erkennt (Dateizeiten). Exit-Code 0 ohne
+  Fehler, 1 bei Zeilenfehlern, 3 wenn der Schreibschutz ablehnt.
+- **Grund:** Analyse `m1a-understand` (14.12.2026): Die Vorlage liest Protokolle nur über die
+  Dateizeit, nie den Text; so bleibt die Vorlage bis auf den Aufruf unverändert. Die Vorlage
+  ruft `cfx` als Programm auf (eigene venv, E9) und importiert CopperFox nicht.
+- **Alternativen:** deutsche Protokolltexte wie in den .pas (unnötig, kein Werkzeug liest sie);
+  Kopie als Standard wie in M0 (passt nicht zum Ablauf der Vorlage, die in place arbeitet).
+- **Folge:** Der Schreibschutz bekommt eine zweite erlaubte Wurzel für den Libraries-Ordner
+  (`--lib-root`), eine feste Schreibreihenfolge (Protokoll vor PcbDoc) und `--allow-altium`.
+
+## E17 – M1a-Umfang erweitert (14.12.2026)
+
+- **Entscheidung:** M1a enthält zusätzlich L29 (Regel-Scope, z. B. `InLayerClass` für die
+  Abstände am Platinenrand), L35 (Pour zurückschreiben, veralteten Pour erkennen) und aus L6
+  die Spiegel-Tabelle der Mechanical-Lagenpaare (Bauteil auf die Unterseite legen).
+- **Grund:** Ohne sie lassen sich `GndFlaechen.pas` (Repour, E15) und `PlaceOnPcb.pas`
+  (Bauteile unten) nicht ersetzen; das M1a-Gate wäre sonst nicht erreichbar.
+- **Alternativen:** schwächeres Gate ohne Pour und ohne Unterseite (verworfen, E15).
+
+
+## E18 – Schreibregeln der cfx-Befehle (14.12.2026)
+
+- **Entscheidung:**
+  1. Schreiben an Ort und Stelle ist „alles oder nichts“: Scheitert das Einsetzen einer Datei,
+     bekommen die schon ersetzten ihren alten Inhalt zurück (Exit 3).
+  2. Sicherung je Datei: von Git verfolgte Dateien als Snapshot-Ref (nichts, wenn sie dem
+     HEAD gleichen; Vergleich über den Blob, nicht über `git status`), alle anderen als Kopie
+     in `.cfx/backup/<Zeit>/`; `.cfx` ignoriert sich selbst in Git.
+  3. `--out` ist nur für eine Kopie anderswo: ein Ordner gleich dem oder innerhalb des
+     Quellordners wird abgelehnt (Exit 2).
+  4. Kann nicht festgestellt werden, ob Altium läuft, wird abgelehnt wie bei laufendem Altium.
+  5. Ein Blatt bzw. PcbDoc wird auch mit Zeilenfehlern geschrieben (wie die .pas); abgelehnt
+     werden nur unlesbare, schon gefüllte oder nicht gespeicherte Blätter. Exit-Codes: 0 ohne
+     Fehler, 1 Zeilenfehler, 2 abgelehnte Eingabe, 3 Schreibschutz.
+- **Grund:** Unabhängige Prüfung `m1a-review` (14.12.2026): ein halb ersetzter Stand (neues
+  Log, altes PcbDoc) bringt `schritt.py` auf eine falsche Stufe; Kopien jeder PcbDoc-Fassung
+  im Git-Projekt landeten sonst bei jedem Lauf als unversionierte Dateien im Repo; `--out` auf
+  den Projektordner umging den Schreibschutz.
+- **Alternativen:** ein Blatt mit Zeilenfehlern nicht schreiben (strenger, aber anders als die
+  .pas; die Vorlage verlässt sich auf `job.log` mit allen Fehlern auf einmal); Sicherungen
+  außerhalb des Projekts (z. B. im Benutzerprofil; schwerer zu finden).
