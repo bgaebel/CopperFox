@@ -10,11 +10,10 @@
   Snapshot in Git oder Kopie, alles oder nichts, Altium-Prüfung), Anpassungsschicht
   `io/pcb.py` (L14, Löschen von Bahnen/Vias L1), Übergabedateien `io/handoff.py`.
   Befehle: `cfx pcb route` (ersetzt RouteOnPcb.pas; gegen Altium-History gleich) und
-  `cfx sch apply-job` (ersetzt PlaceFromNetlist.pas; Harness-Fehler aus M0 behoben). Zwei
-  unabhängige Prüfungen, alle bestätigten Befunde behoben; 43 Tests grün (3 mit
-  `CFX_TESTDATA`). Einrichtung für andere Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** `cfx pcb millpath` (FraesKontur, nur öffentliche API), dann
-  `cfx lib create-parts`/`normalize`, `cfx pcb place` (Bauteil verschieben, L2/L4, Flip-Map),
+  `cfx sch apply-job` (ersetzt PlaceFromNetlist.pas; Harness-Fehler aus M0 behoben) und
+  `cfx pcb millpath` (ersetzt FraesKontur.pas). Zwei unabhängige Prüfungen, alle bestätigten
+  Befunde behoben; 47 Tests grün (3 mit `CFX_TESTDATA`). Einrichtung für andere Rechner/Instanzen: `docs/development.md`.
+- **Nächster Schritt:** `cfx lib create-parts`/`normalize` (zweiter Schreib-Ordner Libraries), `cfx pcb place` (Bauteil verschieben, L2/L4, Flip-Map),
   `cfx pcb pour-gnd` mit Repour (L1, L4, L28–L30, L35), L7, `cfx mcp`. Danach Prüfschleife in
   Altium (F21) und Umstellung der Vorlage (L9, in einer Session im Vorlagen-Repo).
   Linux-Prüfung auf später verschoben

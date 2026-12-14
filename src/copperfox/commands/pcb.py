@@ -10,6 +10,7 @@ from copperfox.commands._output import InputError, check_out, write_copy
 from copperfox.guard import WriteSession
 from copperfox.io.handoff import HandoffError, log_path, read_lines
 from copperfox.io.pcb import PcbSession
+from copperfox.pcb.millpath import LAYERS, MillPath, layer_of
 from copperfox.pcb.route import Router
 
 
@@ -27,6 +28,20 @@ def register(subparsers: argparse._SubParsersAction) -> None:
     route.add_argument("routing", nargs="+", type=Path, help="routing files, applied in order")
     add_common(route)
     route.set_defaults(func=run_route)
+
+    mill = commands.add_parser(
+        "millpath",
+        help="place a milling contour <Board>_fraeskontur.txt (replaces FraesKontur.pas)",
+        description="Place the milling contour written by the template's fraeskontur.py as "
+        "tracks and arcs on a mechanical layer. Writes the PcbDoc in place (with a snapshot "
+        "first) and <file>.log next to the contour file.",
+    )
+    mill.add_argument("contour", type=Path, help="<Board>_fraeskontur.txt")
+    mill.add_argument(
+        "--layer", type=int, help="mechanical layer 1..32 (default: the LAGE line of the file)"
+    )
+    add_common(mill)
+    mill.set_defaults(func=run_millpath)
 
 
 def add_common(parser: argparse.ArgumentParser) -> None:
@@ -142,3 +157,73 @@ def run_route(args: argparse.Namespace) -> int:
             print(snapshot.describe())
         print(f"written: {pcb}")
     return 0 if problems == 0 else 1
+
+
+def run_millpath(args: argparse.Namespace) -> int:
+    """Place a milling contour; exit 0 if every line applied, 1 on line problems."""
+    path: Path = args.contour
+    try:
+        if not path.is_file():
+            raise InputError(f"input not found: {path}")
+        pcb = find_pcb([path], args.pcb)
+        if path.resolve().parent != pcb.parent and not args.force:
+            raise InputError(
+                f"{path.name} is not in the folder of {pcb.name} (use --force to apply anyway)"
+            )
+        log = log_path(path).resolve()
+        if log in (path.resolve(), pcb):
+            raise InputError(f"the log of {path.name} would replace {log.name}")
+        check_out(args.out, sorted({pcb.parent, path.resolve().parent}))
+        lines = read_lines(path)
+        number = args.layer if args.layer is not None else layer_of(lines)
+        if number is None:
+            raise InputError(f"{path.name} names no layer (LAGE line); give --layer")
+        if number not in LAYERS:
+            raise InputError(f"mechanical layer must be 1..32, not {number}")
+    except (InputError, HandoffError, ValueError) as exc:
+        print(f"cfx pcb millpath: {exc}", file=sys.stderr)
+        return 2
+    try:
+        session = PcbSession.open(pcb)
+    except Exception as exc:  # altium-monkey raises various errors on unreadable files
+        print(f"cfx pcb millpath: cannot read {pcb.name}: {exc}", file=sys.stderr)
+        return 2
+    mill = MillPath(session, number)
+    total, ours = mill.existing(lines)
+    if total > ours and not args.force:
+        # FraesKontur.pas asked first; a layer with other objects is probably the wrong one
+        print(
+            f"cfx pcb millpath: Mechanical {number} already holds {total - ours} other tracks or "
+            "arcs; choose another layer with --layer, or --force to place the contour anyway",
+            file=sys.stderr,
+        )
+        return 2
+    result = mill.apply(lines)
+    print(
+        f"{path.name}: {result.summary()}" + f" {result.problems} problems" * bool(result.problems)
+    )
+    data = session.to_bytes()
+    text = "\n".join(result.log) + "\n"
+    if args.out is not None:
+        try:
+            files = [(log.name, text.replace("\n", "\r\n").encode("utf-8")), (pcb.name, data)]
+            written = write_copy(args.out, files, "pcb millpath --out")
+        except InputError as exc:
+            print(f"cfx pcb millpath: {exc}", file=sys.stderr)
+            return 2
+        print(f"written: {written[-1]}")
+    else:
+        others = [path.resolve().parent] if path.resolve().parent != pcb.parent else []
+        with WriteSession(
+            pcb.parent,
+            [log, pcb],
+            "pcb millpath",
+            allow_altium=args.allow_altium,
+            extra_roots=others,
+        ) as write:
+            write.write_text(log, text)
+            write.write_bytes(pcb, data)
+        for snapshot in write.snapshots:
+            print(snapshot.describe())
+        print(f"written: {pcb}")
+    return 0 if result.problems == 0 else 1

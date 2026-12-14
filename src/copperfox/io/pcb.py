@@ -42,6 +42,21 @@ def um_to_iu(um: float) -> int:
     return round(um / 1000 * IU_PER_MIL / 0.0254)
 
 
+def nm_to_iu(nm: float) -> int:
+    """Nanometres to internal units, rounded like Altium's MMsToCoord."""
+    return round(nm / 1_000_000 * IU_PER_MIL / 0.0254)
+
+
+def mechanical(number: int) -> am.PcbLayerRef:
+    """Mechanical layer 1..32 (layers 17 and up share one legacy id; compare v7 ids)."""
+    return am.PcbLayerRef.mechanical(number)
+
+
+def on_layer(primitive, layer: am.PcbLayerRef) -> bool:
+    """True if a track or arc lies on this layer (by its v7 layer id)."""
+    return primitive.v7_layer_id == layer.v7_saved_layer_id
+
+
 def iu_to_mil(iu: int) -> float:
     """Internal units to mil, the unit altium-monkey's authoring calls take."""
     return iu / IU_PER_MIL
@@ -87,6 +102,47 @@ class PcbSession:
                 return track
         return None
 
+    def find_track_on(self, layer: am.PcbLayerRef, p: Point, q: Point, tolerance: int):
+        """Like find_track, for any layer reference (e.g. mechanical layers 17 and up)."""
+
+        def near(a: Point, b: Point) -> bool:
+            return abs(a[0] - b[0]) < tolerance and abs(a[1] - b[1]) < tolerance
+
+        for track in self.doc.tracks:
+            if not on_layer(track, layer):
+                continue
+            a, b = (track.start_x, track.start_y), (track.end_x, track.end_y)
+            if (near(a, p) and near(b, q)) or (near(a, q) and near(b, p)):
+                return track
+        return None
+
+    def find_arc(
+        self,
+        layer: am.PcbLayerRef,
+        center: Point,
+        radius: int,
+        start: float,
+        end: float,
+        tolerance: int,
+        angle_tolerance: float,
+    ):
+        """First arc on the layer with this centre, radius and angles (degrees), or None."""
+        for arc in self.doc.arcs:
+            if (
+                on_layer(arc, layer)
+                and abs(arc.center_x - center[0]) < tolerance
+                and abs(arc.center_y - center[1]) < tolerance
+                and abs(arc.radius - radius) < tolerance
+                and abs(arc.start_angle - start) < angle_tolerance
+                and abs(arc.end_angle - end) < angle_tolerance
+            ):
+                return arc
+        return None
+
+    def count_on(self, layer: am.PcbLayerRef) -> int:
+        """Number of tracks and arcs on the layer."""
+        return sum(on_layer(o, layer) for o in (*self.doc.tracks, *self.doc.arcs))
+
     def find_via(self, p: Point, tolerance: int):
         """First via at point p, or None."""
         for via in self.doc.vias:
@@ -105,6 +161,17 @@ class PcbSession:
             width_mils=iu_to_mil(width),
             layer=layer,
             net=net,
+        )
+
+    def add_arc(self, center: Point, radius: int, start: float, end: float, width: int, layer):
+        """Add an arc (counter-clockwise from start to end angle, degrees)."""
+        return self.doc.add_arc(
+            center_mils=(iu_to_mil(center[0]), iu_to_mil(center[1])),
+            radius_mils=iu_to_mil(radius),
+            start_angle_degrees=start,
+            end_angle_degrees=end,
+            width_mils=iu_to_mil(width),
+            layer=layer,
         )
 
     def add_via(self, p: Point, diameter: int, hole: int, net=None):

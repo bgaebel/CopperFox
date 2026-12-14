@@ -64,10 +64,18 @@ A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `deci
     Prüfbefehle, Befehle), README auf M1a, `.cfx/` in `.gitignore`, Portierpläne der
     Analyse in `research/m1a-analyse.md`; Status mit F21 (Prüfschleife mit Björn) und F22
     (`pip install -e .`). Auf Björns Wunsch committet (Branch `m1a-route-job`, nach `main`
-    übernommen, nicht gepusht).
+    übernommen, am 15.12.2026 gepusht).
 
-**Nächster Schritt:** `cfx pcb millpath` (FraesKontur), danach Libraries-Befehle,
-`cfx pcb place`, Repour; Prüfschleife in Altium (L12) nur zusammen mit Björn.
+13. `cfx pcb millpath` (`pcb/millpath.py`) ersetzt `FraesKontur.pas`: Bahnen und Bögen auf
+    Mechanical 1..32, „schon da“ wie im Skript, Vergleich über v7-Lagen-ID (Mech 17+ teilen
+    sich die alte Nummer), Lage mit fremden Objekten nur mit `--force`. Probe mit zwei
+    Konturen aus `fraeskontur.py` (DA08_CPU-Kopie, Test-Umriss auf Mech 20): exakt, zweiter
+    Lauf setzt nichts. 4 neue Tests (`test_pcb_millpath.py`), zusammen 47 grün.
+    Committet (Branch `m1a-millpath`, nach `main` übernommen); am 15.12.2026 auf Björns
+    Wunsch zusammen mit dem vorigen M1a-Commit nach GitHub gepusht.
+
+**Nächster Schritt:** Libraries-Befehle (`cfx lib create-parts`/`normalize`), `cfx pcb place`,
+Repour; Prüfschleife in Altium (L12, F21) nur zusammen mit Björn.
 
 ## 14.12.2026 – Claude Code, M0 abgeschlossen (Go), Roadmap nach Features
 

@@ -11,7 +11,7 @@ eigene Läufe in `C:\Users\bjoern.gaebel\CopperFox-work\m1a-cfx\`. Keine DA08-Da
 | `PlaceFromNetlist.pas` | `job.txt` (`build_job.py`) | `cfx sch apply-job` | umgesetzt |
 | `RouteOnPcb.pas` | `routing_*.txt` (`route_*.py`, `schritt.py`) | `cfx pcb route` | umgesetzt |
 | `PlaceOnPcb.pas` | `placement.txt` | `cfx pcb place` | offen (Kern: Bauteil verschieben, L2/L4; Flip nach BOTTOM braucht L6-Flip-Map) |
-| `FraesKontur.pas` | `<Board>_fraeskontur.txt` | `cfx pcb millpath` | offen (nur öffentliche API; Mech-Lagen 17+ über `v7_layer_id` vergleichen) |
+| `FraesKontur.pas` | `<Board>_fraeskontur.txt` | `cfx pcb millpath` | umgesetzt |
 | `GndFlaechen.pas` | – (GND-Pour auf 4 Lagen) | `cfx pcb pour-gnd` | offen (größter Block: L1, L4, L29, L30, L35) |
 | `CreateLibParts.pas` | `parts_job.txt`, `modul_job.txt` | `cfx lib create-parts` | offen (zweiter Schreib-Ordner Libraries) |
 | `NormalizeLibParams.pas` | `libparams_job.txt` | `cfx lib normalize` | offen |
@@ -71,6 +71,22 @@ abgelehnt (wie in der Vorlage beschrieben würde sonst alles doppelt gesetzt; `-
 - **DA08_CPU:** Netzliste und Objekte gleich wie mit dem M0-Werkzeug (164 Netze, 93 Bauteile).
 - Nicht geändert (L8, M1b): automatische Junctions, Autoposition von Designator/Comment,
   Blattnummern; IntLib-Bauteile werden noch nicht gefunden.
+
+## Ergebnis `cfx pcb millpath` (14.12.2026)
+
+Ersetzt `FraesKontur.pas`, nur mit öffentlicher API von altium-monkey (`add_track`, `add_arc` auf
+`PcbLayerRef.mechanical(n)`). Lage aus der `LAGE`-Zeile oder `--layer` (1..32 wie im Skript),
+„schon da“ mit 100 internen Einheiten (0,01 mil) und 0,01° wie im Skript, Bahnbreite nicht
+verglichen. Mechanical 17 und höher teilen sich in altium-monkey eine alte Lagen-Nummer (72);
+verglichen wird deshalb über die v7-Lagen-ID. Abweichung vom Skript: Statt der Rückfrage
+„auf der Lage liegen schon Objekte“ lehnt `cfx` ab, wenn die Lage andere Objekte als diese
+Kontur trägt (`--force` setzt trotzdem) – vermutlich die falsche Lage.
+
+Probe mit `fraeskontur.py` der Vorlage (Kopie von DA08_CPU, 4 Stege → 16 Bahnen, 4 Bögen auf
+Mechanical 6; eingebauter Test-Umriss → 15 Bahnen, 11 Bögen auf Mechanical 20): Bahnen und
+Bögen nach dem Wiederlesen exakt wie in der Textdatei, zweiter Lauf setzt nichts. Eine
+Altium-Referenz gibt es nicht (kein FraesKontur-Lauf in der DA08-History); offen für die
+Prüfschleife (F21).
 
 ## Unabhängige Prüfung (14.12.2026)
 

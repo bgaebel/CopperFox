@@ -49,6 +49,7 @@ Alternatively `pip install -e .` (needs setuptools from PyPI) installs the `cfx`
 | --- | --- | --- |
 | `cfx sch apply-job <job.txt> [--blank SCHDOC] [--force] [--out DIR] [--allow-altium]` | `PlaceFromNetlist.pas` | the sheets named in the job, `job.log` |
 | `cfx pcb route <routing_*.txt>... [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `RouteOnPcb.pas` | the PcbDoc, `<routing>.log` per file |
+| `cfx pcb millpath <Board>_fraeskontur.txt [--layer N] [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `FraesKontur.pas` | the PcbDoc, `<contour>.log` |
 
 Exit codes: 0 no errors, 1 line errors (files still written, as the DelphiScripts did),
 2 input refused, 3 refused by the write protection. Writes in place go through
