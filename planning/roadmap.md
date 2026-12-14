@@ -44,6 +44,9 @@ plus Pilotprojekt. M2/M3 und M4 können sich überlappen.
       – erledigt 14.12.2026 (`tools/step_pick.py`, `research/m0.md`): 46 Modelle aus vier
       DA08_CPU-Libraries byte-gleich ausgelesen und mit OCP 8.0.1 geladen; Kante 46/46, Bohrungsachse
       bei allen 8 Modellen mit sichtbarer Bohrung, je Klick höchstens 4,5 ms
-- [ ] Lücken auflisten (Objekttypen, Regeln, gegossene Polygone), je Lücke Aufwand schätzen
+- [x] Lücken auflisten (Objekttypen, Regeln, gegossene Polygone), je Lücke Aufwand schätzen
+      – erstellt 14.12.2026 (`research/m0-luecken.md`): 47 Lücken, zusammen rund 65–135 Wochen
+      Teilzeit gegenüber 34–54 oben; Bewertung durch Björn offen (F11), Gate „Lückenliste
+      bewertet“ erst danach
 - [ ] PySide6-Fenster mit einem gerenderten SchDoc und PcbDoc als Durchstich (E11)
 - [ ] Entscheidung Go/No-Go; Ergebnisse nach `research/m0.md`

@@ -21,9 +21,14 @@
   fehlen die Innenlagen der eingebetteten Platine, dazu `.Layer_ID` und Datumsformat (Punkt 5
   erledigt); Punkt 6: `cadquery-ocp` 8.0.1.1.0 und `vtk` 9.6.2 installiert, 46 STEP-Modelle
   aus vier DA08_CPU-Libraries byte-gleich ausgelesen und geladen, `tools/step_pick.py` tippt
-  Kante (46/46) und Bohrungsachse (8 von 8 Modellen mit sichtbarer Bohrung) an (Punkt 6 erledigt)
+  Kante (46/46) und Bohrungsachse (8 von 8 Modellen mit sichtbarer Bohrung) an (Punkt 6 erledigt);
+  Punkt 7: Lückenliste `research/m0-luecken.md` (47 Lücken, aus 124 gegengeprüften Einzelbefunden):
+  Dateiformat kein Hindernis, aber altium-monkey ist kein Bearbeitungs- und Rechenkern (Löschen,
+  Verschieben, Update PCB, Neuguss, DRC, Konnektivität, Undo fehlen); rund 65–135 Wochen statt
+  34–54 laut Roadmap (Punkt 7 erstellt, Bewertung F11)
 - **Nächster Schritt:** Björn prüft die geschriebenen PcbDocs in Altium (F10, Pfade in
-  `research/m0.md`); parallel M0 Punkt 7: Lückenliste mit Aufwand je Lücke
+  `research/m0.md`), bewertet die Lückenliste (F11–F16, vor allem F11: Roadmap neu schätzen);
+  parallel M0 Punkt 8: PySide6-Fenster mit SchDoc und PcbDoc
 - **Blockiert durch:** nichts (F10 blockiert nur den Haken an Punkt 4)
 
 ## Offene Fragen
@@ -37,6 +42,12 @@
 | F5 | Altium-Abo: Laufzeit, Kündigungsfrist | Björn | irrelevant für den Plan, kein Termin daraus |
 | F6 | Testdaten im Repository | Björn | entschieden: keine Firmendaten (E8) |
 | F7 | Git im Dropbox-Ordner, `.venv` | Björn | entschieden (E9) |
+| F11 | Lückenliste bewerten (`research/m0-luecken.md`): Die Lücken ergeben rund 65–135 Wochen Teilzeit gegenüber 34–54 in der Roadmap. Roadmap neu schätzen? Vorschläge: M1 in M1a/M1b teilen, M2 auf Gerber/Bohr/PnP/BOM schärfen, M3 anheben oder begrenzen. Grundlage für Go/No-Go (M0 Punkt 9) | Björn | offen |
+| F12 | Welche Ausgaben verlangen Fertiger und Bestücker: Excellon mit klassischen Endungen oder Altiums Gerber-X2-Paket? IPC-2581, ODB++, IPC-D-356, welches Pick-and-Place-Format? Welche drei Platinen gelten für das M2-Gate? | Björn | offen |
+| F13 | Umfang des M3-Gates: DRC nur für Björns Regelsatz (rund 15 Arten) oder alle Regeln? Neuguss gleich Altium heißt gleiche Topologie und Fläche oder deckungsgleich auf 2,5 µm? Darf der DRC Altiums gespeicherten Guss verwenden? | Björn | offen |
+| F14 | Öffnet Altium die Testdateien der Lückenprüfung ohne Meldung? `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\sch\out\e2_move\DA08_CPU.PrjPcb` und `e3_rot` (R306 verschoben/gedreht), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\view3d\moved_U300b.PcbDoc` (U300 verschoben), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\rules\out\DA08_CPU_rules.PcbDoc` (Regel angehängt), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\pour\out\necks_forced.PcbDoc` (Polygon-Record neu geschrieben), `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\project\prj_out\DA08_CPU__DA08_CPU.PrjPcb`, `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\project\lib_out\*` (neu angelegte Libraries) | Björn | offen |
+| F15 | Neuguss in M1: Soll CopperFox schon in M1 selbst gießen (`GndFlaechen.pas` der Vorlage gießt neu), oder nach schreibenden Schritten nur warnen und den Guss Altium überlassen? | Björn | offen |
+| F16 | Kommen in künftigen Projekten Varianten, DbLib/Vault-Bauteile, Starrflex oder Plane-Lagen vor? Sonst werden die Lücken dazu zurückgestellt | Björn | offen |
 | F10 | Öffnet Altium die mit `apply_routing` geschriebenen PcbDocs (`m0-route\kurz+vias`, `m0-route\del`) ohne Meldung? Bahnen und Vias wie in History v44 bzw. v43? Berechnet Altium Luftlinien und Netzlängen beim Öffnen neu? DRC wie bei v44? | Björn | offen |
 | F9 | Öffnet Altium die mit `apply_job` geschriebenen Blätter (DA08_CPU, _Beispiel) ohne Meldung? Validate wie beim Original? Wie wirken Designator/Comment-Lage und T-Abzweige ohne automatische Junction? | Björn | erledigt 14.12.2026: „Prüfung in Altium bestanden“ |
 | F8 | Öffnet Altium die Rundlauf-Kopien ohne Meldung (auch den neu kodierten Platinenumriss)? Validate, DRC und Netzliste gleich wie im Original? | Björn | erledigt 14.12.2026: „Test in Windows durchgeführt! Alles ohne Fehler.“ |

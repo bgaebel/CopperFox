@@ -4,6 +4,30 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, M0 Punkt 7 (Lückenliste)
+
+1. Anforderungen, Roadmap, Entscheidungen und den Aufbau von altium-monkey (348 Module, u. a.
+   `fab/`, `altium_pcb_rule*`, `altium_record_pcb__polygon`) gesichtet.
+2. Workflow gestartet (`m0-gap-list`): je Bereich ein Agent, der altium-monkey liest und an den
+   echten Dateien nur lesend prüft (Schaltplan, PCB-Objekte, Regeln/DRC, Polygon-Guss,
+   Fertigung, Viewer/3D, Projekt/Libraries/Linux), je Bereich ein Gegenprüfer, zum Schluss eine
+   Vollständigkeitsprüfung gegen A1–A13 und M1–M8. Ausgaben nur in
+   `C:\Users\bjoern.gaebel\CopperFox-work\m0-gaps\`.
+3. Ergebnis: 124 Einzelbefunde, keiner ganz widerlegt, viele abgeschwächt; Vollständigkeitsprüfung
+   ergänzte 13 Lücken (u. a. Vorlage-Port, Routing-Werkzeug, Ausrichte-Löser, MCP, Doku-Werkzeug)
+   und schlug Zusammenlegungen vor. Alles in `m0-gaps\result.json`.
+4. Zusammengelegt zu 47 Lücken nach Meilenstein in `planning/research/m0-luecken.md`: rund
+   65–135 Wochen Teilzeit, Roadmap rechnet 34–54. Vorschläge für die Roadmap dort; Fragen F11–F16
+   in `status.md`.
+5. Korrektur in `research/m0.md` (Rundlauf Befund 2): Text-Records wie `Polygons6` wurden beim
+   Neukodieren nicht geprüft, Änderungen daran gehen beim Speichern verloren (L4).
+6. Geändert: `planning/research/m0-luecken.md` (neu), `planning/research/m0.md`,
+   `planning/roadmap.md`, `planning/status.md`, dieses Journal.
+7. Committet (Branch `m0-gap-list`, per Fast-Forward nach `main`) und `main` nach GitHub gepusht.
+
+**Nächster Schritt:** Björn bewertet die Lückenliste (F11–F16) und prüft F10/F14 in Altium;
+M0 Punkt 8 (PySide6-Durchstich).
+
 ## 14.12.2026 – Claude Code, M0 Punkt 6 (STEP aus PcbLib)
 
 1. 3D-Modelle der zwölf DA08_CPU-PcbLibs (in `Dropbox\_Entwicklung\Elektronik\Libraries`)
