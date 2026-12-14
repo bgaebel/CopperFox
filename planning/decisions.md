@@ -11,7 +11,7 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   Altium behalten (verworfen wegen Kosten); kompletter Klon inkl. Dateiformat (unnötig, siehe E2).
 - **Folge:** KiCad höchstens als unabhängige Gegenprobe (Import), nachdem Altium gekündigt ist.
 
-## E2 – altium-monkey als Basis für das Dateiformat, vorläufig (14.12.2026)
+## E2 – altium-monkey als Basis für das Dateiformat, vorläufig (14.12.2026; bestätigt durch E14)
 
 - **Entscheidung:** Die Python-Bibliothek altium-monkey wird Grundlage der Ein-/Ausgabeschicht;
   endgültig erst nach dem Rundlauf-Test in M0.
@@ -32,7 +32,7 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
 
 ## E5 – Altium-Abo bis zum Pilot behalten (14.12.2026)
 
-- **Grund:** Altium ist die Referenz, gegen die geschriebene Dateien, DRC, Guss und Gerber geprüft
+- **Grund:** Altium ist die Referenz, gegen die geschriebene Dateien, DRC, Pour und Gerber geprüft
   werden, und das Mittel, Lücken im Dateiformat durch Dateivergleich zu klären.
 - **Kündigung:** erst wenn das Pilotprojekt (M8) gefertigt und in Betrieb ist.
 
@@ -80,3 +80,36 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   es dauert. Wichtig sind eher die Features.“ Die Schätzung der Lückenliste (rund 65–135 Wochen
   gegenüber 34–54) ist damit kein Grund für ein No-Go.
 - **Alternative:** Roadmap neu schätzen und Umfang kürzen, bis die Zeit passt – verworfen.
+
+## E13 – Altium-Fachbegriffe englisch (14.12.2026)
+
+- **Entscheidung:** Fachbegriffe bleiben auch in der deutschen Planung so, wie Altium sie nennt:
+  Polygon Pour, Repour, Net, Via, Room, Design Rule usw. Keine Eindeutschungen wie „Guss“ oder
+  „gießen“.
+- **Grund:** Björn (14.12.2026): Das Projekt wird Open Source, und die deutschen Wörter „klingen
+  einfach nur schrecklich“. Englische Begriffe passen zu Altium, zum Code und zur Doku.
+- **Alternativen:** deutsche Fachbegriffe (verworfen).
+
+## E14 – Go: altium-monkey bleibt Grundlage (14.12.2026)
+
+- **Entscheidung:** M0 ist bestanden (Go). altium-monkey wird endgültig die Lese- und
+  Schreibschicht; E2 gilt damit nicht mehr als vorläufig.
+- **Grund:** In allen M0-Tests war das Dateiformat kein Hindernis: Rundlauf byte-gleich,
+  geschriebene Schaltpläne, Routing und Testdateien öffnet Altium ohne Meldung (F8, F9, F10,
+  F14), Gerber innerhalb 2,5 µm gleich, STEP byte-gleich. Was fehlt, sind Funktionen
+  (Lückenliste `research/m0-luecken.md`), keine Formatkenntnis.
+- **Alternativen:** AltiumSharp 2.0 (C#, bleibt Ausweichlösung) oder eine eigene Schicht – beides
+  würde das schon Funktionierende neu bauen.
+- **Folge:** Version festhalten und eine dünne Anpassungsschicht in `src/copperfox/` bauen (L14),
+  damit ein späterer Wechsel nur diese Schicht betrifft; Lücken als Upstream-Issues melden.
+
+## E15 – Repour schon in M1 (14.12.2026)
+
+- **Entscheidung:** CopperFox macht den Repour selbst, schon in M1 (F15). Nach schreibenden
+  Schritten werden betroffene Polygon Pours neu berechnet, statt nur zu warnen.
+- **Grund:** Björn (14.12.2026): „CopperFox soll das können.“ `GndFlaechen.pas` der Vorlage macht
+  heute schon einen Repour; ohne ihn bleibt die Vorlage an Altium gebunden (L9).
+- **Alternativen:** nur warnen und den Repour Altium überlassen (verworfen).
+- **Folge:** Repour (L28) und Konnektivität (L30) wandern von M3 nach M1a; M3 behält DRC und den
+  Feinschliff des Pours (L34–L36).
+

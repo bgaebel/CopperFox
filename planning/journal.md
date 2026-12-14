@@ -4,6 +4,31 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, M0 abgeschlossen (Go), Roadmap nach Features
+
+1. Björns Antworten: F10 bestanden, F15 Repour schon in M1 (E15), F17 Roadmap umbauen, F19 Go
+   (E14). Wunsch: Altium-Begriffe englisch statt „Guss“/„gießen“ (E13, Regel in `CLAUDE.md`).
+2. Planung auf englische Fachbegriffe umgestellt (Polygon Pour, Repour) in `decisions.md`,
+   `requirements.md`, `roadmap.md`, `status.md`, `research/m0.md`, `research/m0-luecken.md`;
+   das Journal bleibt als Protokoll unverändert.
+3. Roadmap neu: Features je Meilenstein mit L-Nummern, ohne Zeitspalte; M1 geteilt in M1a
+   „Vorlage ohne DelphiScripts“ (mit Repour und Konnektivität, L28/L30) und M1b „Update PCB und
+   Libraries“; M3 nur noch DRC und Pour-Feinschliff; PDF und `cfx docs` in M4, ERC in M5,
+   STEP-Export in M7; Bedarfsposten gesammelt. M0-Checkliste geschlossen (Linux später).
+4. F18: Auswertung der DA08-Projekte als Workflow `m2-gate-board` gestartet (je Kandidat ein
+   Agent: Merkmale, passender PcbDoc-Stand, Probelauf `make_fab` gegen Altiums Zip; Ausgaben nur
+   in `C:\Users\bjoern.gaebel\CopperFox-work\m0-f18\`).
+
+5. F18 ausgewertet (9 Agenten): gewählt DA08_AnalogBoard-Nutzen Rev40 (Platine aus History
+   ~(90)); Probelauf 11/17 gleich, Abweichungen alle schon als Lücken bekannt (L16–L20).
+   Ersatz DA08_BridgeExcitation. Widerspruch Plane-Lagen zu A16 als F20 an Björn; L16/L17 in
+   M2 übernommen (`research/m0.md`, `roadmap.md`, `status.md`).
+
+6. F20: Björn „Ja, Planes in M2“ → A17; L16 bleibt in M2, AnalogBoard bleibt Gate-Platine.
+7. Committet (Branch `m0-close`, per Fast-Forward nach `main`) und `main` nach GitHub gepusht.
+
+**Nächster Schritt:** M1a beginnen.
+
 ## 14.12.2026 – Claude Code, Björns Rückmeldungen zu M0 (F11–F16, Viewer)
 
 1. Björns Antworten eingetragen: F14 bestanden; F11 Zeit egal, Features zählen (E12); F12

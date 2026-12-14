@@ -13,7 +13,9 @@ auf Altium-Dateien (Altium-Format bleibt Master). Das Repository enthält Planun
 ## Regeln
 
 - **Sprache:** Planung (`planning/`) auf Deutsch. Code, Kommentare, `docs/`, README, Commit-Messages
-  und Issues auf Englisch (Open Source).
+  und Issues auf Englisch (Open Source). Altium-Fachbegriffe auch in der deutschen Planung
+  englisch lassen, wie sie in Altium heißen (Polygon Pour, Repour, Net, Via, Room, Design Rule …),
+  nicht eindeutschen (E13).
 - **Entscheidungen** mit Datum, Begründung und Alternativen in `planning/decisions.md` (E-Nr.)
   eintragen; Anforderungen in `planning/requirements.md` (A-Nr.). Werte nie erfinden: was nicht
   feststeht, ist eine offene Frage mit Besitzer in `planning/status.md`.
