@@ -14,10 +14,14 @@
   Blattnummer; `research/m0.md`); Punkt 4: `tools/apply_routing.py` legt `routing_kurz.txt`
   und `routing_vias.txt` von DA08_CPU ohne Altium, gegen die Altium-Stände aus der History
   verglichen (`tools/compare_pcb.py`): Bahnen byte-gleich, Vias gleich bis auf ihre GUID, Löschen
-  geprüft; offen sind nur abgeleitete Daten (Luftlinien, Netzlängen, Bohr-/Via-Cache)
+  geprüft; offen sind nur abgeleitete Daten (Luftlinien, Netzlängen, Bohr-/Via-Cache);
+  Punkt 5: `tools/make_fab.py` und `tools/compare_gerber.py` – Gerber und Bohrdaten aus
+  altium-monkey gegen Altiums Ausgabe (EtherCATConnectBoard, DA08_CPU-Nutzen aus `DA08_CPU_Probe`):
+  Einzelplatinen auf allen Lagen innerhalb 2,5 µm gleich, alle Bohrungen gleich; beim Nutzen
+  fehlen die Innenlagen der eingebetteten Platine, dazu `.Layer_ID` und Datumsformat (Punkt 5
+  erledigt)
 - **Nächster Schritt:** Björn prüft die geschriebenen PcbDocs in Altium (F10, Pfade in
-  `research/m0.md`); parallel M0 Punkt 5: Gerber und Bohrdaten für DA08_CPU mit altium-monkey
-  gegen die OutJob-Ausgabe
+  `research/m0.md`); parallel M0 Punkt 6: STEP-Modelle aus einer PcbLib mit OpenCascade laden
 - **Blockiert durch:** nichts (F10 blockiert nur den Haken an Punkt 4)
 
 ## Offene Fragen

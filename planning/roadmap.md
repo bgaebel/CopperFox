@@ -34,7 +34,11 @@ plus Pilotprojekt. M2/M3 und M4 können sich überlappen.
       Altium-Stände aus der History (`tools/apply_routing.py`, `tools/compare_pcb.py`,
       `research/m0.md`): Bahnen byte-gleich, Vias gleich bis auf ihre GUID; Prüfung in Altium
       offen (F10)
-- [ ] Gerber und Bohrdaten mit altium-monkey für DA08_CPU erzeugen, gegen die OutJob-Ausgabe vergleichen
+- [x] Gerber und Bohrdaten mit altium-monkey für DA08_CPU erzeugen, gegen die OutJob-Ausgabe vergleichen
+      – erledigt 14.12.2026 mit DA08_CPU_Panel_150 (Probe, 12.12.) und
+      DA08_CPU_EtherCATConnectBoard (`tools/make_fab.py`, `tools/compare_gerber.py`,
+      `research/m0.md`): Einzelplatinen innerhalb 2,5 µm gleich, Bohrungen alle gleich; Lücken
+      beim Nutzen: Innenlagen der eingebetteten Platine, `.Layer_ID`, Datumsformat
 - [ ] STEP-Modelle aus einer PcbLib auslesen und mit OpenCascade laden; eine Kante und eine
       Bohrungsachse antippen (Mini-Test für M7)
 - [ ] Lücken auflisten (Objekttypen, Regeln, gegossene Polygone), je Lücke Aufwand schätzen

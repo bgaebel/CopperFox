@@ -16,6 +16,8 @@ Grund überführen und hier abhaken.
       gespeicherten Feldern zusammensetzen), um den Schaltplan-Encoder ohne Änderung zu prüfen
 - [ ] Fehler und Wünsche an altium-monkey melden (Issue auf Englisch): nach reinem Löschen bleibt
       die alte `PrimitiveGuids`-Tabelle stehen; öffentliche Löschfunktion für Bahnen/Vias fehlt;
-      `add_via`-Vorgaben weichen von Altiums `eCreate_Default` ab; SchLib-Symbole mit `:` im Namen
+      `add_via`-Vorgaben weichen von Altiums `eCreate_Default` ab; SchLib-Symbole mit `:` im Namen;
+      Nutzen: Innenlagen der eingebetteten Platine nach Lage im Aufbau statt nach Namen zuordnen;
+      `.Layer_ID` ersetzen; `.Print_Date` im Datumsformat der Ländereinstellung
 - [ ] Altium-History (`History\*.PcbDoc.Zip`) als Testquelle: zu jedem Skriptlauf das Vorher-/
       Nachher-Paar automatisch finden und für Regressionstests nutzen

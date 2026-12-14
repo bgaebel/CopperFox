@@ -4,6 +4,27 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, M0 Punkt 5 (Gerber und Bohrdaten)
+
+1. DA08_CPU hat keine Altium-Fertigungsdaten; Referenzen gesucht: `DA08_CPU_Probe` (Nutzen
+   2 × 2 mit eingebetteter DA08_CPU, Ausgabe 12.12. 23:46) und `DA08_CPU_EtherCATConnectBoard`
+   (Einzelplatine, Ausgabe in derselben Minute wie das Speichern). Kopien nur in
+   `C:\Users\bjoern.gaebel\CopperFox-work\m0-fab\` (E8).
+2. altium-monkey `fab().to_gerbers()` / `to_nc_drill()` erprobt; `tools/make_fab.py` dafür.
+3. `tools/compare_gerber.py` geschrieben (eigener Gerber-/Excellon-Leser auf shapely, kein neues
+   Paket; Lagen über X2-Dateifunktion gepaart); Selbsttest mit eingebauten Fehlern.
+4. Ergebnis: EtherCAT-Platine 10/10 Lagen gleich, Bohrungen 186/186 und 18/18; Nutzen 13/17
+   gleich, Bohrungen 1808/1808 und 66/66. Abweichungen erklärt: Innenlagen der eingebetteten
+   Platine fehlen (Lagennamen verschieden; Gegenprobe mit der Einzelplatine an den vier Plätzen
+   gleich), `.Layer_ID` nicht ersetzt, Datum im US-Format.
+5. Geändert: `tools/make_fab.py`, `tools/compare_gerber.py` (neu), `tools/README.md`,
+   `planning/research/m0.md`, `planning/roadmap.md`, `planning/status.md`, `planning/ideas.md`,
+   dieses Journal.
+6. Committet (Branch `m0-make-fab`, per Fast-Forward nach `main`) und `main` nach GitHub
+   gepusht.
+
+**Nächster Schritt:** F10 (Björn); M0 Punkt 6 (STEP aus PcbLib mit OpenCascade).
+
 ## 14.12.2026 – Claude Code, M0 Punkt 4 (Routing direkt ins PcbDoc)
 
 1. `RouteOnPcb.pas` und `routing_kurz.txt`/`.log` von DA08_CPU gelesen.

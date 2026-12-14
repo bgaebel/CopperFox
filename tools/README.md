@@ -9,6 +9,8 @@ Developer helper scripts (not part of the package).
 | `compare_sheets.py` | compare the sheets of two projects: compiled netlist, objects per sheet (type, position, text), differing record fields. Imports `roundtrip.py`. |
 | `apply_routing.py` | M0: apply routing files of the Altium project template (TRACK, VIA, DELTRACK, DELVIA, as `RouteOnPcb.pas` does in Altium) to a PcbDoc with altium-monkey; writes only to `--out`. |
 | `compare_pcb.py` | compare two PcbDocs: binary records per primitive family regardless of order, field differences, differing streams (`--base` shows which side changed them). Imports `roundtrip.py`. |
+| `make_fab.py` | M0: write Gerber (classic Altium extensions with X2 attributes) and Excellon drill files of a PcbDoc with altium-monkey; `--moment` sets `.Print_Date`. Writes only to `--out`. |
+| `compare_gerber.py` | compare two folders of Gerber/Excellon output geometrically (shapely): layers paired by X2 file function, symmetric difference beyond a tolerance, drill hits one by one. |
 | `format_diff.py` (planned) | compare two Altium files stream by stream to understand format details |
 
 Example (Windows, venv outside Dropbox):
@@ -19,4 +21,6 @@ Example (Windows, venv outside Dropbox):
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\compare_sheets.py <Project>\<Project>.PrjPcb %USERPROFILE%\CopperFox-work\m0-job\<Project>\<Project>.PrjPcb
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\apply_routing.py <Project>\routing_kurz.txt --pcb <Before>.PcbDoc --out %USERPROFILE%\CopperFox-work\m0-route\kurz
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\compare_pcb.py <After-by-Altium>.PcbDoc %USERPROFILE%\CopperFox-work\m0-route\kurz\<Project>.PcbDoc --base <Before>.PcbDoc
+%USERPROFILE%\.venvs\copperfox\Scripts\python tools\make_fab.py <Board>.PcbDoc --out %USERPROFILE%\CopperFox-work\m0-fab\<Board>\cfx --moment 2026-12-12T23:46:00
+%USERPROFILE%\.venvs\copperfox\Scripts\python tools\compare_gerber.py <Altium output folder> %USERPROFILE%\CopperFox-work\m0-fab\<Board>\cfx --report compare.md
 ```
