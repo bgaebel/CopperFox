@@ -20,12 +20,15 @@ plus Pilotprojekt. M2/M3 und M4 können sich überlappen.
 
 - [ ] altium-monkey installieren (Windows und Linux), Version festhalten
       – Windows erledigt 14.12.2026 (2026.11.26), Linux offen
-- [ ] Rundlauf mit DA08_CPU und _Beispiel: jede SchDoc, PcbDoc, SchLib, PcbLib lesen und unverändert
+- [x] Rundlauf mit DA08_CPU und _Beispiel: jede SchDoc, PcbDoc, SchLib, PcbLib lesen und unverändert
       schreiben; in Altium öffnen, Validate, DRC und Netzliste vergleichen
-      – Lesen/Schreiben und Netzlisten-Vergleich erledigt 14.12.2026 (`tools/roundtrip.py`,
-      `research/m0.md`), Prüfung in Altium offen (Björn)
+      – erledigt 14.12.2026 (`tools/roundtrip.py`, `research/m0.md`; Altium-Prüfung durch Björn
+      ohne Fehler, F8)
 - [ ] `_Beispiel/job.txt` direkt in SchDocs schreiben, mit dem Ergebnis von `PlaceFromNetlist`
       vergleichen (`verify_sheets.py`)
+      – mit _Beispiel und DA08_CPU erledigt 14.12.2026 (`tools/apply_job.py`,
+      `tools/compare_sheets.py`, `research/m0.md`): Netzlisten gleich, verify_sheets OK;
+      Prüfung in Altium offen (F9)
 - [ ] eine `routing_kurz.txt` direkt ins PcbDoc schreiben, Ergebnis gegen `RouteOnPcb` vergleichen
 - [ ] Gerber und Bohrdaten mit altium-monkey für DA08_CPU erzeugen, gegen die OutJob-Ausgabe vergleichen
 - [ ] STEP-Modelle aus einer PcbLib auslesen und mit OpenCascade laden; eine Kante und eine

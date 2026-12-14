@@ -4,6 +4,30 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, M0 Punkt 3 (job.txt direkt schreiben)
+
+1. Björn hat die Rundlauf-Kopien in Altium geprüft: „Test in Windows durchgeführt! Alles ohne
+   Fehler.“ → F8 erledigt, M0 Punkt 2 abgehakt (status, roadmap, research/m0.md).
+2. `PlaceFromNetlist.pas`, `job.txt`/`job.log`/`netlist.yaml` von _Beispiel gelesen; DA08_CPU hat
+   eine eigene `job.txt` (07.12.) passend zu seinen Blättern → zweiter, größerer Testfall.
+3. `tools/apply_job.py` geschrieben (Zustandsautomat über die Job-Zeilen, Ausgabe nur nach
+   `--out`, Pfade vom anderen Rechner über `\Dropbox\` abgebildet) und `tools/compare_sheets.py`
+   (Netzliste, Objekte je Blatt, Record-Felder).
+4. Korrekturen nach dem Vergleich: Sheet-Name/Dateiname nicht doppelt anlegen (Hierarchie war
+   kaputt, Netzliste 4 statt 9 Bauteile); ENTRY gehört wie in Altium zum letzten Sheet-Symbol, auch
+   mit Zeilen dazwischen; Symbolname mit `:` über `original_name`; Farben/Schrift wie Altiums
+   Standardobjekte; DesignItemId und LibraryPath `*` wie Altium.
+5. Ergebnis: _Beispiel und DA08_CPU 0 Fehler, Netzlisten gleich (164 Netze, 93 Bauteile),
+   `verify_sheets.py` gleiches Ergebnis wie beim Altium-Original (501/501 Pins). Rest optisch
+   (Autoposition, 68 Auto-Junctions, Blattnummer) → `research/m0.md`, F9 neu.
+6. Geändert: `tools/apply_job.py`, `tools/compare_sheets.py` (neu), `tools/README.md`,
+   `planning/research/m0.md`, `planning/roadmap.md`, `planning/status.md`, dieses Journal.
+   Ausgaben in `C:\Users\bjoern.gaebel\CopperFox-work\m0-job\` (außerhalb Repo, E8).
+7. Committet (Branch `m0-apply-job`, per Fast-Forward nach `main`) und `main` nach GitHub gepusht.
+
+**Nächster Schritt:** Björn prüft die Blätter in Altium (F9); M0 Punkt 4 (`routing_kurz.txt` ins
+PcbDoc).
+
 ## 14.12.2026 – Claude Code, Beginn M0
 
 1. Projekt eingelesen (status, requirements, decisions, roadmap, journal, architecture).
