@@ -48,5 +48,6 @@ plus Pilotprojekt. M2/M3 und M4 können sich überlappen.
       – erstellt 14.12.2026 (`research/m0-luecken.md`): 47 Lücken, zusammen rund 65–135 Wochen
       Teilzeit gegenüber 34–54 oben; Bewertung durch Björn offen (F11), Gate „Lückenliste
       bewertet“ erst danach
-- [ ] PySide6-Fenster mit einem gerenderten SchDoc und PcbDoc als Durchstich (E11)
+- [x] PySide6-Fenster mit einem gerenderten SchDoc und PcbDoc als Durchstich (E11) – erledigt
+      14.12.2026: `tools/viewer.py`, Zoom, Lagen, Klick auf Bauteil und Netz (`research/m0.md`)
 - [ ] Entscheidung Go/No-Go; Ergebnisse nach `research/m0.md`

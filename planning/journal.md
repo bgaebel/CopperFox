@@ -4,6 +4,32 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, M0 Punkt 8 (PySide6-Durchstich)
+
+1. Render-Wege aus der Lückenprüfung (`m0-gaps\view3d`) übernommen: Schaltplan → SVG/Paint-IR
+   0,15–1,8 s je Blatt, gleich mit Altiums Vorschau; PcbDoc → SVG je Lage mit Metadaten
+   (Netz, Objekt) 0,3–2,2 s; Lagenfarben fehlen im PcbDoc.
+2. PySide6 fehlt in der venv. Für den Durchstich reicht `PySide6-Essentials` 6.12.1 (QtWidgets,
+   QtSvg; LGPL-3.0) mit `shiboken6`, zusammen rund 83 MB. Installation erst nach Björns Freigabe.
+3. Nach Freigabe installiert: `PySide6-Essentials` 6.12.1 mit `shiboken6` (Qt 6.12.1).
+4. `tools/viewer.py` gebaut: Schaltplan aus der Paint-IR als SVG (`QSvgRenderer`), Klick über die
+   Paint-IR-Gruppen mit Aufstieg zum Besitzer (Pin → Bauteil); Platine aus dem Board-SVG mit
+   Metadaten, ein Qt-Objekt je Pad/Bahn/Via/Text/Guss, Lagenliste, Netz-Hervorhebung.
+5. Getestet mit DA08_CPU (`--screenshots`, echte Mausklicks über QTest): Klick auf einen Pin
+   wählt D100, Klick auf der Platine hebt Netz PA11 hervor. Behoben: Platinenfläche verdeckte
+   alle Lagen; Schaltplan-Szene in Pixeln statt mil (Auswahlrahmen am falschen Ort); Paint-IR
+   wurde doppelt gebaut. Zeiten in `research/m0.md`.
+6. Beobachtung: 14 freie Texte auf dem Bestückungsdruck liegen außerhalb der DA08_CPU-Platine;
+   laut History wurde die Platine zwischen 03.11. und 04.12.2026 von 90 × 90 auf 60 × 60 mm
+   verkleinert, die Texte blieben stehen.
+7. Nachgeführt: `planning/research/m0.md` (Umgebung, Abschnitt Punkt 8), `planning/roadmap.md`
+   (Punkt 8 erledigt), `planning/status.md`, `planning/ideas.md`, `tools/README.md`, dieses
+   Journal. Neu: `tools/viewer.py` (ruff ohne Befund).
+8. Committet (Branch `m0-viewer`, per Fast-Forward nach `main`) und `main` nach GitHub gepusht.
+
+**Nächster Schritt:** Björn bewertet die Lückenliste (F11–F16) und prüft F10/F14 in Altium;
+danach M0 Punkt 9 (Go/No-Go). Linux-Installation (Punkt 1) noch offen.
+
 ## 14.12.2026 – Claude Code, M0 Punkt 7 (Lückenliste)
 
 1. Anforderungen, Roadmap, Entscheidungen und den Aufbau von altium-monkey (348 Module, u. a.

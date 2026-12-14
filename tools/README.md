@@ -12,6 +12,7 @@ Developer helper scripts (not part of the package).
 | `make_fab.py` | M0: write Gerber (classic Altium extensions with X2 attributes) and Excellon drill files of a PcbDoc with altium-monkey; `--moment` sets `.Print_Date`. Writes only to `--out`. |
 | `compare_gerber.py` | compare two folders of Gerber/Excellon output geometrically (shapely): layers paired by X2 file function, symmetric difference beyond a tolerance, drill hits one by one. |
 | `step_pick.py` | M0: load STEP models with OpenCascade (OCP), render them off screen with VTK and tap a hole axis and an edge: pixel → triangle → B-rep face → axis or nearest edge. Writes PNGs to `--out`. |
+| `viewer.py` | M0: PySide6 window for a PrjPcb (read only): schematic sheets from altium-monkey's paint IR as SVG, click selects the component; PCB from the board SVG as one Qt item per object with layer list and net highlight. `--screenshots DIR` saves PNGs, clicks with real mouse events and prints timings. |
 | `format_diff.py` (planned) | compare two Altium files stream by stream to understand format details |
 
 Example (Windows, venv outside Dropbox):
@@ -25,6 +26,7 @@ Example (Windows, venv outside Dropbox):
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\make_fab.py <Board>.PcbDoc --out %USERPROFILE%\CopperFox-work\m0-fab\<Board>\cfx --moment 2026-12-12T23:46:00
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\compare_gerber.py <Altium output folder> %USERPROFILE%\CopperFox-work\m0-fab\<Board>\cfx --report compare.md
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\step_pick.py <model>.step [...] --out %USERPROFILE%\CopperFox-work\m0-step\pick
+%USERPROFILE%\.venvs\copperfox\Scripts\python tools\viewer.py <Project>.PrjPcb [--screenshots %USERPROFILE%\CopperFox-work\m0-viewer]
 ```
 
-`step_pick.py` needs `cadquery-ocp` (OpenCascade) and `vtk` in the venv; the STEP files can be written from a PcbLib with altium-monkey's `AltiumPcbLib.extract_embedded_models()`.
+`viewer.py` needs `PySide6-Essentials`. `step_pick.py` needs `cadquery-ocp` (OpenCascade) and `vtk` in the venv; the STEP files can be written from a PcbLib with altium-monkey's `AltiumPcbLib.extract_embedded_models()`.

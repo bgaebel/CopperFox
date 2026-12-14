@@ -24,3 +24,7 @@ Grund überführen und hier abhaken.
 - [ ] M7 Antippen: kleine oder verdeckte Bohrungen (Mulden, Bohrungen unter dem Gehäuse) per
       Zoom, Schnittansicht oder Auswahlliste erreichbar machen; eine Bohrung aus zwei
       Halbzylinder-Flächen als eine Achse erkennen
+- [ ] Prüfung „Objekte außerhalb der Platine“ (Texte, Pads, Bahnen jenseits des Umrisses) für
+      `cfx check`; Anlass: DA08_CPU-Bestückungsdruck nach dem Verkleinern der Platine
+- [ ] Viewer: Lagenfarben aus Altiums Systemeinstellungen oder einer eigenen Farbdatei lesen statt
+      fest im Code; aktive Lage nach oben holen wie in Altium

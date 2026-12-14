@@ -25,10 +25,14 @@
   Punkt 7: Lückenliste `research/m0-luecken.md` (47 Lücken, aus 124 gegengeprüften Einzelbefunden):
   Dateiformat kein Hindernis, aber altium-monkey ist kein Bearbeitungs- und Rechenkern (Löschen,
   Verschieben, Update PCB, Neuguss, DRC, Konnektivität, Undo fehlen); rund 65–135 Wochen statt
-  34–54 laut Roadmap (Punkt 7 erstellt, Bewertung F11)
+  34–54 laut Roadmap (Punkt 7 erstellt, Bewertung F11); Punkt 8: `PySide6-Essentials` 6.12.1
+  installiert, `tools/viewer.py` zeigt die vier DA08_CPU-Blätter und das PcbDoc mit Zoom,
+  Lagenliste, Klick auf Bauteil (Schaltplan) und Netz-Hervorhebung (Platine); Blatt 0,2–2,7 s,
+  Platine rund 2,9 s bis zur Anzeige, Neuzeichnen unter 0,1 s (Punkt 8 erledigt)
 - **Nächster Schritt:** Björn prüft die geschriebenen PcbDocs in Altium (F10, Pfade in
-  `research/m0.md`), bewertet die Lückenliste (F11–F16, vor allem F11: Roadmap neu schätzen);
-  parallel M0 Punkt 8: PySide6-Fenster mit SchDoc und PcbDoc
+  `research/m0.md`) und die Testdateien der Lückenprüfung (F14), bewertet die Lückenliste
+  (F11–F16, vor allem F11: Roadmap neu schätzen); danach M0 Punkt 9 Go/No-Go. Offen bei Punkt 1
+  noch die Installation unter Linux
 - **Blockiert durch:** nichts (F10 blockiert nur den Haken an Punkt 4)
 
 ## Offene Fragen
