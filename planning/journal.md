@@ -4,6 +4,29 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, M0 Punkt 6 (STEP aus PcbLib)
+
+1. 3D-Modelle der zwölf DA08_CPU-PcbLibs (in `Dropbox\_Entwicklung\Elektronik\Libraries`)
+   aufgelistet: zehn davon enthalten eingebettete STEP-Modelle.
+2. Aus `DA08_CPU_Rev10`, `Molex`, `629722000214` (USB-C) und `STM32H723ZGT6` alle 46 Modelle mit
+   altium-monkey (`extract_embedded_models`) nach
+   `C:\Users\bjoern.gaebel\CopperFox-work\m0-step\` geschrieben: alle beginnen mit
+   `ISO-10303-21`, Altiums Prüfsumme (über die entpackten Bytes, als vorzeichenbehaftete 32 Bit
+   gespeichert) stimmt bei 46/46.
+3. Für das Laden fehlt OpenCascade: `cadquery-ocp` 8.0.1.1.0 (Apache-2.0) braucht `vtk` 9.6.2,
+   zusammen rund 140 MB Download. Installation erst nach Björns Freigabe.
+4. Nach Freigabe installiert (`cadquery-ocp` 8.0.1.1.0, `vtk` 9.6.2, `matplotlib` 3.11.2 und
+   kleine Abhängigkeiten). Alle 46 Modelle mit OCP geladen (je höchstens 1,7 s).
+5. `tools/step_pick.py` geschrieben: Netz je Fläche in VTK, Klick → Dreieck → B-Rep-Fläche →
+   Bohrungsachse bzw. nächste Kante. Über alle 46 Modelle: Kante 46/46, Bohrungsachse 8/8
+   sichtbare; 35 Modelle ohne Bohrung, 3 mit verdeckter oder winziger Bohrung.
+6. Geändert: `tools/step_pick.py` (neu), `tools/README.md`, `planning/research/m0.md`,
+   `planning/roadmap.md`, `planning/status.md`, `planning/ideas.md`, dieses Journal.
+7. Committet (Branch `m0-step-pick`, per Fast-Forward nach `main`) und `main` nach GitHub
+   gepusht.
+
+**Nächster Schritt:** F10 (Björn); M0 Punkt 7 (Lückenliste).
+
 ## 14.12.2026 – Claude Code, M0 Punkt 5 (Gerber und Bohrdaten)
 
 1. DA08_CPU hat keine Altium-Fertigungsdaten; Referenzen gesucht: `DA08_CPU_Probe` (Nutzen

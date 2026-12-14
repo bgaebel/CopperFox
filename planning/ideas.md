@@ -21,3 +21,6 @@ Grund überführen und hier abhaken.
       `.Layer_ID` ersetzen; `.Print_Date` im Datumsformat der Ländereinstellung
 - [ ] Altium-History (`History\*.PcbDoc.Zip`) als Testquelle: zu jedem Skriptlauf das Vorher-/
       Nachher-Paar automatisch finden und für Regressionstests nutzen
+- [ ] M7 Antippen: kleine oder verdeckte Bohrungen (Mulden, Bohrungen unter dem Gehäuse) per
+      Zoom, Schnittansicht oder Auswahlliste erreichbar machen; eine Bohrung aus zwei
+      Halbzylinder-Flächen als eine Achse erkennen

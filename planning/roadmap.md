@@ -39,8 +39,11 @@ plus Pilotprojekt. M2/M3 und M4 können sich überlappen.
       DA08_CPU_EtherCATConnectBoard (`tools/make_fab.py`, `tools/compare_gerber.py`,
       `research/m0.md`): Einzelplatinen innerhalb 2,5 µm gleich, Bohrungen alle gleich; Lücken
       beim Nutzen: Innenlagen der eingebetteten Platine, `.Layer_ID`, Datumsformat
-- [ ] STEP-Modelle aus einer PcbLib auslesen und mit OpenCascade laden; eine Kante und eine
+- [x] STEP-Modelle aus einer PcbLib auslesen und mit OpenCascade laden; eine Kante und eine
       Bohrungsachse antippen (Mini-Test für M7)
+      – erledigt 14.12.2026 (`tools/step_pick.py`, `research/m0.md`): 46 Modelle aus vier
+      DA08_CPU-Libraries byte-gleich ausgelesen und mit OCP 8.0.1 geladen; Kante 46/46, Bohrungsachse
+      bei allen 8 Modellen mit sichtbarer Bohrung, je Klick höchstens 4,5 ms
 - [ ] Lücken auflisten (Objekttypen, Regeln, gegossene Polygone), je Lücke Aufwand schätzen
 - [ ] PySide6-Fenster mit einem gerenderten SchDoc und PcbDoc als Durchstich (E11)
 - [ ] Entscheidung Go/No-Go; Ergebnisse nach `research/m0.md`

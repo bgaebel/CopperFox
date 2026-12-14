@@ -19,9 +19,11 @@
   altium-monkey gegen Altiums Ausgabe (EtherCATConnectBoard, DA08_CPU-Nutzen aus `DA08_CPU_Probe`):
   Einzelplatinen auf allen Lagen innerhalb 2,5 µm gleich, alle Bohrungen gleich; beim Nutzen
   fehlen die Innenlagen der eingebetteten Platine, dazu `.Layer_ID` und Datumsformat (Punkt 5
-  erledigt)
+  erledigt); Punkt 6: `cadquery-ocp` 8.0.1.1.0 und `vtk` 9.6.2 installiert, 46 STEP-Modelle
+  aus vier DA08_CPU-Libraries byte-gleich ausgelesen und geladen, `tools/step_pick.py` tippt
+  Kante (46/46) und Bohrungsachse (8 von 8 Modellen mit sichtbarer Bohrung) an (Punkt 6 erledigt)
 - **Nächster Schritt:** Björn prüft die geschriebenen PcbDocs in Altium (F10, Pfade in
-  `research/m0.md`); parallel M0 Punkt 6: STEP-Modelle aus einer PcbLib mit OpenCascade laden
+  `research/m0.md`); parallel M0 Punkt 7: Lückenliste mit Aufwand je Lücke
 - **Blockiert durch:** nichts (F10 blockiert nur den Haken an Punkt 4)
 
 ## Offene Fragen

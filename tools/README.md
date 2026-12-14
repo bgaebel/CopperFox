@@ -11,6 +11,7 @@ Developer helper scripts (not part of the package).
 | `compare_pcb.py` | compare two PcbDocs: binary records per primitive family regardless of order, field differences, differing streams (`--base` shows which side changed them). Imports `roundtrip.py`. |
 | `make_fab.py` | M0: write Gerber (classic Altium extensions with X2 attributes) and Excellon drill files of a PcbDoc with altium-monkey; `--moment` sets `.Print_Date`. Writes only to `--out`. |
 | `compare_gerber.py` | compare two folders of Gerber/Excellon output geometrically (shapely): layers paired by X2 file function, symmetric difference beyond a tolerance, drill hits one by one. |
+| `step_pick.py` | M0: load STEP models with OpenCascade (OCP), render them off screen with VTK and tap a hole axis and an edge: pixel → triangle → B-rep face → axis or nearest edge. Writes PNGs to `--out`. |
 | `format_diff.py` (planned) | compare two Altium files stream by stream to understand format details |
 
 Example (Windows, venv outside Dropbox):
@@ -23,4 +24,7 @@ Example (Windows, venv outside Dropbox):
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\compare_pcb.py <After-by-Altium>.PcbDoc %USERPROFILE%\CopperFox-work\m0-route\kurz\<Project>.PcbDoc --base <Before>.PcbDoc
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\make_fab.py <Board>.PcbDoc --out %USERPROFILE%\CopperFox-work\m0-fab\<Board>\cfx --moment 2026-12-12T23:46:00
 %USERPROFILE%\.venvs\copperfox\Scripts\python tools\compare_gerber.py <Altium output folder> %USERPROFILE%\CopperFox-work\m0-fab\<Board>\cfx --report compare.md
+%USERPROFILE%\.venvs\copperfox\Scripts\python tools\step_pick.py <model>.step [...] --out %USERPROFILE%\CopperFox-work\m0-step\pick
 ```
+
+`step_pick.py` needs `cadquery-ocp` (OpenCascade) and `vtk` in the venv; the STEP files can be written from a PcbLib with altium-monkey's `AltiumPcbLib.extract_embedded_models()`.
