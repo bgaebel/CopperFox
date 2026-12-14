@@ -22,8 +22,8 @@ A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `deci
    `research/m0.md`; roadmap M0 Punkte 1–2 teilweise abgehakt.
 6. Geändert: `tools/roundtrip.py` (neu), `tools/README.md`, `planning/research/m0.md` (neu),
    `planning/roadmap.md`, `planning/status.md` (F8 neu), `planning/ideas.md`, dieses Journal.
-7. Alles committet (inkl. der offenen Änderungen aus der Chat-Session) auf Branch `m0-roundtrip`;
-   nicht gepusht.
+7. Alles committet (inkl. der offenen Änderungen aus der Chat-Session) auf Branch `m0-roundtrip`
+   (dd8f596), danach per Fast-Forward nach `main` übernommen und `main` nach GitHub gepusht.
 
 **Nächster Schritt:** Björn prüft die Kopien in Altium (Pfade in `research/m0.md`); parallel M0
 Punkt 3: `_Beispiel/job.txt` direkt in SchDocs schreiben und gegen `PlaceFromNetlist` vergleichen.
