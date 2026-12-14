@@ -1,0 +1,72 @@
+# Entscheidungen
+
+Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt durch E…“.
+
+## E1 – Altium-Format bleibt Master, kein KiCad als Editor (14.12.2026)
+
+- **Entscheidung:** CopperFox liest und schreibt Altium-Dateien direkt.
+- **Grund:** A3. KiCad liest Altium-Dateien, schreibt sie aber nicht; Altprojekte wären nach einer
+  Umwandlung nicht mehr im Original weiterzuführen.
+- **Alternativen:** KiCad als Editor mit einmaliger Umwandlung (4–6 Monate, verworfen wegen A3);
+  Altium behalten (verworfen wegen Kosten); kompletter Klon inkl. Dateiformat (unnötig, siehe E2).
+- **Folge:** KiCad höchstens als unabhängige Gegenprobe (Import), nachdem Altium gekündigt ist.
+
+## E2 – altium-monkey als Basis für das Dateiformat, vorläufig (14.12.2026)
+
+- **Entscheidung:** Die Python-Bibliothek altium-monkey wird Grundlage der Ein-/Ausgabeschicht;
+  endgültig erst nach dem Rundlauf-Test in M0.
+- **Grund:** liest/schreibt SchDoc, SchLib, PcbDoc, PcbLib, PrjPcb, OutJob und erzeugt Gerber,
+  Bohrdaten, IPC-2581, PnP, BOM ohne Altium; Python wie die Vorlage.
+- **Risiken:** ein Maintainer, AGPL, Linux nur begrenzt geprüft.
+- **Ausweichen:** AltiumSharp 2.0 (C#, lesen/schreiben/rendern aller vier Dateitypen).
+
+## E3 – Name CopperFox, Befehl `cfx` (14.12.2026)
+
+- **Grund:** englisch (Open Source), kurz, keine EDA-Software dieses Namens gefunden.
+- **Ausgeschlossen:** Namen mit „Altium“ oder „Protel“ (fremde Marken).
+- **Offen:** Verfügbarkeit auf GitHub, PyPI, Domain (F1).
+
+## E4 – Open Source unter AGPL-3.0-or-later (14.12.2026)
+
+- **Grund:** A13; altium-monkey steht unter AGPL-3.0, damit ist die Lizenz praktisch vorgegeben.
+
+## E5 – Altium-Abo bis zum Pilot behalten (14.12.2026)
+
+- **Grund:** Altium ist die Referenz, gegen die geschriebene Dateien, DRC, Guss und Gerber geprüft
+  werden, und das Mittel, Lücken im Dateiformat durch Dateivergleich zu klären.
+- **Kündigung:** erst wenn das Pilotprojekt (M8) gefertigt und in Betrieb ist.
+
+## E6 – Kein Reverse Engineering von Altium (14.12.2026)
+
+- **Entscheidung:** kein Ghidra o. Ä.; Format-Lücken nur durch Vergleich eigener Dateien.
+- **Grund:** Altium-EULA untersagt Reverse Engineering; die Formate sind über vorhandene
+  Bibliotheken und Dateivergleiche zugänglich (§ 69e UrhG greift nur, wenn nicht anders zugänglich).
+
+## E7 – Namensschema PEP 8 (14.12.2026)
+
+- **Entscheidung:** Python-Code nach PEP 8 (snake_case für Funktionen und Variablen, CapWords für
+  Klassen), Funktionsbeschreibungen als Docstrings.
+- **Grund:** Standard für Python-Open-Source; Mitwirkende und Werkzeuge (ruff) erwarten ihn.
+- **Alternative:** camelCase (Björns allgemeine Code-Vorgabe) – bewusst nicht für dieses Projekt.
+
+## E8 – Keine Firmendaten im Repository (14.12.2026)
+
+- **Entscheidung:** Altium-Projekte aus Firmen- oder Kundenarbeit (z. B. DA08) werden nie committet.
+  Tests finden sie über die Umgebungsvariable `CFX_TESTDATA`; im Repo nur eigene, frei lizenzierte
+  Minimalbeispiele.
+
+## E9 – Git im Dropbox-Ordner, `.venv` außerhalb (14.12.2026)
+
+- **Entscheidung:** Repository bleibt im Dropbox-Ordner; nie auf zwei Rechnern gleichzeitig
+  committen. Die Python-Umgebung liegt außerhalb von Dropbox.
+
+## E10 – GitHub-Repository unter Björns eigenem Account (14.12.2026)
+
+- **Entscheidung:** zunächst privat, öffentlich sobald M0 etwas Vorzeigbares liefert.
+
+## E11 – Oberfläche mit PySide6 / Qt (14.12.2026)
+
+- **Entscheidung:** Viewer, Editor und 3D-Ansicht als Desktop-App mit PySide6; 3D mit VTK,
+  STEP-Geometrie mit OpenCascade (OCP).
+- **Grund:** alles in Python, direkte Nutzung von altium-monkey und OpenCascade, Windows und Linux.
+- **Alternative:** Web-Oberfläche (Tauri + TypeScript) – zwei Sprachen, 3D/STEP aufwendiger.

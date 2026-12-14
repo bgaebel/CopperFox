@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Dropbox
+*.dropbox
+.dropbox.attr
+*(Konflikt*)*
+*(conflicted copy*)*
+
+# Local test data and outputs (never commit third-party designs)
+testdata/
+out/
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json

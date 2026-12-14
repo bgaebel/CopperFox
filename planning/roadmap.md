@@ -1,0 +1,32 @@
+# Roadmap
+
+Meilensteine M0–M8 (nicht verwechseln mit den Projektphasen P0–P7 der Altium-Projekt-Vorlage).
+Aufwand in Wochen Teilzeit, geschätzt; M0 liefert die erste belastbare Zahl. Summe 34–54 Wochen
+plus Pilotprojekt. M2/M3 und M4 können sich überlappen.
+
+| Nr | Meilenstein | Aufwand | Arbeit | Gate: erst weiter, wenn … | Status |
+| --- | --- | --- | --- | --- | --- |
+| M0 | Machbarkeit | 2–3 | Rundlauf mit Altium-Dateien, Gerber-Vergleich, STEP aus PcbLib, Lückenliste | Altium öffnet alles, Netze gleich, Lückenliste bewertet | offen |
+| M1 | Direkt schreiben | 4–6 | `build_job`, `cfx platine` (Update PCB), Platzierung, Routing, Libraries direkt in Altium-Dateien; MCP-Server | Claude führt aus, Selbsttest der Vorlage grün, Altium-Validate sauber | offen |
+| M2 | Fertigung | 2–4 | `cfx fab`: Gerber, Bohrdaten, Bestückdaten, BOM, IPC-2581, PDF, STEP | Gerber deckungsgleich mit OutJob bei 3 Platinen | offen |
+| M3 | Guss + DRC | 5–8 | Polygon-Guss mit Inselentfernung, DRC nach den Regeln im PcbDoc | gleiche Befunde wie Altium-DRC, Fehlerplatinen alle erkannt | offen |
+| M4 | Viewer 2D | 3–5 | Schaltplan und PCB ansehen, Lagen, Netz hervorheben, Altium-Farben und -Tasten | Björn entscheidet: Bedienung passt, weiter mit dem Editor | offen |
+| M5 | Schaltplan-Editor | 5–8 | verschieben, drehen, Draht, Label, Power Port, Bauteil aus Index, Parameter, Rückgängig | echte Korrektur an DA08 ohne Altium erledigt | offen |
+| M6 | PCB-Editor | 8–12 | Bauteile verschieben/drehen, Bahnen 45°, Vias, Lagenwechsel, Luftlinien, Online-DRC | Handrouting eines Bereichs DRC-sauber ohne Altium | offen |
+| M7 | 3D + Ausrichten | 5–8 | 3D-Ansicht mit STEP; Ausrichten an Kante, Fläche, Bohrungsachse; Lage ins PcbDoc | Stecker am Gehäuse-STEP ausgerichtet, Lage im PcbDoc | offen |
+| M8 | Pilotprojekt | Projektdauer | nächstes neues Projekt komplett in CopperFox | Pilot gefertigt und in Betrieb → Altium-Abo kündigen | offen |
+
+## M0 im Detail
+
+- [ ] altium-monkey installieren (Windows und Linux), Version festhalten
+- [ ] Rundlauf mit DA08_CPU und _Beispiel: jede SchDoc, PcbDoc, SchLib, PcbLib lesen und unverändert
+      schreiben; in Altium öffnen, Validate, DRC und Netzliste vergleichen
+- [ ] `_Beispiel/job.txt` direkt in SchDocs schreiben, mit dem Ergebnis von `PlaceFromNetlist`
+      vergleichen (`verify_sheets.py`)
+- [ ] eine `routing_kurz.txt` direkt ins PcbDoc schreiben, Ergebnis gegen `RouteOnPcb` vergleichen
+- [ ] Gerber und Bohrdaten mit altium-monkey für DA08_CPU erzeugen, gegen die OutJob-Ausgabe vergleichen
+- [ ] STEP-Modelle aus einer PcbLib auslesen und mit OpenCascade laden; eine Kante und eine
+      Bohrungsachse antippen (Mini-Test für M7)
+- [ ] Lücken auflisten (Objekttypen, Regeln, gegossene Polygone), je Lücke Aufwand schätzen
+- [ ] PySide6-Fenster mit einem gerenderten SchDoc und PcbDoc als Durchstich (E11)
+- [ ] Entscheidung Go/No-Go; Ergebnisse nach `research/m0.md`

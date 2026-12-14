@@ -1,0 +1,14 @@
+# Ideen-Eingang
+
+Unbewertet. Beim Bewerten: in Anforderung (A), Meilenstein-Arbeit (roadmap) oder „verworfen“ mit
+Grund überführen und hier abhaken.
+
+- [ ] Ausrichten auch gegen ein Gehäuse-STEP (Stecker zur Gehäuseöffnung, Befestigungsloch zum Dom)
+- [ ] Doku-Seite je Projekt: Schaltplan-SVG zoombar, Stückliste, 3D, Schnittstellendokument,
+      Inbetriebnahme, Änderungsverlauf aus Git; lokal oder auf eigenem Server
+- [ ] MCP-Server um `cfx`, damit Claude Schritte als Werkzeuge mit strukturierten Ergebnissen aufruft
+- [ ] Bedienung: Altium-Tastenkürzel und -Farbschema als Vorgabe, Mausbelegung (Rechte Taste ziehen = schieben)
+- [ ] `tools/format_diff.py`: zwei Altium-Dateien Strom für Strom vergleichen (Format-Lücken klären)
+- [ ] Übergangslösung bis M1: DelphiScripts per Altium-Kommandozeile starten, damit Claude schon jetzt
+      ausführen kann (nur falls M1 sich verzögert)
+- [ ] Visueller Vergleich zweier Revisionen (Schaltplan und PCB) als Bild-Diff
