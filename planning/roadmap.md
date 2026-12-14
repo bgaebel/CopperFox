@@ -24,12 +24,16 @@ plus Pilotprojekt. M2/M3 und M4 können sich überlappen.
       schreiben; in Altium öffnen, Validate, DRC und Netzliste vergleichen
       – erledigt 14.12.2026 (`tools/roundtrip.py`, `research/m0.md`; Altium-Prüfung durch Björn
       ohne Fehler, F8)
-- [ ] `_Beispiel/job.txt` direkt in SchDocs schreiben, mit dem Ergebnis von `PlaceFromNetlist`
+- [x] `_Beispiel/job.txt` direkt in SchDocs schreiben, mit dem Ergebnis von `PlaceFromNetlist`
       vergleichen (`verify_sheets.py`)
       – mit _Beispiel und DA08_CPU erledigt 14.12.2026 (`tools/apply_job.py`,
-      `tools/compare_sheets.py`, `research/m0.md`): Netzlisten gleich, verify_sheets OK;
-      Prüfung in Altium offen (F9)
+      `tools/compare_sheets.py`, `research/m0.md`): Netzlisten gleich, verify_sheets OK,
+      Prüfung in Altium bestanden (F9)
 - [ ] eine `routing_kurz.txt` direkt ins PcbDoc schreiben, Ergebnis gegen `RouteOnPcb` vergleichen
+      – erledigt 14.12.2026 mit `routing_kurz.txt` und `routing_vias.txt` von DA08_CPU gegen die
+      Altium-Stände aus der History (`tools/apply_routing.py`, `tools/compare_pcb.py`,
+      `research/m0.md`): Bahnen byte-gleich, Vias gleich bis auf ihre GUID; Prüfung in Altium
+      offen (F10)
 - [ ] Gerber und Bohrdaten mit altium-monkey für DA08_CPU erzeugen, gegen die OutJob-Ausgabe vergleichen
 - [ ] STEP-Modelle aus einer PcbLib auslesen und mit OpenCascade laden; eine Kante und eine
       Bohrungsachse antippen (Mini-Test für M7)

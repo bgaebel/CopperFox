@@ -4,6 +4,35 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 14.12.2026 – Claude Code, M0 Punkt 4 (Routing direkt ins PcbDoc)
+
+1. `RouteOnPcb.pas` und `routing_kurz.txt`/`.log` von DA08_CPU gelesen.
+2. Altium-Referenz gefunden: History-Zips des PcbDoc enthalten den jeweils ersetzten Stand;
+   v40/v41 umrahmen den `routing_kurz`-Lauf (117 Bahnen), v43/v44 den `routing_vias`-Lauf
+   (48 Bahnen, 39 Vias). Routing-Dateien mit DA08-Git (131cae7, 2eebaaf) abgeglichen. Kopien nur
+   in `C:\Users\bjoern.gaebel\CopperFox-work\m0-route\` (E8).
+3. `tools/apply_routing.py` geschrieben (wie RouteOnPcb: Löschzeilen zuerst, 0,2 mil Toleranz,
+   Bahn mit kleinerem Ende zuerst wie Altium, Via-Vorgaben aus Altiums Vias) und
+   `tools/compare_pcb.py` (Primitive je Familie, Felder, Ströme).
+4. Korrekturen nach dem Vergleich: Via-Vorgaben (Lötstopp nach Regel, Thermal, Plane-Abstand);
+   Workaround für altium-monkey-Fehler beim Speichern nach reinem Löschen (GUID-Tabelle).
+5. Ergebnis: Bahnen byte-gleich mit Altium, Vias gleich bis auf ihre GUID, Kette kurz+vias gleich
+   v44, Löschtest exakt v43. Offen: abgeleitete Daten → F10 neu.
+6. Geändert: `tools/apply_routing.py`, `tools/compare_pcb.py` (neu), `tools/README.md`,
+   `planning/research/m0.md`, `planning/roadmap.md`, `planning/status.md`, `planning/ideas.md`,
+   dieses Journal.
+7. Committet (Branch `m0-apply-routing`, per Fast-Forward nach `main`) und `main` nach GitHub
+   gepusht.
+
+**Nächster Schritt:** Björn prüft die PcbDocs in Altium (F10); M0 Punkt 5 (Gerber/Bohrdaten).
+
+## 14.12.2026 – Claude Code, Abschluss M0 Punkt 3
+
+1. Björn hat die mit `apply_job` geschriebenen Blätter in Altium geprüft: „Prüfung in Altium
+   bestanden“ → F9 erledigt, M0 Punkt 3 abgehakt (status, roadmap, research/m0.md).
+
+**Nächster Schritt:** M0 Punkt 4 (`routing_kurz.txt` direkt ins PcbDoc).
+
 ## 14.12.2026 – Claude Code, M0 Punkt 3 (job.txt direkt schreiben)
 
 1. Björn hat die Rundlauf-Kopien in Altium geprüft: „Test in Windows durchgeführt! Alles ohne

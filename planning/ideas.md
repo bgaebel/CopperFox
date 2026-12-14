@@ -14,3 +14,8 @@ Grund überführen und hier abhaken.
 - [ ] Visueller Vergleich zweier Revisionen (Schaltplan und PCB) als Bild-Diff
 - [ ] `roundtrip.py --reencode` auch für SchDoc/SchLib (Records aus den Objekten statt aus den
       gespeicherten Feldern zusammensetzen), um den Schaltplan-Encoder ohne Änderung zu prüfen
+- [ ] Fehler und Wünsche an altium-monkey melden (Issue auf Englisch): nach reinem Löschen bleibt
+      die alte `PrimitiveGuids`-Tabelle stehen; öffentliche Löschfunktion für Bahnen/Vias fehlt;
+      `add_via`-Vorgaben weichen von Altiums `eCreate_Default` ab; SchLib-Symbole mit `:` im Namen
+- [ ] Altium-History (`History\*.PcbDoc.Zip`) als Testquelle: zu jedem Skriptlauf das Vorher-/
+      Nachher-Paar automatisch finden und für Regressionstests nutzen
