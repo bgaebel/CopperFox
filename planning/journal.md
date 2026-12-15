@@ -4,6 +4,101 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 15.12.2026 – Claude Code, M1a: `cfx pcb place`
+
+1. `PlaceOnPcb.pas` und den Portierplan (`research/m1a-analyse.md`) gelesen. Aufträge in DA08:
+   `DA08_CPU` (`placement.txt`, `feste_teile.txt`) und `DA08_CPU_Probe` (dazu `placement_e88.txt`,
+   `placement_lauf.txt`), Altiums History mit über 100 PcbDoc-Ständen. Workflow
+   `m1a-place-understand` gestartet: Referenzpaare vor/nach den Läufen, altium-monkeys
+   Bauteil-Strukturen, Altiums Regeln beim Verschieben/Drehen/Spiegeln, Fälle mit Wechsel auf
+   die Unterseite (Ablage `CopperFox-work\m1a-place\`).
+
+2. Ergebnis der Analyse (`CopperFox-work\m1a-place\plan.md`, vier Berichte): 16 PlaceOnPcb-Läufe
+   den History-Ständen zugeordnet, 12 davon sauber (P1–P16 in `research/m1a.md`), darunter
+   **zwei echte Spiegelungen auf die Unterseite** (DA08_CPU ~(5)→~(6), Probe ~(4)→~(5)); die
+   L12-Notiz „keine Referenz für BOTTOM“ war falsch. Regeln für Punkte, Winkel, Texte, Körper,
+   Klassen und Models aus den Daten; altium-monkey speichert alles über den Builder, mit
+   wenigen privaten Haken.
+3. Gebaut: `src/copperfox/pcb/pose.py` (Bauteil verschieben/drehen/spiegeln mit allen Kindern,
+   eingebaute Klassen Top/Bottom Side und Inside/Outside Board, Models-Liste),
+   `src/copperfox/pcb/place.py` (PLACE/KEEPOUT, Protokoll), `cfx pcb place` in
+   `commands/pcb.py`, `tests/test_pcb_place.py` (13 Tests, davon 5 Altium-Läufe aus der History).
+   Beim Abgleich mit Altium korrigiert: Körperumriss wird beim Spiegeln ganz umgedreht (ein
+   geschlossener bleibt geschlossen), TEXTUREROTATION dreht nur mit (nicht gespiegelt).
+4. Abgleich aller 12 sauberen Läufe (`m1a-place\cfx\check_pairs.py`, `summary_v1.txt`): Lage,
+   Drehung, Seite und Sperre aller Bauteile gleich; Pads, Bahnen, Bögen und Körper gleich (bei
+   gedrehten Teilen ±2 Einheiten erlaubt); Pads6/Tracks6/Arcs6 auch beim Spiegeln Byte für Byte
+   gleich bis auf die Reihenfolge. Rest: Altium setzt sichtbare Designatoren gedrehter Teile neu
+   und rechnet Textbreiten nach (Ankerpunkt gleich), schreibt bei 1 Körper `TEXTURECENTER
+   0.0001mil`, sortiert Datensätze um. 102 Tests grün, ruff ohne Befund. Unabhängige Prüfung
+   (Workflow `m1a-place-review`) gestartet.
+5. Prüfbefunde (`m1a-place-review`, alle bestätigt) behoben in `pose.py`, `place.py`,
+   `commands/pcb.py`: Regions6-Ecken über Rohwerte; Regionen behalten beim Spiegeln ihre
+   Reihenfolge (belegt durch Altiums Spiegeln von Hand des Logos N1, DA08_PowerSupply
+   ~(21)→~(22): ShapeBasedRegions6 exakt gleich); Lagen-Byte 72 für Mechanical 17+; `V7_LAYER`
+   von Regionen im Rohtext; Klassen aus dem Endzustand in Bauteil-Reihenfolge, unberührte
+   Records mit ihren Bytes (P1/P13/P14 Classes6 Byte für Byte gleich); `check()` vor jeder
+   Änderung, sonst Exit 4 ohne Schreiben. Docstring trennt Geprüftes von Angenommenem.
+6. Tests verschärft (`tests/test_pcb_place.py`, 21 Tests): Testbauteil mit Text, Region mit
+   Loch, Fill, Via, Extrusions- und Model-Körper; Spiegel- und Drehregeln mit von Hand
+   gerechneten Werten; P7 und P14 dazu, Toleranz 0, Classes6 und Models-Liste gegen Altium;
+   Spiegeln gepaarter Mechanik-Lagen auf DA08_CPU und zurück; N1 gegen Altium (Regions6 als
+   Umriss, höchstens 3 Einheiten); Protokoll gegen `placement.log`/`feste_teile.log`. 110
+   Tests grün. Paarvergleich neu (`m1a-place\cfx\summary_v2.txt`): Klassen jetzt überall
+   gleich. Doku: `research/m1a.md` (Abschnitt `cfx pcb place`), E22, Korrektur in
+   `m1a-analyse.md`, Lückenliste (L2 geschlossen, L4/L6/L12), `ideas.md`, README,
+   `src/README.md`, `docs/development.md`. Gegenprüfung (Workflow `m1a-place-recheck`) gestartet.
+7. Gegenprüfung (`m1a-place-recheck`): 19 Befunde, alle bestätigt (8 im Code, 13 Testlücken).
+   Ohne neue Regel behoben in `pose.py`: Klassen-Record nach der Änderung neu gelesen (zweiter
+   Lauf in einer Sitzung machte den ersten rückgängig), ROTZ und Model-Schlüssel auf 3 Stellen
+   (doppelte Models-Einträge), Löcher von Körpern bewegt, Seitenfelder und Werte je Lage von
+   Vias beim Spiegeln getauscht (angenommen, kein Altium-Beleg). Für die übrigen vier Workflow
+   `m1a-place-rules` (je Regel ein Ableiter und ein Skeptiker, alle History-Stände; Ablage
+   `CopperFox-work\m1a-place\rules\`).
+8. Regeln eingebaut (alle vier vom Skeptiker bestätigt): Null-Winkel (Texte, Fills,
+   TEXTUREROTATION 360; ROTZ 0 unten, 360 oben; Pads und Components6 0; 1330/1330),
+   Bogenwinkel (Anfang [0, 360), Ende (0, 360], runde Region-Ecken (0, 360], ungekürzt
+   gerechnet; 1916/1928, Rest neu angelegte Teile), Fill-Ecken über die abgerundete Mitte
+   (106/109), Models-Liste nach erster Verwendung in ComponentBodies6 (493/493 Stände; Altium
+   ordnet ComponentBodies6 selbst um, darum nur die Menge vergleichbar, E22 Punkt 7).
+   Tests: `geometry()` vergleicht jetzt jedes Feld, das `place` setzt (Fills, Vias, beide
+   Regionen- und Körper-Arten, v7-Kennungen, Winkel ohne Modulo); Mechanik-Paare prüfen jede
+   Lage gegen ihr Paar und Altiums Lagen-Byte; Models-Liste als Menge gegen Altium und als
+   Reihenfolge gegen die Regel. 117 Tests grün, ruff ohne Befund; Paarvergleich
+   (`summary_v3.txt`) nur noch mit den erklärten Resten. Abschlussprüfung (Workflow
+   `m1a-place-final`: Mutationstests, Nachspielen aller History-Läufe) gestartet. Doku:
+   `research/m1a.md`, E22 Punkt 7, Docstring von `pose.py`.
+
+9. Abschlussprüfung (`m1a-place-final`): Mutationslauf (238 Mutanten, 82 überlebt) und
+   Nachspielen aller Posenänderungen der DA08-History (149 Paare). Bestätigt:
+   - **Fehler:** Designator und Comment ohne NAMEAUTOPOSITION/COMMENTAUTOPOSITION (manuell
+     platziert) dreht Altium starr mit dem Bauteil (162 von 162 versteckten Texten); `cfx`
+     hielt sie am Versatz fest. Behoben in `pose.py` (`_autopositioned`, `_move_texts`),
+     Protokollzeile in `place.py` angepasst, E22 Punkt 4 und `research/m1a.md` berichtigt.
+   - Docstring behauptete zu viel (runde Region-Ecken ohne Spiegeln): ins „Assumed“ verschoben.
+     Vollkreis-Ecken behalten jetzt ihre Winkel wie volle Bögen (Annahme).
+   - 33 Testlücken (überlebende Mutanten), zwei Befunde widerlegt (±2-Ausreißer an
+     `.Designator`-Sondertexten, Vollkreis-Ecken nicht falsch). Fixture-Tests angepasst,
+     28 Place-Tests grün.
+10. Workflow `m1a-place-tests` gestartet: fünf Testdateien (`test_pcb_place_models`, `_angles`,
+    `_flip`, `_checks`, `_texts`), je mit Skeptiker, danach voller Mutationslauf.
+11. Ergebnis `m1a-place-tests`: 244 Mutanten, 235 erkannt, die 9 übrigen gleichwertig (je mit
+    Probe belegt). Zwei neue Befunde, beide behoben:
+    - Manuelle Designatoren/Comments, deren Drehung auf 0 fällt, schreibt Altium als 0, nicht
+      360 (30 von 30); `pose.py` `_move_texts` schreibt jetzt 0 für sie, 360 nur für freie
+      Texte. Test in `test_pcb_place_angles.py` (Unterseite, Annahme) angepasst.
+    - Zwei `Placer.apply` auf einer Sitzung: der zweite verglich die Klassen mit dem Anfang des
+      ersten. `Placement.finish` setzt den Anfang jetzt zurück. (Nur Python-Schnittstelle.)
+    Beide vorher als `expectedFailure` markierten Tests laufen jetzt normal. 199 Tests grün,
+    ruff ohne Befund, Paarvergleich (`summary_v4.txt`) unverändert nur mit den erklärten Resten.
+    Doku: `research/m1a.md` (Abschnitt „Abschlussprüfung“, Tabelle der Skripte), E22 Punkt 4,
+    `docs/development.md` (Testhinweise, „Where to continue“), Docstring von `pose.py`.
+12. Committet als „M1a: cfx pcb place replaces PlaceOnPcb.pas“ (Branch `m1a-pcb-place`, nach
+    `main` übernommen) und nach GitHub gepusht.
+
+**Nächster Schritt:** `cfx pcb pour-gnd` mit Repour (ersetzt `GndFlaechen.pas`; L1, L4,
+L28–L30, L35), dann L7 und `cfx mcp`; F21, F24 mit Björn.
+
 ## 15.12.2026 – Claude Code, M1a: `cfx lib normalize`
 
 1. `NormalizeLibParams.pas` erneut ganz gelesen. Referenzen: `normalize_libs.py` sichert vor

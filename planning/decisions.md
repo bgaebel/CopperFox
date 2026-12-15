@@ -245,3 +245,45 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
 - **Alternativen:** das Skript exakt nachbilden, auch im Fehlerfall (Fehler blieben
   unbemerkt); neue Parameter immer ans Ende setzen (einfacher, aber jede Datei wiche von
   Altiums Ergebnis ab und ein Vergleich mit Altium wäre nicht mehr möglich).
+
+## E22 – `cfx pcb place`: Regeln und Grenzen (15.12.2026)
+
+- **Entscheidung:** `cfx pcb place <placement.txt> [--pcb X.PcbDoc] [--out DIR] [--force]
+  [--allow-altium]` führt PLACE- und KEEPOUT-Zeilen aus wie `PlaceOnPcb.pas` (Designator wie
+  angezeigt, µm relativ zum Ursprung, leere Seite behält die Seite, ohne FEST entsperrt,
+  Keep-out nur, wenn keine Bahn mit denselben Enden in einer der beiden Richtungen und
+  derselben Breite auf 0,01 mil genau da ist; Protokoll `<auftrag>.log` auf Englisch mit
+  denselben Zeilen). Ein Bauteil wird mit allen Kindern verschoben, gedreht und gespiegelt,
+  nach den Regeln, die Altiums History zeigt (`research/m1a.md`, Docstring von `pose.py`).
+  Bewusst anders als das Skript:
+  1. Fragen des Skripts (Auftrag nicht im Ordner des PcbDoc, älter als das PcbDoc, keine
+     PLACE/KEEPOUT-Zeile) sind Abbrüche mit Exit 2; `--force` führt trotzdem aus.
+  2. Fehlerhafte Zeilen (unbekannter Befehl, Zahl nicht lesbar, Designator fehlt) stehen als
+     Fehlerzeile im Protokoll (Exit 1), der Rest wird ausgeführt.
+  3. Ein Bauteil, dessen Kinder `cfx` nicht sicher bewegen kann (Region ohne Ecken oder mit
+     unbekannten Zusatzdaten, Körper ohne die nötigen Schlüssel, …), wird nicht angefasst und
+     als Fehlerzeile gemeldet. Jeder andere Fehler bricht den ganzen Lauf ab: Exit 4, weder
+     PcbDoc noch Protokoll geschrieben.
+  4. Designator und Comment mit Autoposition (Schlüssel NAMEAUTOPOSITION bzw.
+     COMMENTAUTOPOSITION im Components6-Record) behalten ihren Versatz zum Bauteil (beim
+     Spiegeln mit negiertem x); Altiums Autoposition beim Drehen wird nicht nachgebaut, das
+     Protokoll nennt die Teile mit sichtbarem Text („visible designator or comment …“). Ohne
+     den Schlüssel (manuell platziert) drehen sie wie Altium starr mit dem Bauteil mit
+     (Nachtrag 15.12.2026, Abschlussprüfung: 162 von 162 versteckten manuellen Texten);
+     fällt ihre Drehung auf 0, steht wie bei Altium 0, nicht 360 (30 von 30).
+  5. Abgeleitete Daten (`USEDBYPRIMS` in Board6, Luftlinien, L7) bleiben, wie sie sind; Altium
+     rechnet sie beim Öffnen neu (F10).
+  6. Die eingebauten Klassen Top/Bottom Side und Inside/Outside Board Components folgen dem
+     Endzustand des Laufs („Inside“: Bezugspunkt im Platinenumriss); geänderte Records wie
+     Altium, unberührte Bytes bleiben.
+  7. Die Models-Liste folgt der Reihenfolge von ComponentBodies6, wie `cfx` sie schreibt.
+     Altium ordnet ComponentBodies6 beim Verschieben nach einer unbekannten Regel um; die
+     Menge der Einträge stimmt, die Reihenfolge nicht immer. Altium liest beides (F10).
+- **Grund:** Mit diesen Regeln sind alle zehn sauberen Altium-Läufe gleich bis auf Teile, die
+  Altium selbst setzt oder nachrechnet (Autoposition, ein versteckter Comment, ±2 Einheiten an
+  Sondertexten) oder von Hand geändert wurden; Classes6 Byte für Byte gleich. 1–3 machen
+  Fehler sichtbar, ohne halb verschobene Bauteile zu hinterlassen. 4: Autoposition hängt an
+  Altiums Textmaßen, die `cfx` nicht kennt (L13); der Versatz bleibt dort, wo er war.
+- **Alternativen:** Fragen wie das Skript stellen (in einer Kommandozeile ohne Fenster nicht
+  sinnvoll); unsichere Bauteile trotzdem bewegen (Gefahr falscher Lagen); Designatoren nach
+  einer eigenen Regel neu setzen (wiche von Altium ab, ohne dass es besser wäre).

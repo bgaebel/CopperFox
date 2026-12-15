@@ -10,7 +10,7 @@ eigene Läufe in `C:\Users\bjoern.gaebel\CopperFox-work\m1a-cfx\`. Keine DA08-Da
 | --- | --- | --- | --- |
 | `PlaceFromNetlist.pas` | `job.txt` (`build_job.py`) | `cfx sch apply-job` | umgesetzt |
 | `RouteOnPcb.pas` | `routing_*.txt` (`route_*.py`, `schritt.py`) | `cfx pcb route` | umgesetzt |
-| `PlaceOnPcb.pas` | `placement.txt` | `cfx pcb place` | offen (Kern: Bauteil verschieben, L2/L4; Flip nach BOTTOM braucht L6-Flip-Map) |
+| `PlaceOnPcb.pas` | `placement.txt` | `cfx pcb place` | umgesetzt (Regeln E22) |
 | `FraesKontur.pas` | `<Board>_fraeskontur.txt` | `cfx pcb millpath` | umgesetzt |
 | `GndFlaechen.pas` | – (GND-Pour auf 4 Lagen) | `cfx pcb pour-gnd` | offen (größter Block: L1, L4, L29, L30, L35) |
 | `CreateLibParts.pas` | `parts_job.txt`, `modul_job.txt` | `cfx lib create-parts` | umgesetzt (Libraries als zweiter Schreib-Ordner, E19) |
@@ -290,6 +290,177 @@ bestätigt; neu gefunden und behoben:
 - Groß-/Kleinschreibung wie `UpperCase` im Skript nur für a–z („Maße“ ≠ „MASSE“).
 - Doku: Tabelle der Aufträge (Befehle je Lauf), Zählung der Symbol-Streams, Liste der
   `LibRef0`-Fälle und Begründung der Parameter-Lage auf Blättern berichtigt.
+
+## Ergebnis `cfx pcb place` (15.12.2026)
+
+Ersetzt `PlaceOnPcb.pas` (`pcb/place.py` für PLACE/KEEPOUT und Protokoll, `pcb/pose.py` für das
+Verschieben, Drehen und Spiegeln eines Bauteils mit allen Kindern, Befehl in
+`commands/pcb.py`, Regeln E22). Schließt L2 und für `Components6`/`Classes6` den Teil von L4,
+den `place` braucht. Referenzen: 16 PlaceOnPcb-Läufe den Ständen in Altiums History
+zugeordnet (Workflow `m1a-place-understand`, Ablage
+`C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\ref-pairs\pairs.tsv`); die Aufträge stehen im
+Git von DA08_CPU, die Protokolle nicht. Vergleich je Bauteil und Kind-Familie
+(`...\m1a-place\cfx\check_pairs.py`, Stand nach den Korrekturen `summary_v2.txt`):
+
+| Paar | Stände | Auftrag | Inhalt | Ergebnis gegen Altium |
+| --- | --- | --- | --- | --- |
+| P1 | DA08_CPU ~(5)→~(6) | `7dfc00a:feste_teile.txt` | 7 Bauteile auf die Unterseite, gedreht, gesperrt | gleich; Altium setzt sichtbare Designatoren gedrehter Teile neu und ändert 4 Texte unbewegter Teile |
+| P4 | ~(12)→~(13) | `6aaf5b7:placement.txt` | 85 Zeilen, 4 Keep-out-Bahnen | gleich bis auf D301 (von Hand nachgeschoben) |
+| P5 | ~(13)→~(14) | `c87dee3:placement.txt` | Keep-outs schon da | Altium setzte 2 doppelte Keep-outs (alte Prüfung nur in einer Richtung), `cfx` keine |
+| P6 | ~(14)→~(15) | `984543c:placement.txt` | 84 bewegt, 42 gedreht | gleich bis auf ±2 Einheiten an einem `.Designator`-Sondertext |
+| P7 | ~(24)→~(25) | `1d5fb7f:feste_teile.txt` | gesperrte Teile unten verschoben | gleich, Protokoll 9/9 Zeilen gleich |
+| P8 | ~(25)→~(26) | `cc0e048:placement.txt` | 68 bewegt | gleich bis auf einen versteckten Comment, den Altium neu berechnet |
+| P10–P12 | ~(31)→~(34) | `2d31e23`, `a944c04`, `0d11820` | Sperren, Entsperren ohne FEST, 19 bewegt | gleich; P12 Protokoll 70/70 Zeilen gleich |
+| P13 | Probe ~(4)→~(5) | `1d5fb7f:feste_teile.txt` | 7 Bauteile von außerhalb der Platine auf die Unterseite | gleich, Classes6 Byte für Byte |
+| P14 | Probe ~(5)→~(6) | `0d11820:placement.txt` | 64 bewegt | gleich bis auf ±2 Einheiten an einem Sondertext; Classes6 Byte für Byte |
+| P16 | Probe ~(72)→~(73) | `placement.txt` der Probe | 15 bewegt | gleich, Protokoll 84/84 Zeilen gleich |
+
+P2, P3, P9 und P15 mischen einen Lauf mit Änderungen von Hand und taugen nicht als Referenz.
+„Gleich“ heißt: Lage, Drehung, Seite und Sperre jedes Bauteils, alle Pads, Bahnen, Bögen,
+Fills, freien Texte (Ankerpunkt), Körper und Regionen, die Keep-out-Bahnen, die eingebauten
+Klassen und die Liste der eingebetteten Models. Bei gedrehten Teilen setzt Altium sichtbare
+Designatoren und Comments mit Autoposition selbst neu; `cfx` lässt bei Autoposition den Versatz
+zum Bauteil und meldet sichtbare Texte im Protokoll (Zeile „visible designator or comment …“).
+Manuell platzierte Designatoren und Comments (ohne Schlüssel NAMEAUTOPOSITION bzw.
+COMMENTAUTOPOSITION) dreht Altium starr mit dem Bauteil; das tut `cfx` seit der
+Abschlussprüfung auch (siehe unten). Sieben der Läufe stehen als
+Regressionstest in `tests/test_pcb_place.py` (Toleranz 0; Classes6 Byte für Byte).
+
+Regeln, die die Daten zeigen (Einzelheiten im Docstring von `pose.py`):
+
+- Punkt: zurück in Footprint-Lage, dann neue Lage (auf der Unterseite y gespiegelt, dann
+  gegen den Uhrzeigersinn gedreht, dann verschoben). Pad-Winkel a' = θa + s_a·s_b(a − θb).
+  Bahnen stehen mit dem kleineren Endpunkt zuerst. Bögen tauschen beim Spiegeln Anfang und
+  Ende.
+- Freie Texte auf der Unterseite: 180 + θ − lokaler Winkel, Spiegel-Merker wechselt.
+  Designator und Comment mit Autoposition behalten ihren Versatz, beim Spiegeln mit
+  negiertem x; manuell platzierte drehen starr mit wie freie Texte.
+- Körper: Umriss beim Spiegeln umgedreht (ein geschlossener bleibt geschlossen),
+  `MODEL.3D.ROTZ` lokal = z − s_b·θb, `TEXTUREROTATION` dreht mit, `BODYPROJECTION` wechselt.
+- Regionen (Regions6 und ShapeBasedRegions6) behalten beim Spiegeln die Reihenfolge ihrer
+  Ecken; Bogendaten bleiben an ihrer Ecke, Anfang und Ende getauscht. Belegt durch Altiums
+  Spiegeln von Hand des Logos N1 (DA08_PowerSupply ~(21)→~(22)): ShapeBasedRegions6 aller 6
+  Regionen exakt gleich, Regions6 höchstens 2,2 Einheiten daneben (Altium zerlegt diese Kopie
+  beim Speichern neu in Strecken, zwei Regionen haben dadurch 1–2 Ecken mehr oder weniger).
+  Die erste Fassung hatte Regionen wie Körper umgedreht – falsch.
+- Mechanik-Lagen: gepaarte Lagen (DA08_CPU 7↔23, 8↔21, 9↔20, 16↔24, 11↔10, 17↔18) über die
+  v7-Kennung; das alte Lagen-Byte ist 56 + n für Mechanical 1–16 und 72 für alle ab 17 (alle
+  259 Altium-Objekte auf Mechanical 17+ haben 72).
+- Klassen Top/Bottom Side und Inside/Outside Board Components: Altium listet die Mitglieder
+  in der Reihenfolge der Bauteile und schreibt die Schlüssel an ihrer alten Stelle neu (vor
+  `SELECTED=`, wenn die Klasse leer war), ohne `MEMBERCOUNT` zu ergänzen; unberührte Records
+  behalten ihre Bytes, jeder Record endet mit NUL. „Inside“ heißt: Bezugspunkt im
+  Platinenumriss.
+- Models-Liste: ein Eintrag je (Model, ROTX, ROTY, ROTZ mit 3 Stellen, DZ) eines eingebetteten
+  Model-Körpers, in der Reihenfolge der ersten Verwendung in ComponentBodies6; nicht mehr
+  benutzte Einträge fallen weg (493 von 493 DA08-Ständen). Altium ordnet ComponentBodies6
+  beim Verschieben aber selbst um (in 54 von 124 Paaren, auch bei reinen Verschiebungen),
+  nach einer Regel, die die History nicht zeigt; darum stimmt nach einem Lauf die Menge der
+  Einträge, die Reihenfolge nicht immer.
+- Eine gedrehte Richtung, die auf 0 fällt: Pads, Components6 und manuell platzierte
+  Designatoren und Comments schreiben 0 (30 von 30 auf Drehungen oben); freie Texte,
+  Fills und `TEXTUREROTATION` 360; `MODEL.3D.ROTZ` 0, wenn das Teil unten endet, sonst 360
+  (1330 von 1330 Fällen; nach einem Wechsel auf die Unterseite und bei Drehungen unten ist
+  360 für Texte, Fills und `TEXTUREROTATION` nur aus den gespeicherten Ständen geschlossen).
+- Bögen: Anfang in [0, 360), Ende in (0, 360]; runde Ecken von Regionen beide in (0, 360];
+  gerechnet aus dem gespeicherten Wert ohne vorheriges Kürzen (ein gespeichertes 360 wirkt
+  wie 0); 1916 von 1928 Fällen Bit für Bit, die 12 übrigen sind Teile, die Altium neu angelegt
+  hat.
+- Fills: Altium verschiebt die auf eine ganze Einheit abgerundete Mitte und beide Ecken um
+  denselben Betrag, eine halbe Einheit bleibt auf der +x/+y-Seite (106 von 109 Fällen; die
+  drei übrigen sind neu angelegte oder in mehreren Schritten gespeicherte Teile).
+
+Nicht gegen Altium geprüft, weil kein Altium-Stand es zeigt (im Docstring als „Assumed“
+markiert): Vias in Footprints (beim Spiegeln wechseln Lagen, Tenting, Testpunkt-Merker,
+Masken-Erweiterung und Werte je Lage die Seite wie bei Pads), Löcher und runde Ecken in
+Körperumrissen, gepaarte Mechanik-Lagen beim Spiegeln echter Altium-Teile, unterschiedliche
+Lagenaufbauten oben und unten, Winkel außer Vielfachen von 90°, Teilbögen und Fills an
+gespiegelten Teilen, `TEXTUREROTATION` beim Spiegeln.
+
+Nicht nachgebaut: Altiums Autoposition von Designator und Comment (Idee in `ideas.md`),
+`USEDBYPRIMS` in Board6 und andere abgeleitete Daten (L7), das Neuordnen der Records beim
+Speichern (nur Reihenfolge).
+
+### Unabhängige Prüfung `cfx pcb place` (15.12.2026)
+
+Workflow `m1a-place-review` (8 Agenten: Regeln gegen Altium, Schreibsicherheit, Treue zur
+.pas, Tests; je ein Gegenprüfer; Ablage `C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\review\`).
+Alle gemeldeten Befunde bestätigt und behoben:
+
+- Ein Bauteil mit Regions6-Kindern brach ab (altium-monkeys `RegionVertex` hat kein x/y);
+  jetzt über die Rohwerte.
+- Regionen wurden beim Spiegeln umgedreht, Bogendaten landeten an der falschen Ecke; jetzt wie
+  Altium (s. o.).
+- Mechanical 17+ bekam ein falsches Lagen-Byte.
+- ShapeBasedRegions6 speicherte das neue `V7_LAYER` nicht, Regions6 schrieb den Eigenschaftstext
+  neu; jetzt wird nur der eine Schlüssel im Rohtext ersetzt.
+- Klassen: Reihenfolge der Mitglieder falsch, unberührte Records neu kodiert, Spiegeln und
+  Zurückspiegeln in einem Lauf ließ ein Teil in beiden Klassen; jetzt aus dem Endzustand,
+  in Bauteil-Reihenfolge, nur geänderte Records neu.
+- Ein abgelehntes Teil (fehlender Schlüssel) war schon halb verschoben; jetzt prüft
+  `check()` vorher alles. Jeder andere Fehler bricht ab: Exit 4, nichts geschrieben.
+- Tests zu schwach (Fills, Vias, Regionen, Texte, Körper fehlten im Testbauteil; Klassen nur
+  als Menge verglichen): Testbauteil mit allen Kind-Arten, Winkel von Hand gerechnet,
+  zusätzliche Läufe P7 und P14, Classes6 Byte für Byte, Spiegeln gepaarter Mechanik-Lagen auf
+  DA08_CPU und zurück, N1-Spiegeln gegen Altium, Protokoll gegen `placement.log` und
+  `feste_teile.log` (übersprungen, sobald ein neuer Altium-Lauf diese Dateien ersetzt).
+
+### Gegenprüfung `cfx pcb place` (15.12.2026)
+
+Workflow `m1a-place-recheck` (Regeln gegen 76 History-Paare, Schreibsicherheit, Mutationstests
+der Tests; je ein Gegenprüfer; Ablage `C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\recheck\`).
+19 Befunde, alle bestätigt. Im Code: doppelte Model-Einträge durch ungerundetes ROTZ;
+`MODEL.3D.ROTZ` 360 statt 0 auf der Unterseite; Löcher in Körpern blieben stehen; Bogen-Ende 0
+statt 360; Seitenfelder von Vias wechselten beim Spiegeln nicht; ein Fill 1 Einheit daneben;
+zwei Klassen-Änderungen in einer Sitzung, die zweite machte die erste rückgängig. In den
+Tests: 13 Lücken (u. a. Shape-based-Körper nie verglichen, Mechanik-Paare nicht wirklich
+geprüft, Winkel nur modulo 360, Fills/Vias/Regionen und v7-Kennungen nicht verglichen,
+Groß-/Kleinschreibung und Keep-out-Toleranz ungetestet); 20 überlebende Mutanten. Die vier
+Regeln, die dafür fehlten (0/360, Bogenwinkel, Fill-Rundung, Reihenfolge der Models-Liste),
+hat Workflow `m1a-place-rules` aus allen History-Ständen abgeleitet und je ein Skeptiker
+unabhängig bestätigt (Ablage `...\m1a-place\rules\`). Dabei aufgefallen: einige
+History-Stände sind Zip-Dateien ohne Endung `.Zip` (z. B. DA08_CPU ~(5), ~(9), 48 Stände des
+Mainboards); `tests/test_pcb_place.py` liest sie bereits richtig.
+
+Alle Befunde behoben; die Tests vergleichen jetzt jedes Feld, das `place` setzt, ohne
+Toleranz und ohne Modulo gegen Altium. 117 Tests grün.
+
+### Abschlussprüfung `cfx pcb place` (15.12.2026)
+
+Workflow `m1a-place-final` (Regeln gegen alle Posenänderungen der DA08-History, 149 Paare,
+2911 Bauteile; Mutationstests) und danach `m1a-place-tests` (fünf Testdateien mit je einem
+Skeptiker, dann voller Mutationslauf; Ablage `C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\final\`
+und `...\m1a-place\tests\`). Gefunden und behoben:
+
+- **Manuell platzierte Designatoren und Comments** (ohne NAMEAUTOPOSITION bzw.
+  COMMENTAUTOPOSITION) dreht Altium starr mit dem Bauteil (162 von 162 versteckten Texten,
+  z. B. Mainboard ~(28)→~(29) R225–R227, PowerSupply ~(13)→~(14) C203); `cfx` hielt sie am
+  Versatz fest. Fällt ihre Drehung auf 0, schreibt Altium 0, nicht 360 wie bei freien Texten
+  (30 von 30 auf Drehungen oben; freie Texte derselben Drehungen 107 von 107 mit 360). Beim
+  Nachspielen aller Paare bleiben danach für versteckte manuelle Texte nur zwei Bauteile
+  übrig, deren Autoposition-Schlüssel zwischen den Ständen von Hand geändert wurde
+  (Binder R100, BridgeExcitation2 FB1).
+- **Zwei Läufe auf einer Sitzung** (nur über die Python-Schnittstelle, `cfx` ruft einmal
+  auf): der zweite verglich die Klassen mit dem Anfang des ersten Laufs; ein Bauteil, das
+  zurück nach oben ging, blieb in „Bottom Side Components“. Jetzt beginnt jeder Lauf beim
+  Stand, den der vorige geschrieben hat.
+- Docstring von `pose.py` behauptete zu viel (runde Region-Ecken ohne Spiegeln): unter
+  „Assumed“ verschoben; Vollkreis-Ecken behalten ihre Winkel wie volle Bögen (Annahme).
+
+Widerlegt: ±2-Ausreißer an `.Designator`-Sondertexten (Altium-Rest, kein `cfx`-Fehler),
+Vollkreis-Ecken falsch gedreht (kein Fall in den Daten).
+
+Mutationstests: 244 Mutanten, 235 von den Tests erkannt. Die 9 übrigen ändern bei keiner
+Eingabe, die Altium schreibt, das Ergebnis (je mit Probe belegt, z. B. ROTZ mit 3 statt 6
+Stellen im Schlüssel der Models-Liste: kein DA08-Stand hat mehr als 3 Stellen; das frühe
+Zurückkehren von `rebuild_models` liefert auf 57 Platinen dieselben Bytes). Neue Tests in
+`tests/test_pcb_place_models.py`, `_angles.py`, `_flip.py`, `_checks.py` und `_texts.py`
+(History-Regression Mainboard ~(28)→~(29) und PowerSupply ~(13)→~(14), Models-Liste gegen
+Altium, Klassen über zwei Läufe, Rundung genau halber Einheiten).
+
+Annahmen ohne Altium-Beleg, in den Tests als solche markiert: Nullform manueller Texte auf
+der Unterseite (0 wie oben), Spiegeln manueller Texte (wie freie Texte), Autoposition-Wert 0
+gilt als manuell.
 
 ## Unabhängige Prüfung (14.12.2026)
 

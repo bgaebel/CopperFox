@@ -192,6 +192,14 @@ Autoposition), L13, L15, L18, L21 (stille Fehler), L29 (`InLayerClass`), dazu di
   Bauteil auf der Platine verschieben, Regel anhängen, Polygon-Record neu schreiben, PrjPcb und
   neue Libraries schreiben funktionieren als Datei. Die Lücken L1–L4 bleiben (fehlende
   öffentliche Funktionen, private Flags), aber das Format ist auch dort kein Hindernis.
+- **Stand M1a, 15.12.2026 (`cfx pcb place`, E22):** L2 geschlossen – Bauteile verschieben,
+  drehen, spiegeln, sperren mit allen Kindern, gegen zehn Altium-Läufe gleich
+  (`research/m1a.md`). L4 für `Components6` und `Classes6` gelöst (nur die Felder, die
+  `place` ändert; Classes6 Byte für Byte wie Altium); `Nets6`/`Polygons6` bleiben für M1a
+  (Repour). L6: das Spiegeln gepaarter Mechanik-Lagen über die v7-Kennung ist gebaut (Byte 72
+  für Mechanical 17+), Update from Libraries bleibt. L12: für das Spiegeln auf die Unterseite
+  nicht mehr nötig (zwei Spiegelungen in Altiums History). Altiums Autoposition von
+  Designator/Comment (Teil von L8) für die Platine nicht nachgebaut.
 
 ## Offene Fragen aus der Lückenliste
 

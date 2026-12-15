@@ -22,7 +22,11 @@ Grund überführen und hier abhaken.
       Footprint-Katalog (`ComponentParamsTOC`) als ein Block wie Altium, STEP-Hüllquader nur aus
       den Solids, `identifier=""` wird zum Footprint-Namen, `add_embedded_model` ohne Drehung des
       Körpers; SchLib: Komponenten-Record neuer Symbole ohne `PartIDLocked`/`AllPinCount`,
-      `CompDescr` fehlt im FileHeader bis zum nächsten Speichern (alles in `cfx` umgangen, 15.12.)
+      `CompDescr` fehlt im FileHeader bis zum nächsten Speichern (alles in `cfx` umgangen, 15.12.);
+      PcbDoc: `RegionVertex` ohne x/y (Regions6-Kinder lassen sich nicht über die öffentliche
+      Schnittstelle bewegen), Classes6 wird beim Speichern ganz neu kodiert, Eigenschaften
+      ShapeBasedRegions6 nur über Rohbytes änderbar, keine Funktion zum Verschieben/Spiegeln
+      eines platzierten Bauteils (alles in `pose.py` umgangen, 15.12.)
 - [ ] Altium-History (`History\*.PcbDoc.Zip`) als Testquelle: zu jedem Skriptlauf das Vorher-/
       Nachher-Paar automatisch finden und für Regressionstests nutzen
 - [ ] M7 Antippen: kleine oder verdeckte Bohrungen (Mulden, Bohrungen unter dem Gehäuse) per
@@ -47,3 +51,8 @@ Grund überführen und hier abhaken.
       heute ohne Meldung gelesen; `cfx` verliert dabei nichts, Prüfung 15.12.2026)
 - [ ] Viewer: Lagenfarben aus Altiums Systemeinstellungen oder einer eigenen Farbdatei lesen statt
       fest im Code; aktive Lage nach oben holen wie in Altium
+- [ ] `cfx pcb place`: Altiums Autoposition von Designator und Comment beim Drehen nachbauen
+      (braucht Altiums Textmaße, L13); heute bleibt der Versatz, das Protokoll nennt die Teile
+- [ ] `USEDBYPRIMS` in Board6 und andere abgeleitete Daten nach `cfx pcb place` nachführen (L7)
+- [ ] Prüfschleife (F21): ein mit `cfx pcb place` gespiegeltes Bauteil mit gepaarten
+      Mechanik-Lagen und einer Region in Altium öffnen und mit Altiums eigenem Spiegeln vergleichen

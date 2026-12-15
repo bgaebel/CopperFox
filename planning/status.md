@@ -18,13 +18,16 @@
   (ersetzt NormalizeLibParams.pas, E21; alle zehn Aufträge aus `Libraries\History` ohne
   Fehlerzeile, 106 von 213 Dateien gleich wie Altium, Rest erklärt; Prüfung
   und Gegenprüfung, alle bestätigten Befunde behoben). Sicherungen jetzt in
-  `.cfx/History/` (E20). 89 Tests grün (10 mit `CFX_TESTDATA`). Einrichtung für andere
+  `.cfx/History/` (E20). `cfx pcb place` (ersetzt PlaceOnPcb.pas, E22; verschiebt, dreht und
+  spiegelt Bauteile mit allen Kindern; zehn saubere Altium-Läufe aus der History gleich bis
+  auf erklärte Reste; Prüfung, Gegenprüfung und Abschlussprüfung mit Mutationstests, alle
+  bestätigten Befunde behoben). Sechs der sieben DelphiScripts portiert. 199 Tests grün
+  (mit `CFX_TESTDATA`; ohne werden die History-Tests übersprungen). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** `cfx pcb place` (Bauteil verschieben, L2/L4, Flip-Map),
-  `cfx pcb pour-gnd` mit Repour (L1, L4, L28–L30, L35), L7, `cfx mcp`. Danach Prüfschleife in
-  Altium (F21) und Umstellung der Vorlage (L9, in einer Session im Vorlagen-Repo).
-  Linux-Prüfung auf später verschoben
-- **Blockiert durch:** nichts; F21, F22 und F23 brauchen Björn
+- **Nächster Schritt:** `cfx pcb pour-gnd` mit Repour (ersetzt GndFlaechen.pas; L1, L4,
+  L28–L30, L35), L7, `cfx mcp`. Danach Prüfschleife in Altium (F21) und Umstellung der
+  Vorlage (L9, in einer Session im Vorlagen-Repo). Linux-Prüfung auf später verschoben
+- **Blockiert durch:** nichts; F21–F24 brauchen Björn
 
 ## Offene Fragen
 
@@ -53,3 +56,4 @@
 | F21 | Erster Lauf der Prüfschleife in Altium (L12): Altium per Kommandozeile ein Prüfskript ausführen lassen (`X2.EXE -RScriptingSystem:RunScriptFile(...)`, ungetestet), dann Validate und DRC über ein OutJob, das Björn einmal speichert. Nur mit Björn am Rechner (Anmeldung, eine Instanz, Dialoge). Wann? | Björn | offen |
 | F22 | `pip install -e .` braucht setuptools aus PyPI (Download). Erlauben, damit `cfx.exe` in der venv liegt? Bis dahin `python -m copperfox` über eine `.pth`-Datei (`docs/development.md`) | Björn | offen |
 | F23 | Modul-Footprints in `Parts.PcbLib`: Bei DA08_CPU_Rev20 steht der Pasten-Modus aller 140 Pads seit dem 13.12. auf 0 (beim Anlegen 1), DA08_AnalogBoard/BridgeExcitation_Rev40 kamen mit Lötstopp und Paste 0. Hast du das von Hand so gesetzt (z. B. keine Paste für Modul-Pads), und soll `cfx lib create-parts` das für Modul-Aufträge selbst tun? Bis dahin schreibt `cfx` Altiums Regel-Modus wie bei neuen Libraries | Björn | offen |
+| F24 | Prüfung in Altium: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\altium-check\DA08_CPU.PcbDoc` (Kopie, mit `cfx pcb place` und `check_place.txt` daneben: C203 und U300 gedreht, D300 auf 45°, C204, C207 und Y200 auf die Unterseite gespiegelt; Vergleich `DA08_CPU_vorher.PcbDoc`). Geht die Datei ohne Meldung auf, und sitzen Pads, Texte, Lagen und 3D-Modelle so, wie Altium sie beim Drehen/Spiegeln setzen würde? Neue Clearance-Verstöße durch die Lage auf der Unterseite sind zu erwarten | Björn | offen |

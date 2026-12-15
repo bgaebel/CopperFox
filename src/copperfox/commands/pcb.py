@@ -11,6 +11,7 @@ from copperfox.guard import WriteSession, same_file
 from copperfox.io.handoff import HandoffError, log_path, read_lines
 from copperfox.io.pcb import PcbSession
 from copperfox.pcb.millpath import LAYERS, MillPath, layer_of
+from copperfox.pcb.place import Placer, has_work
 from copperfox.pcb.route import Router
 
 
@@ -42,6 +43,18 @@ def register(subparsers: argparse._SubParsersAction) -> None:
     )
     add_common(mill)
     mill.set_defaults(func=run_millpath)
+
+    place = commands.add_parser(
+        "place",
+        help="place components from placement.txt (replaces PlaceOnPcb.pas)",
+        description="Place components (position, rotation, side, lock) and keep-out tracks from "
+        "a placement file of the template (placement.txt from build_placement.py, or a "
+        "hand-written file such as feste_teile.txt). Writes the PcbDoc in place (with a snapshot "
+        "first) and <file>.log next to the placement file.",
+    )
+    place.add_argument("placement", type=Path, help="placement.txt or feste_teile.txt")
+    add_common(place)
+    place.set_defaults(func=run_place)
 
 
 def add_common(parser: argparse.ArgumentParser) -> None:
@@ -223,4 +236,77 @@ def run_millpath(args: argparse.Namespace) -> int:
         for snapshot in write.snapshots:
             print(snapshot.describe())
         print(f"written: {pcb}")
+    return 0 if result.problems == 0 else 1
+
+
+def run_place(args: argparse.Namespace) -> int:
+    """Place components; exit 0 all lines applied, 1 line problems, 4 internal error."""
+    try:
+        path = check_input(args.placement)
+        pcb = find_pcb([path], args.pcb)
+        log = log_path(path)
+        if same_file(log, pcb):
+            raise InputError(f"the log of {path.name} would replace {log.name}")
+        if not args.force:  # the questions PlaceOnPcb.pas asked
+            if path.resolve().parent != pcb.parent:
+                raise InputError(
+                    f"{path.name} is not in the folder of {pcb.name} (use --force to apply anyway)"
+                )
+            if path.stat().st_mtime < pcb.stat().st_mtime:
+                raise InputError(
+                    f"{path.name} is older than {pcb.name}; it probably no longer fits the board. "
+                    "Save the board, run the Python tool again (tools/build_placement.py) or use "
+                    "--force."
+                )
+        check_out(args.out, sorted({pcb.parent, path.parent}))
+        lines = read_lines(path)
+        if not has_work(lines) and not args.force:
+            raise InputError(
+                f"{path.name} holds no PLACE or KEEPOUT line (use --force to apply anyway)"
+            )
+    except (InputError, HandoffError) as exc:
+        print(f"cfx pcb place: {exc}", file=sys.stderr)
+        return 2
+    try:
+        session = PcbSession.open(pcb)
+    except Exception as exc:  # altium-monkey raises various errors on unreadable files
+        print(f"cfx pcb place: cannot read {pcb.name}: {exc}", file=sys.stderr)
+        return 2
+    try:
+        result = Placer(session).apply(lines)
+        data = session.to_bytes()
+    except Exception as exc:  # PlaceAbort or a failing save: nothing is written
+        print(f"cfx pcb place: internal error, nothing written: {exc}", file=sys.stderr)
+        return 4
+    text = "\n".join(result.log) + "\n"
+    if args.out is not None:
+        try:
+            files = [(log.name, text.replace("\n", "\r\n").encode("utf-8")), (pcb.name, data)]
+            written = write_copy(args.out, files, "pcb place --out")
+        except InputError as exc:
+            print(f"cfx pcb place: {exc}", file=sys.stderr)
+            return 2
+        target = written[-1]
+    else:
+        others = [path.resolve().parent] if path.resolve().parent != pcb.parent else []
+        with WriteSession(
+            pcb.parent,
+            [log, pcb],
+            "pcb place",
+            allow_altium=args.allow_altium,
+            extra_roots=others,
+        ) as write:
+            write.write_text(log, text)  # log first: schritt.py expects the PcbDoc to be newer
+            write.write_bytes(pcb, data)
+        for snapshot in write.snapshots:
+            print(snapshot.describe())
+        target = pcb
+    print(
+        f"{path.name}: {result.summary()}" + f" {result.problems} problems" * bool(result.problems)
+    )
+    print(
+        "Ratsnest, net lengths and the pad/via cache are not recalculated; Altium does that "
+        "when the board changes (move a part or Design > Netlist > Clean All Nets)."
+    )
+    print(f"written: {target}")
     return 0 if result.problems == 0 else 1

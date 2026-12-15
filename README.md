@@ -17,8 +17,8 @@ Open-source schematic, PCB and manufacturing toolchain that works **directly on 
 
 ## Command line
 
-`cfx sch apply-job`, `cfx pcb route`, `cfx pcb millpath`, `cfx lib create-parts`, `cfx lib normalize`
-(more to come: `cfx pcb place`, `cfx pcb pour-gnd`, `cfx fab`, `cfx docs`).
+`cfx sch apply-job`, `cfx pcb route`, `cfx pcb millpath`, `cfx pcb place`, `cfx lib create-parts`,
+`cfx lib normalize` (more to come: `cfx pcb pour-gnd`, `cfx fab`, `cfx docs`).
 
 ## Repository layout
 
