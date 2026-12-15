@@ -14,7 +14,7 @@ eigene Läufe in `C:\Users\bjoern.gaebel\CopperFox-work\m1a-cfx\`. Keine DA08-Da
 | `FraesKontur.pas` | `<Board>_fraeskontur.txt` | `cfx pcb millpath` | umgesetzt |
 | `GndFlaechen.pas` | – (GND-Pour auf 4 Lagen) | `cfx pcb pour-gnd` | offen (größter Block: L1, L4, L29, L30, L35) |
 | `CreateLibParts.pas` | `parts_job.txt`, `modul_job.txt` | `cfx lib create-parts` | umgesetzt (Libraries als zweiter Schreib-Ordner, E19) |
-| `NormalizeLibParams.pas` | `libparams_job.txt` | `cfx lib normalize` | offen |
+| `NormalizeLibParams.pas` | `libparams_job.txt` | `cfx lib normalize` | umgesetzt (Abweichungen E21) |
 
 Dazu `cfx altium check` (Prüfschleife in Altium, L12), `cfx doctor` und `cfx mcp` (L10).
 
@@ -175,6 +175,122 @@ Anlegen Lötstopp 0/Paste 1, danach hat Altium bei allen 140 Pads die Paste auf 
 Auftrag); Rev40 kam mit 0/0. Das hängt offenbar an Altium-Voreinstellungen oder Handarbeit –
 offene Frage F23.
 
+## Ergebnis `cfx lib normalize` (15.12.2026)
+
+Ersetzt `NormalizeLibParams.pas` (`lib/normalize.py`, Befehl in `commands/lib.py`, Regeln E21).
+Referenzen: `normalize_libs.py` sichert vor jedem Lauf alle SchLibs/SchDocs des Auftrags mit
+Auftrag und Protokoll in `Libraries\History\Stueckliste_<Datum>\` (Blätter unter
+`Blaetter\<Projekt>\`). Der Stand nach Altiums Lauf ist die Sicherung des nächsten Laufs, Altiums
+eigene History (`<Projekt>\History\*.Zip`), ein Git-Stand oder die heutige Datei; 214 Paare,
+von Workflow `m1a-normalize-understand` geprüft (Ablage
+`C:\Users\bjoern.gaebel\CopperFox-work\m1a-normalize\refs\`). Alle zehn Aufträge laufen mit
+`cfx` ohne Fehlerzeile; Vergleich je Stream und Record, UniqueID ausgenommen
+(`...\m1a-normalize\cfx\run_refs.py`, `classify.py`):
+
+| Auftrag | Inhalt (Zeilen laut `cfx\job_kinds.py`) | Ergebnis gegen Altium (gleiche Dateien) |
+| --- | --- | --- |
+| 02.12. 23:30 | SET/DEL in 2 Libraries | 2 von 2 |
+| 02.12. 23:34 | SET/DEL in 118 Libraries, 408 Symbole (KMP allein 80) | 53 von 117, Rest s. u. |
+| 03.12. 00:50 | FPLOCAL in 57 Libraries (36 gespeichert) | 31 von 36 |
+| 03.12. 08:22 | CMPLOCAL in 58 Libraries, INST auf 3 Blättern (Controller mit mehrteiligem U200) | 5 von 41: die 3 Blätter; Libraries gleich bis auf spätere Altium-Speicherungen |
+| 03.12. 09:07 | INST auf 1 Blatt | 1 von 1 (Altiums eigene History) |
+| 03.12. 09:25, 09:33 | DES/SET auf 3 Blättern | 3 von 3; 2 von 3 (eine Junction ohne Lage, die Altium beim Speichern verwirft) |
+| 07.12. 10:19 | DES/CMPLOCAL auf 4 Blättern, SET in 1 Library | Blätter ohne Referenz (Sicherung fehlt); Library nur in Model-Feldern anders |
+| 07.12. 11:05 | DES/SET auf 1 Blatt | 1 von 1 |
+| 15.12. 00:21 | CMPLOCAL+FPLOCAL+SET+DEL in 8 Libraries | 8 von 8 |
+
+Zusammen 106 von 213 Dateien mit Referenz Byte für Byte gleich (UniqueID ausgenommen). In den
+107 übrigen Dateien stehen 738 Symbol-Streams (alle Streams dieser Dateien, auch Symbole, die
+der Auftrag nicht nennt; `cfx\classify.py`): 617 gleich; 77 nur in Model-Feldern anders, die
+Altium bei späterem Speichern ergänzt hat (DatafileCount/ModelDatafileEntity0/…Kind0 nach
+FPLOCAL – bei den Paaren direkt nach dem Lauf, 00:21 und 00:50→08:22, schreibt auch Altium sie
+nicht –, IsCurrent in heutigen Dateien); 23 in alten Libraries mit Feldnamen in Großbuchstaben,
+die Altium beim Speichern ganz neu schreibt (L13); 21 nur in der Reihenfolge der Objekte. Von
+diesen 21 sind 16 mehrteilige Symbole, die der Editor beim Öffnen zeigt (23:34; Altium setzt
+neue Parameter dort hinter die Objekte eines Teils), und 5 Symbole, in denen Altium die
+vorhandenen Parameter vor die Grafik gezogen hat: 23:34 UJ20-C-H-G-MSMT-4B-P16-TR in
+DA08_CPU_Rev10 (dort wurde es auch zum ersten Symbol im FileHeader, `LibRef0`) und 00:50 die
+`LibRef0`-Symbole DSUB25, Common Cathode, Nucleo-G431KB-Arduino und noch einmal UJ20 – keines
+davon nennt der Auftrag 00:50. Vermutlich ordnet Altium beim Speichern das gerade offene
+Symbol neu; eine Regel lässt sich aus den Daten nicht sicher ableiten (ein Speichern von Hand
+zwischen den Läufen ist nicht ausgeschlossen). `cfx` ordnet vorhandene Objekte nie um –
+bekannte Abweichung, nur Reihenfolge.
+
+Platz neuer Parameter (aus 401 Fällen abgeleitet): Im Symbol, das Altiums Editor beim Öffnen
+der Library zeigt – das erste in natürlicher Sortierung (Ziffernfolgen nach Zahlenwert:
+„24AA0x“ vor „24AA02“, „74LVC1G79“ vor „18650“) – hinter den letzten gewöhnlichen Parameter,
+ohne Parameter direkt hinter den Komponenten-Record; in jedem anderen Symbol ans Ende vor
+Designator, Comment und Model-Liste. Welches Symbol vorher per COMP gewählt war, spielt keine
+Rolle. Die Regel „erster COMP-Block“ aus der Analyse traf nur bei Libraries mit einem Symbol.
+
+Nachgebaut wie Altium: SET auf einen Parameter ohne Text schreibt `Text` vor `Name`; neuer
+Parameter versteckt, Farbe 8388608, FontID 1, OwnerPartId −1, ohne Location; CMPLOCAL in
+SchLibs löscht die sechs Vault-GUIDs aus dem Komponenten-Record und setzt
+`SourceLibraryName`; FPLOCAL legt jedes PCB-Model neu an (Name, Beschreibung, Pin-Map, ohne
+Datafile- und Vault-Felder), bei mehrteiligen Bauteilen auf Blättern nur am ersten Teil, das
+die Models trägt; FileHeader `MinorVersion=9` vor dem Speichern einer SchLib. Neue Parameter
+auf Blättern (SET ohne vorhandenen Parameter) kommen in keinem Referenzlauf vor: Lage des
+Bauteils, versteckt, hinter dem letzten gewöhnlichen Parameter – nicht gegen Altium geprüft.
+
+Unterwegs in der Anpassungsschicht behoben: ein neues erstes Objekt eines Symbols landete
+am Ende (Reihenfolge-Patch in `io/sch.py`); ein Record ohne `IndexInSheet` (das bisher erste
+Objekt), vor das etwas eingefügt wird, bekam den Schlüssel ans Ende statt hinter
+`IsNotAccesible` (so schreibt Altium ihn in SchLibs und auf Blättern; nach der Korrektur ist
+ISO6762DWR aus dem Lauf 23:34 gleich, der Auftrag hat 53 statt 50 gleiche Dateien). Das
+betrifft auch neue Model-Records von `cfx lib create-parts` (altium-monkey baut sie aus einem
+Record): `IndexInSheet=-1` steht jetzt direkt hinter `RECORD`, näher an Altium
+(`RECORD=45|OwnerIndex=…|IndexInSheet=-1|…`); der Vergleich mit Altiums SWD-Library bleibt
+gleich.
+
+Auf Blättern ist der `IndexInSheet` jedes Objekts eines platzierten Bauteils seine Position
+unter den Objekten des Bauteils: 11 566 Objekte auf den 28 heutigen DA08-Blättern (719
+Bauteil-Records), keine Ausnahme; ohne Pins und Model-Listen (tragen den Schlüssel nie) und
+Designator/Comment (−1); `cfx\index_scan.py`. Ein neuer Parameter bekommt darum seine
+Position, die Objekte dahinter rücken um eins auf. Gewöhnliche Parameter stehen auf allen
+Altium-Blättern vor Designator, Comment und Model-Liste, meist vor oder hinter der Grafik;
+`cfx` setzt einen neuen hinter den letzten gewöhnlichen Parameter, ohne Parameter vor
+Designator, Comment und Model-Liste. Wohin Altium einen später ergänzten Parameter setzt,
+zeigen die Blätter nicht (kein Referenzlauf mit neuem Blatt-Parameter). Neue Parameter heißen wie im Auftrag, auch „Description“ oder „Designator“:
+das Skript suchte nur unter den Parametern, Beschreibung und Designator des Bauteils bleiben
+unverändert (altium-monkeys `add_parameter` hätte sie überschrieben).
+
+## Unabhängige Prüfung `cfx lib normalize` (15.12.2026)
+
+Workflow `m1a-normalize-review` (Treue zur .pas, Schreibsicherheit, Format gegen Altium; je ein
+Gegenprüfer; Reproduktionen in `C:\Users\bjoern.gaebel\CopperFox-work\m1a-normalize\review\`).
+11 Befunde, 8 bestätigt, 3 widerlegt (Doku-Lücke, schon in E21; beschädigter SchDoc-FileHeader
+mit Nullen mitten im Stream: altium-monkey behält die ungelesenen Bytes, `cfx` verliert nichts –
+als Idee notiert). Behoben, mit Tests:
+
+- SET auf Blättern mit „Description“ oder „Designator“ änderte die Bauteil-Beschreibung bzw.
+  den Designator statt einen Parameter anzulegen (mittel; Parameter jetzt selbst gebaut).
+- Neuer Parameter auf einem Bauteil ohne Parameter: falscher `IndexInSheet`, das alte erste
+  Objekt rückte nicht auf (Nummerierung nach Position, s. o.).
+- `IndexInSheet` eines Records, der keinen hatte, am Ende statt hinter `IsNotAccesible`.
+- Ausgabe auf eine cp1252-Konsole (Pipe) brach bei Zeichen wie „Ω“ ab, bevor etwas geschrieben
+  wurde (auch das Protokoll nicht); jetzt Ersatzzeichen, für alle Befehle.
+- Ein relatives `--out ..\Kopie` aus dem Auftragsordner galt fälschlich als „im Quellordner“.
+- Ein Auftrag namens `*.log` wurde von seinem eigenen Protokoll überschrieben; jetzt Ablehnung
+  (Exit 2), auch bei `cfx lib create-parts` und `cfx sch apply-job`.
+- Reihenfolge-Abweichungen in `LibRef0`-Symbolen (s. o.): Beschreibung berichtigt.
+
+Gegenprüfung `m1a-normalize-recheck` (Ablage `...\m1a-normalize\recheck\`): alle Korrekturen
+bestätigt; neu gefunden und behoben:
+
+- `--out` in den Ordner einer Library, die der Auftrag nennt, aber nicht ändert (normalize)
+  oder überspringt (create-parts, Datei schon da), wurde angenommen – eine geänderte gleichnamige
+  Library aus einem anderen Ordner hätte sie ersetzt (mittel). Jetzt zählt der Ordner jeder
+  genannten Datei als Quelle.
+- `cfx pcb route`/`millpath`: eine Eingabe als NTFS-Datenstrom (`routing_x.log:job`) bekam das
+  Protokoll `routing_x.log` und zerstörte die Wirtsdatei; ein Name mit Punkt am Ende bekam ein
+  Protokoll unter falschem Namen. Gemeinsame Eingabeprüfung für alle Befehle
+  (`commands/_output.check_input`).
+- Ein abgelehnter Lauf (Altium läuft, Exit 3) meldete auf der Konsole schon „saved“. Das
+  Protokoll erscheint jetzt erst nach dem Schreiben (normalize, create-parts, apply-job).
+- Groß-/Kleinschreibung wie `UpperCase` im Skript nur für a–z („Maße“ ≠ „MASSE“).
+- Doku: Tabelle der Aufträge (Befehle je Lauf), Zählung der Symbol-Streams, Liste der
+  `LibRef0`-Fälle und Begründung der Parameter-Lage auf Blättern berichtigt.
+
 ## Unabhängige Prüfung (14.12.2026)
 
 Workflows `m1a-review` (3 Prüfer, je ein Gegenprüfer) und `m1a-recheck` (3 Prüfer);
@@ -185,7 +301,7 @@ mit Tests abgesichert; die Schreibregeln stehen in E18. Wichtigste Punkte:
 
 - Schreiben „alles oder nichts“ mit Rückbau; Meldung nennt Dateien, die nicht zurückgingen.
 - Git-Snapshot nur für verfolgte Dateien, die sich vom HEAD unterscheiden (Blob-Vergleich),
-  Rest als Kopie in `.cfx/backup/` (ignoriert sich selbst). Vorher wurde bei jedem Lauf in
+  Rest als Kopie in `.cfx/backup/` (ignoriert sich selbst; seit 15.12. `.cfx/History/`, E20). Vorher wurde bei jedem Lauf in
   einem Git-Projekt das ganze PcbDoc als unversionierte Datei kopiert, weil die Logs
   (`*.log`, ignoriert) als nicht verfolgt galten.
 - `--out` nur für eine Kopie anderswo, Alias-sicher; schreibt ebenfalls atomar.

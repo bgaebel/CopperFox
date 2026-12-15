@@ -9,7 +9,7 @@ Every command that changes Altium files goes through :class:`WriteSession`:
    (override with ``allow_altium=True`` once the document is known to be closed);
 3. the current state is secured first: files tracked by git as a snapshot commit under
    ``refs/cfx/snapshots/`` (branch, index and working tree stay untouched; nothing at all if
-   they equal HEAD), all other files as a copy under ``.cfx/backup/<stamp>/`` in their root
+   they equal HEAD), all other files as a copy under ``.cfx/History/<stamp>/`` in their root
    folder (the backup folder ignores itself in git);
 4. new contents go to temporary files next to the targets and replace them only when the whole
    session succeeded. If putting one file in place fails, the files already replaced get their
@@ -278,7 +278,7 @@ class WriteSession:
                     tracked = []  # git could not save them: copy them as well
         copies = [t for t in existing if t not in tracked]
         if copies:
-            backups = folder / ".cfx" / "backup"
+            backups = folder / ".cfx" / "History"  # Altium's name: library indexes skip it
             backup = backups / stamp
             for target in copies:
                 dest = backup / target.relative_to(folder)

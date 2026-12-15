@@ -53,11 +53,16 @@ Alternatively `pip install -e .` (needs setuptools from PyPI) installs the `cfx`
 | `cfx pcb route <routing_*.txt>... [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `RouteOnPcb.pas` | the PcbDoc, `<routing>.log` per file |
 | `cfx pcb millpath <Board>_fraeskontur.txt [--layer N] [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `FraesKontur.pas` | the PcbDoc, `<contour>.log` |
 | `cfx lib create-parts <parts_job.txt or modul_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `CreateLibParts.pas` | new PcbLib/SchLib files (never over existing ones) or parts added to libraries named with `ADD`, `<job>.log` |
+| `cfx lib normalize <libparams_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `NormalizeLibParams.pas` | the SchLibs and SchDocs whose block changed something, `<job>.log` |
 
 Exit codes: 0 no errors, 1 line errors (files still written, as the DelphiScripts did),
 2 input refused, 3 refused by the write protection. Writes in place go through
-`copperfox.guard.WriteSession` (snapshot first, all or nothing, decision E18); `--out` writes a
-copy and is refused when it points into a source folder.
+`copperfox.guard.WriteSession` (snapshot first: a git ref, or a copy in `.cfx/History/<time>/`
+next to the file; all or nothing; decisions E18, E20); `--out` writes a
+copy and is refused when it points into a source folder (the folder of the job and of every file
+the job names). Every command checks its input with `commands._output.check_input` (no NTFS data
+stream, no trailing dot, the log `<input>.log` must not be the input) and prints its log only
+after the files are written.
 
 ## Where to continue
 

@@ -14,10 +14,13 @@
   `cfx pcb millpath` (ersetzt FraesKontur.pas). Zwei unabhängige Prüfungen, alle bestätigten
   Befunde behoben. `cfx lib create-parts` (ersetzt CreateLibParts.pas, E19; Libraries als
   zweiter Schreib-Ordner; gegen Altiums SWD-, Parts- und Rev20-Libraries gleich bis auf
-  kosmetische Reste und F23; zwei Prüfrunden, alle Befunde behoben). 65 Tests grün (4 mit
-  `CFX_TESTDATA`). Einrichtung für andere Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** `cfx lib normalize` (ersetzt NormalizeLibParams.pas; Skript gelesen,
-  Auftrag `DA08_CPU/libparams_job.txt`), `cfx pcb place` (Bauteil verschieben, L2/L4, Flip-Map),
+  kosmetische Reste und F23; zwei Prüfrunden, alle Befunde behoben). `cfx lib normalize`
+  (ersetzt NormalizeLibParams.pas, E21; alle zehn Aufträge aus `Libraries\History` ohne
+  Fehlerzeile, 106 von 213 Dateien gleich wie Altium, Rest erklärt; Prüfung
+  und Gegenprüfung, alle bestätigten Befunde behoben). Sicherungen jetzt in
+  `.cfx/History/` (E20). 89 Tests grün (10 mit `CFX_TESTDATA`). Einrichtung für andere
+  Rechner/Instanzen: `docs/development.md`.
+- **Nächster Schritt:** `cfx pcb place` (Bauteil verschieben, L2/L4, Flip-Map),
   `cfx pcb pour-gnd` mit Repour (L1, L4, L28–L30, L35), L7, `cfx mcp`. Danach Prüfschleife in
   Altium (F21) und Umstellung der Vorlage (L9, in einer Session im Vorlagen-Repo).
   Linux-Prüfung auf später verschoben

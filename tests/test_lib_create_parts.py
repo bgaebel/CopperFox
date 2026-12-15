@@ -179,6 +179,18 @@ class CreatePartsTest(unittest.TestCase):
         self.assertIn("skipped, file already exists", out)
         self.assertEqual(target.read_bytes(), b"not mine")
 
+    def test_out_into_the_folder_of_a_skipped_library_is_refused(self) -> None:
+        """A library the job names is a source even when it is skipped: --out into its folder
+        would let a library of the same name from elsewhere replace it."""
+        (self.folder / "new").mkdir()
+        target = self.folder / "new" / "Part.PcbLib"
+        target.write_bytes(b"not mine")
+        self.write_job(PCB_BLOCK.format(folder=self.folder, body=""))
+        code, out, err = run_cfx("lib", "create-parts", str(self.job), "--out", str(target.parent))
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("inside the source folder", err)
+        self.assertEqual(target.read_bytes(), b"not mine")
+
     def test_add_skips_existing_names_and_keeps_the_rest(self) -> None:
         lib = am.AltiumPcbLib()
         old = lib.add_footprint("OLD", description="keep me")
@@ -197,7 +209,7 @@ class CreatePartsTest(unittest.TestCase):
         self.assertEqual(sorted(result.footprint_names()), ["NEW1", "OLD", "fp1"])
         self.assertEqual(result.find_footprint("OLD").parameters["DESCRIPTION"], "keep me")
         self.assertEqual(len(result.find_footprint("NEW1").pads), 3)
-        backups = list((self.folder / ".cfx" / "backup").glob("*/Parts.PcbLib"))
+        backups = list((self.folder / ".cfx" / "History").glob("*/Parts.PcbLib"))
         self.assertEqual(len(backups), 1)  # the old library was saved first
 
     def test_errors_are_logged(self) -> None:

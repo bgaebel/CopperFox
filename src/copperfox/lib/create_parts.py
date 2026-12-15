@@ -138,6 +138,7 @@ class Creator:
     child_index: int = 0  # Altium's IndexInSheet: running number of the symbol's children
     libraries: dict[Path, Library] = field(default_factory=dict)  # opened in this job
     outputs: dict[Path, bytes] = field(default_factory=dict)  # saved by LIBEND, in order
+    sources: set[Path] = field(default_factory=set)  # folders of every library the job names
     log: list[str] = field(default_factory=list)
     errors: int = 0
     footprints: int = 0
@@ -205,6 +206,7 @@ class Creator:
             self.skip_lib = True
             return
         path = map_dropbox_path(f[2], self.dropbox_root, new_file=not add).resolve()
+        self.sources.add(path.parent)  # a source folder even if the library is skipped (--out)
         name = "PcbLib" if kind == "PCB" else "SchLib"
         if path.suffix.lower() != SUFFIXES[kind]:
             self.error(f"{name} must end in .{name}: {path}")

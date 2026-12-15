@@ -150,7 +150,8 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
      bekommen die schon ersetzten ihren alten Inhalt zurück (Exit 3).
   2. Sicherung je Datei: von Git verfolgte Dateien als Snapshot-Ref (nichts, wenn sie dem
      HEAD gleichen; Vergleich über den Blob, nicht über `git status`), alle anderen als Kopie
-     in `.cfx/backup/<Zeit>/`; `.cfx` ignoriert sich selbst in Git.
+     in `.cfx/History/<Zeit>/` (bis 15.12.2026 `.cfx/backup/`, E20); `.cfx` ignoriert sich
+     selbst in Git.
   3. `--out` ist nur für eine Kopie anderswo: ein Ordner gleich dem oder innerhalb des
      Quellordners wird abgelehnt (Exit 2).
   4. Kann nicht festgestellt werden, ob Altium läuft, wird abgelehnt wie bei laufendem Altium.
@@ -173,7 +174,7 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   exists“), `ADD` braucht eine vorhandene Datei und überspringt Namen, die es schon gibt
   (Groß-/Kleinschreibung egal). Erlaubte Schreib-Ordner sind die Ordner der Libraries; mit
   `--lib-root DIR` wird alles außerhalb von `DIR` abgelehnt (Exit 2). Vorhandene Libraries
-  werden vor dem Ergänzen gesichert (Git-Snapshot oder Kopie in `<Ordner>/.cfx/backup/`, E18);
+  werden vor dem Ergänzen gesichert (Git-Snapshot oder Kopie in `<Ordner>/.cfx/History/`, E18, E20);
   neue Ordner legt der Schreibschutz an und entfernt sie bei Abbruch wieder. Das Protokoll
   `<auftrag>.log` liegt neben dem Auftrag und wird zuerst geschrieben.
 - **Grund:** So bleibt die Vorlage bis auf den Aufruf gleich (`build_parts.py`/`build_modul.py`
@@ -185,3 +186,62 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   CopperFox an eine Vorlagen-Datei); Sicherung im `History`-Ordner der Libraries wie
   `normalize_libs.py` (Altium-Format der Zip-Dateien müsste nachgebaut werden).
 
+## E20 – Sicherungskopien in `.cfx/History/` statt `.cfx/backup/` (15.12.2026)
+
+- **Entscheidung:** Der Schreibschutz legt Kopien nicht von Git verfolgter Dateien in
+  `<Ordner>/.cfx/History/<Zeit>/` ab (E18, E19).
+- **Grund:** Der Bibliotheks-Index der Vorlage (`build_index.py` → `libraries.yaml`) liest alle
+  `*.SchLib`/`*.IntLib` unter `Libraries` und lässt nur Ordner namens `History` aus (Altiums
+  Name). Eine Kopie in `.cfx/backup/` wäre als zweite Library mit denselben Bauteilen im Index
+  gelandet, sobald `cfx lib create-parts` oder `cfx lib normalize` dort geschrieben hat.
+- **Alternativen:** `build_index.py` um `.cfx` erweitern (Änderung im Vorlagen-Repo, und jedes
+  andere Werkzeug, das Ordner durchsucht, hätte dasselbe Problem); Sicherungen außerhalb des
+  Library-Ordners (schwerer zu finden, E18).
+
+## E21 – `cfx lib normalize`: Abweichungen von NormalizeLibParams.pas (15.12.2026)
+
+- **Entscheidung:** `cfx lib normalize` führt `libparams_job.txt` aus wie das Skript (gleiche
+  Befehle, gleiche Groß-/Kleinschreibungsregeln, jedes SET/FPLOCAL-Model/CMPLOCAL/PINTYPE
+  zählt als Änderung, gespeichert wird nur ein Block mit Änderungen, neue Parameter versteckt),
+  weicht aber in diesen Punkten bewusst ab:
+  1. Falsch platzierte oder unbekannte Zeilen (SET ohne COMP, COMP außerhalb LIB, DES/INST
+     außerhalb SHEET, DEL/FPLOCAL/PINTYPE nach DES, SET mit zweitem `|`, LIB/SHEET mit einer
+     Datei ohne Endung `.SchLib`/`.SchDoc`) sind Fehlerzeilen
+     (Exit 1); das Skript überging sie still. Nach einem gescheiterten LIB/SHEET/COMP/DES
+     bleiben die Folgezeilen still (ein Fehler je Ursache).
+  2. LIBEND/SHEETEND zum falschen Block und ein Block ohne Ende werden nicht gespeichert
+     (Fehler „…, not saved“); das Skript speicherte die Datei mit dem falschen Dokumenttyp bzw.
+     verwarf sie still.
+  3. Dieselbe Datei in mehreren Blöcken ist ein Dokument: ein späterer Block arbeitet auf dem
+     zuletzt gespeicherten Stand weiter; geschrieben wird einmal am Ende (Schreibschutz E18,
+     alles oder nichts).
+  4. Keine Rückfalle auf das „aktuelle Dokument“ in Altium, keine Auswahl über Blockgrenzen.
+  5. Neue Parameter einer SchLib stehen, wo Altium sie hinsetzt (aus 401 Referenzfällen
+     abgeleitet, `research/m1a.md`): im Symbol, das der Editor beim Öffnen zeigt (das erste in
+     natürlicher Sortierung, z. B. „74LVC1G79“ vor „18650“), hinter dem letzten gewöhnlichen
+     Parameter, sonst am Anfang; in jedem anderen Symbol am Ende vor Designator, Comment und
+     Model-Liste.
+  6. FPLOCAL markiert wie das Skript jedes Model mit dem Namen des zuletzt aktuellen (sonst des
+     ersten) als aktuell; bei zwei gleichnamigen Models behält Altium beide Markierungen.
+  7. Ein neuer Parameter auf einem platzierten Bauteil heißt wie im Auftrag, auch „Description“
+     oder „Designator“ (wie das Skript; Beschreibung und Designator des Bauteils bleiben). Er
+     steht hinter dem letzten gewöhnlichen Parameter, sonst vor Designator, Comment und
+     Model-Liste, mit `IndexInSheet` = Position (wie auf allen Altium-Blättern). Die Stelle ist
+     eine Wahl: kein Altium-Lauf mit neuem Blatt-Parameter liegt vor.
+  8. Vorhandene Objekte werden nie umgeordnet; Altium zieht beim Speichern manchmal die
+     Parameter eines Symbols vor die Grafik (Symbol `LibRef0`, `research/m1a.md`).
+  9. Groß-/Kleinschreibung zählt wie bei `UpperCase` im Skript nur für a–z.
+  10. Der Ordner jeder Datei, die der Auftrag nennt, ist ein Quellordner für `--out` (E18.3),
+      auch wenn dort nichts gespeichert wird; gilt ebenso für `cfx lib create-parts`.
+- **Grund:** 1–4 machen Fehler im Auftrag sichtbar und verhindern halb geänderte Dateien, ohne
+  dass sich bei den Aufträgen von `normalize_libs.py` etwas ändert (alle 10 Sicherungsordner
+  laufen ohne Fehlerzeile). 5–6 halten die Dateien gleich wie Altiums Ergebnis: 106 von 213
+  Dateien sind Byte für Byte gleich (UniqueID ausgenommen), in den übrigen 617 von 738
+  Symbol-Streams; der Rest ist erklärt (spätere Altium-Speicherungen, alte
+  Großbuchstaben-Libraries, 21 Reihenfolge-Fälle); alle Blätter mit Referenz gleich bis auf
+  Altiums eigenes Aufräumen einer Junction. 7 und 9 folgen dem Skript; der `IndexInSheet` folgt
+  dem, was alle Altium-Blätter zeigen. 10: sonst hätte eine gleichnamige Library aus einem
+  anderen Ordner eine unveränderte Library des Auftrags ersetzt (Gegenprüfung 15.12.2026).
+- **Alternativen:** das Skript exakt nachbilden, auch im Fehlerfall (Fehler blieben
+  unbemerkt); neue Parameter immer ans Ende setzen (einfacher, aber jede Datei wiche von
+  Altiums Ergebnis ab und ein Vergleich mit Altium wäre nicht mehr möglich).

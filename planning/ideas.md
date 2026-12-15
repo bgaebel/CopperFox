@@ -35,5 +35,15 @@ Grund überführen und hier abhaken.
       Mouser oder LCSC (jeweils mit eigenem API-Schlüssel) – Frage von Björn, 14.12.2026
 - [ ] Viewer: verknüpfte Bilder (Firmenlogo im Schriftfeld) selbst laden; Mindest-Strichbreite
       1 Pixel wie Altium; Datum/Uhrzeit-Sondertexte im Schriftfeld füllen
+- [ ] `normalize_libs.py` der Vorlage schreibt den Auftrag mit `errors='replace'` in Windows-1252:
+      Werte mit Zeichen außerhalb dieses Zeichensatzes (z. B. „Ω“) kommen als „?“ an; besser
+      UTF-8 mit Kennung oder eine Warnung (Vorlagen-Repo)
+- [ ] `tools/compare_lib.py`: Option, auch GUID-Felder (Vault, UniqueID) zu vergleichen
+- [ ] Regel für die Reihenfolge in mehrteiligen Symbolen, die Altiums Editor beim Öffnen zeigt,
+      und für das Umordnen der Parameter im Symbol `LibRef0` (21 Fälle, `research/m1a.md`) –
+      mit mehr Referenzen klären, z. B. über die Prüfschleife in Altium (F21)
+- [ ] SchDoc-Lesen absichern: `Weight=` im FileHeader mit der Zahl gelesener Records
+      vergleichen und bei Abweichung warnen (beschädigte Datei mit Nullen mitten im Stream wird
+      heute ohne Meldung gelesen; `cfx` verliert dabei nichts, Prüfung 15.12.2026)
 - [ ] Viewer: Lagenfarben aus Altiums Systemeinstellungen oder einer eigenen Farbdatei lesen statt
       fest im Code; aktive Lage nach oben holen wie in Altium

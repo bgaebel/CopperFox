@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from copperfox.commands._output import InputError, check_out, write_copy
+from copperfox.commands._output import InputError, check_input, check_out, write_copy
 from copperfox.guard import WriteSession
 from copperfox.io.handoff import HandoffError, log_path, read_text
 from copperfox.sch.apply_job import Executor, dropbox_root_of
@@ -44,13 +44,10 @@ def run_apply_job(args: argparse.Namespace) -> int:
     As PlaceFromNetlist did, every sheet whose block reaches SAVE is written, also when some of
     its lines failed (job.log lists them); refused, unreadable or unsaved sheets are not.
     """
-    job = args.job.resolve()
-    if not job.is_file():
-        print(f"cfx sch apply-job: job not found: {job}", file=sys.stderr)
-        return 2
     try:
+        job = check_input(args.job)
         text = read_text(job)  # build_job.py writes Windows-1252
-    except HandoffError as exc:
+    except (InputError, HandoffError) as exc:
         print(f"cfx sch apply-job: {exc}", file=sys.stderr)
         return 2
     executor = Executor(
@@ -64,7 +61,7 @@ def run_apply_job(args: argparse.Namespace) -> int:
         executor.error(f"job ended without SAVE: {executor.target}")
     executor.log.append(f"Done: {len(executor.outputs)} sheets, {executor.errors} errors.")
     log_text = "\n".join(executor.log) + "\n"
-    print("\n".join(line for line in executor.log if not line.startswith("  ")))
+    console = "\n".join(line for line in executor.log if not line.startswith("  "))
 
     if args.out is not None:
         try:
@@ -75,6 +72,7 @@ def run_apply_job(args: argparse.Namespace) -> int:
         except InputError as exc:
             print(f"cfx sch apply-job: {exc}", file=sys.stderr)
             return 2
+        print(console)
         return 0 if executor.errors == 0 else 1
 
     log = log_path(job)
@@ -85,6 +83,7 @@ def run_apply_job(args: argparse.Namespace) -> int:
         write.write_text(log, log_text)
         for target, data in executor.outputs.items():
             write.write_bytes(target, data)
+    print(console)
     for snapshot in write.snapshots:
         print(snapshot.describe())
     return 0 if executor.errors == 0 else 1

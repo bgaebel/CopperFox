@@ -158,7 +158,7 @@ class CommandTest(unittest.TestCase):
         self.assertGreater(log.stat().st_mtime, self.routing.stat().st_mtime)
         self.assertGreaterEqual(self.pcb.stat().st_mtime, log.stat().st_mtime)
         self.assertEqual(len(am.AltiumPcbDoc.from_file(self.pcb).tracks), 2)
-        self.assertTrue((self.folder / ".cfx" / "backup").is_dir())  # not a git folder
+        self.assertTrue((self.folder / ".cfx" / "History").is_dir())  # not a git folder
 
     def test_out_folder_leaves_source(self) -> None:
         before = self.pcb.read_bytes()
@@ -247,6 +247,23 @@ class CommandTest(unittest.TestCase):
         code, _, err = run_cfx("pcb", "route", str(as_log), "--force")
         self.assertEqual(code, 2)
         self.assertIn("would replace", err)
+
+    def test_stream_and_trailing_dot_names_are_refused(self) -> None:
+        """routing_x.log:stream would get the log routing_x.log, replacing the host file;
+        routing_kurz.txt. would get its log under another name than schritt.py looks for."""
+        board = self.pcb.read_bytes()
+        host = self.folder / "routing_x.log"
+        host.write_text("host\n", encoding="utf-8")
+        stream = Path(f"{host}:job")
+        stream.write_text("TRACK|TOP|0|0|0|2540|254|GND\n", encoding="utf-8")
+        for given in (stream, Path(f"{self.routing}.")):
+            with self.subTest(given=given.name):
+                code, _, err = run_cfx("pcb", "route", str(given), "--force")
+                self.assertEqual(code, 2, err)
+        code, _, err = run_cfx("pcb", "millpath", str(stream), "--layer", "1", "--force")
+        self.assertEqual(code, 2, err)
+        self.assertEqual(host.read_text(encoding="utf-8"), "host\n")
+        self.assertEqual(self.pcb.read_bytes(), board)
 
     def test_unreadable_pcb(self) -> None:
         self.pcb.write_bytes(b"not an OLE file")

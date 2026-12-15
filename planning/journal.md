@@ -4,6 +4,56 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 15.12.2026 – Claude Code, M1a: `cfx lib normalize`
+
+1. `NormalizeLibParams.pas` erneut ganz gelesen. Referenzen: `normalize_libs.py` sichert vor
+   jedem Lauf die betroffenen SchLibs/SchDocs mit Auftrag und Protokoll in
+   `Libraries\History\Stueckliste_*` (10 Ordner, 02.–15.12.); der Stand nach Altiums Lauf
+   steckt in der nächsten Sicherung, in Altiums eigener History oder in der heutigen Datei.
+   Workflow `m1a-normalize-understand` gestartet (Referenzpaare vorher/nachher prüfen,
+   Umsetzung jedes Befehls mit altium-monkey, genaues Verhalten der .pas).
+2. Sicherungen des Schreibschutzes von `.cfx/backup/` nach `.cfx/History/` verlegt (E20): der
+   Bibliotheks-Index der Vorlage hätte Kopien in `Libraries\…\.cfx\backup` als doppelte
+   Libraries gelesen. `guard.py`, Hilfetext, drei Tests, E18/E19 nachgeführt.
+3. `cfx lib normalize` gebaut (`lib/normalize.py`, `commands/lib.py`): Zustandsautomat je
+   Zeile, Dokumente bleiben über Blöcke hinweg offen, Ausgabe als Bytes über den
+   Schreibschutz. Reihenfolge-Patches für altium-monkey in `io/sch.py` (Records wie Altium;
+   behoben: ein neues erstes Objekt landete am Ende).
+4. Gegen alle zehn Sicherungsordner gelaufen (Kopien in `CopperFox-work\m1a-normalize\cfx\`):
+   keine Fehlerzeile; Platz neuer Parameter aus 401 Fällen abgeleitet (Symbol, das der Editor
+   beim Öffnen zeigt = erstes in natürlicher Sortierung → hinter die Parameter, sonst ans
+   Ende); FPLOCAL markiert alle Models des gewählten Namens. Ergebnis: 616 von 743 geänderten
+   Symbolen Byte für Byte gleich, Rest erklärt; alle Blätter gleich bis auf Altiums eigenes
+   Aufräumen einer Junction. Abweichungen von der .pas in E21, Ergebnisse in
+   `research/m1a.md`, drei Ideen in `ideas.md`.
+5. 13 neue Tests (`test_lib_normalize.py`: alle Befehle, Platz neuer Parameter, Fehlerzeilen,
+   abgebrochene Blöcke, `--out`/`--lib-root`/Altium; Vergleich mit Altium für Blätter 09:25,
+   INST 09:07 und vier Libraries 00:50 über `CFX_TESTDATA`), zusammen 78 grün, ruff sauber.
+   Unabhängige Prüfung als Workflow `m1a-normalize-review` gestartet.
+6. Prüfung ausgewertet: 11 Befunde, 8 bestätigt, alle behoben (Liste in `research/m1a.md`):
+   SET „Description“/„Designator“ auf Blättern (Parameter jetzt selbst gebaut), Position und
+   `IndexInSheet` neuer Blatt-Parameter (= Position, auf 11 566 Altium-Objekten geprüft),
+   `IndexInSheet` eines Records ohne den Schlüssel (`io/sch.py`), cp1252-Konsole (`cli.py`,
+   alle Befehle), relatives `--out ..\x` (`_output.py`), Auftrag `*.log` (normalize,
+   create-parts, apply-job). Beschreibung der 21 Reihenfolge-Fälle berichtigt (auch
+   `LibRef0`-Symbole), E21 um Punkte 7–8 ergänzt, zwei Ideen. 6 neue Tests, zusammen 84 grün,
+   ruff sauber; Referenzläufe: 23:34 jetzt 53 statt 50 Dateien gleich, sonst unverändert.
+   Gegenprüfung der Korrekturen als Workflow `m1a-normalize-recheck` gestartet.
+7. Gegenprüfung: alle Korrekturen bestätigt, 10 neue Befunde, 9 bestätigt, behoben: `--out` in
+   den Ordner einer genannten, aber unveränderten Library (normalize, create-parts; jetzt
+   `sources`), Datenstrom-/Punkt-Namen bei `pcb route`/`millpath` (gemeinsames
+   `check_input` für alle Befehle), „saved“ auf der Konsole vor einem abgelehnten Schreiben
+   (Protokoll jetzt nach dem Schreiben), Groß-/Kleinschreibung nur a–z wie `UpperCase`
+   (E21.9–10). Doku berichtigt: Befehle je Auftrag (`job_kinds.py`), Zählung 106 von 213
+   Dateien / 617 von 738 Streams (die früheren „616 von 743 geänderten Symbolen“ zählten alle
+   Streams nicht gleicher Dateien), fünf `LibRef0`-Fälle, IndexInSheet-Zählung mit Skript
+   (`index_scan.py`), Begründung der Blatt-Parameter-Lage. 5 neue Tests, zusammen 89 grün.
+
+8. Committet auf Branch `m1a-lib-normalize`, per Fast-Forward nach `main` übernommen, Branch
+   gelöscht; nach GitHub gepusht (mit `cfx lib create-parts`).
+
+**Nächster Schritt:** `cfx pcb place` (ersetzt PlaceOnPcb.pas).
+
 ## 15.12.2026 – Claude Code, M1a: `cfx lib create-parts`
 
 1. `cfx lib create-parts` (`lib/create_parts.py`, `commands/lib.py`, `io/sch.py`) ersetzt

@@ -6,8 +6,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from copperfox.commands._output import InputError, check_out, write_copy
-from copperfox.guard import WriteSession
+from copperfox.commands._output import InputError, check_input, check_out, write_copy
+from copperfox.guard import WriteSession, same_file
 from copperfox.io.handoff import HandoffError, log_path, read_lines
 from copperfox.io.pcb import PcbSession
 from copperfox.pcb.millpath import LAYERS, MillPath, layer_of
@@ -80,11 +80,10 @@ def find_pcb(inputs: list[Path], given: Path | None) -> Path:
 
 def check_inputs(inputs: list[Path], pcb: Path, force: bool) -> None:
     """The checks RouteOnPcb.pas asked about: file name, folder and age against the PcbDoc."""
-    for path in inputs:
-        if not path.is_file():
-            raise InputError(f"input not found: {path}")
-        log = log_path(path).resolve()
-        if log == path.resolve() or log == pcb:
+    for given in inputs:
+        path = check_input(given)  # also: not a data stream, log not the input itself
+        log = log_path(path)
+        if same_file(log, pcb):
             raise InputError(f"the log of {path.name} would replace {log.name}")
         if force:
             continue
@@ -161,19 +160,17 @@ def run_route(args: argparse.Namespace) -> int:
 
 def run_millpath(args: argparse.Namespace) -> int:
     """Place a milling contour; exit 0 if every line applied, 1 on line problems."""
-    path: Path = args.contour
     try:
-        if not path.is_file():
-            raise InputError(f"input not found: {path}")
+        path = check_input(args.contour)
         pcb = find_pcb([path], args.pcb)
         if path.resolve().parent != pcb.parent and not args.force:
             raise InputError(
                 f"{path.name} is not in the folder of {pcb.name} (use --force to apply anyway)"
             )
-        log = log_path(path).resolve()
-        if log in (path.resolve(), pcb):
+        log = log_path(path)
+        if same_file(log, pcb):
             raise InputError(f"the log of {path.name} would replace {log.name}")
-        check_out(args.out, sorted({pcb.parent, path.resolve().parent}))
+        check_out(args.out, sorted({pcb.parent, path.parent}))
         lines = read_lines(path)
         number = args.layer if args.layer is not None else layer_of(lines)
         if number is None:

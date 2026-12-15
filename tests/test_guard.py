@@ -207,7 +207,7 @@ class GuardTest(unittest.TestCase):
         with WriteSession(self.project, [new], "route") as session:
             session.write_bytes(new, b"routed")
         status = git(self.project, "status", "--porcelain", "-uall")
-        self.assertNotIn(".cfx/backup", status)
+        self.assertNotIn(".cfx/History", status)
 
     def test_failed_restore_is_reported(self) -> None:
         log = self.project / "a.log"
