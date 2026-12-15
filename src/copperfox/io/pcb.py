@@ -7,11 +7,17 @@ of primitives and raw records persist when the document is saved.
 
 from __future__ import annotations
 
+import struct
 import tempfile
 from pathlib import Path
 
 import altium_monkey as am
+from altium_monkey.altium_ole import AltiumOleFile
 from altium_monkey.altium_pcbdoc_builder import PcbGuidType  # not exported by the package
+from altium_monkey.altium_pcblib_sections import (
+    PcbLibComponentParamsToc,
+    PcbLibComponentParamsTocEntry,
+)
 
 IU_PER_MIL = 10000
 COPPER_LAYERS = {
@@ -35,6 +41,92 @@ ALTIUM_VIA_DEFAULTS = {
 }
 
 Point = tuple[int, int]
+
+
+def _altium_toc_bytes(self: PcbLibComponentParamsToc) -> bytes:
+    """Footprint catalogue as Altium writes it: one length prefix, entries joined by CRLF, one NUL.
+
+    altium-monkey 2026.11.26 writes one length prefix per entry; that equals Altium's form for a
+    single footprint only (gap L13, found by the review of cfx lib create-parts).
+    """
+    body = b"".join(entry.to_bytes().removesuffix(b"\x00") for entry in self.entries) + b"\x00"
+    return struct.pack("<I", len(body)) + body
+
+
+def _altium_toc_from_bytes(cls, data: bytes) -> PcbLibComponentParamsToc:
+    """Read the catalogue in Altium's form (one block) and altium-monkey's (one per entry)."""
+    entries = []
+    offset = 0
+    while offset + 4 <= len(data):
+        size = struct.unpack("<I", data[offset : offset + 4])[0]
+        block = data[offset + 4 : offset + 4 + size].rstrip(b"\x00")
+        offset += 4 + size
+        for line in block.split(b"\r\nName="):
+            line = line.removesuffix(b"\r\n")
+            if not line:
+                continue
+            if not line.startswith(b"Name="):
+                line = b"Name=" + line
+            entries.append(PcbLibComponentParamsTocEntry.from_bytes(line + b"\r\n\x00"))
+    return cls(entries=tuple(entries))
+
+
+PcbLibComponentParamsToc.to_bytes = _altium_toc_bytes
+PcbLibComponentParamsToc.from_bytes = classmethod(_altium_toc_from_bytes)
+
+
+def compound_problem(path: Path) -> str | None:
+    """Why a compound file (PcbLib, SchLib …) is incomplete, or None.
+
+    A cut-off file (e.g. a half-synced copy) can still open: streams then come back shorter
+    than their directory entry says, and altium-monkey reads what is there without a word.
+    """
+    try:
+        ole = AltiumOleFile(str(path))
+    except Exception as exc:
+        return f"not a compound file: {exc}"
+    try:
+        for entry in ole.listdir():
+            name = "/".join(entry)
+            try:
+                if len(ole.openstream(entry)) != ole.get_size(entry):
+                    return f"stream {name} is cut off"
+            except Exception as exc:
+                return f"stream {name} unreadable: {exc}"
+    finally:
+        ole.close()
+    return None
+
+
+def pcblib_listed_count(path: Path) -> int | None:
+    """Number of footprints the library's catalogue (ComponentParamsTOC) lists, if it has one."""
+    ole = AltiumOleFile(str(path))
+    try:
+        if not ole.exists("Library/ComponentParamsTOC/Data"):
+            return None
+        data = ole.openstream("Library/ComponentParamsTOC/Data")
+    finally:
+        ole.close()
+    return len(PcbLibComponentParamsToc.from_bytes(data).entries)
+
+
+def pcblib_kind_problem(path: Path) -> str | None:
+    """Why the file is not a readable PcbLib (another compound file, not one at all), or None."""
+    try:
+        ole = AltiumOleFile(str(path))
+    except Exception as exc:
+        return f"not a compound file: {exc}"
+    try:
+        header = ole.openstream("FileHeader") if ole.exists("FileHeader") else b""
+    except Exception as exc:
+        return f"FileHeader unreadable: {exc}"
+    finally:
+        ole.close()
+    if not header:
+        return "no FileHeader (cut off or not a PcbLib)"
+    if b"PCB" not in header[:64] or b"Library" not in header[:64]:
+        return "not a PcbLib (its FileHeader names another file kind)"
+    return None
 
 
 def um_to_iu(um: float) -> int:

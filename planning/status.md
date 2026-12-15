@@ -2,7 +2,7 @@
 
 ## Stand
 
-- **Datum:** 14.12.2026
+- **Datum:** 15.12.2026
 - **Meilenstein:** M1a Vorlage ohne DelphiScripts – in Arbeit (M0 abgeschlossen 14.12.2026, Go, E14)
 - **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
   `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
@@ -12,12 +12,16 @@
   Befehle: `cfx pcb route` (ersetzt RouteOnPcb.pas; gegen Altium-History gleich) und
   `cfx sch apply-job` (ersetzt PlaceFromNetlist.pas; Harness-Fehler aus M0 behoben) und
   `cfx pcb millpath` (ersetzt FraesKontur.pas). Zwei unabhängige Prüfungen, alle bestätigten
-  Befunde behoben; 47 Tests grün (3 mit `CFX_TESTDATA`). Einrichtung für andere Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** `cfx lib create-parts`/`normalize` (zweiter Schreib-Ordner Libraries), `cfx pcb place` (Bauteil verschieben, L2/L4, Flip-Map),
+  Befunde behoben. `cfx lib create-parts` (ersetzt CreateLibParts.pas, E19; Libraries als
+  zweiter Schreib-Ordner; gegen Altiums SWD-, Parts- und Rev20-Libraries gleich bis auf
+  kosmetische Reste und F23; zwei Prüfrunden, alle Befunde behoben). 65 Tests grün (4 mit
+  `CFX_TESTDATA`). Einrichtung für andere Rechner/Instanzen: `docs/development.md`.
+- **Nächster Schritt:** `cfx lib normalize` (ersetzt NormalizeLibParams.pas; Skript gelesen,
+  Auftrag `DA08_CPU/libparams_job.txt`), `cfx pcb place` (Bauteil verschieben, L2/L4, Flip-Map),
   `cfx pcb pour-gnd` mit Repour (L1, L4, L28–L30, L35), L7, `cfx mcp`. Danach Prüfschleife in
   Altium (F21) und Umstellung der Vorlage (L9, in einer Session im Vorlagen-Repo).
   Linux-Prüfung auf später verschoben
-- **Blockiert durch:** nichts; F21 und F22 brauchen Björn
+- **Blockiert durch:** nichts; F21, F22 und F23 brauchen Björn
 
 ## Offene Fragen
 
@@ -45,3 +49,4 @@
 | F20 | Plane-Lagen: In F16 „vorerst nicht“ – aber DA08_AnalogBoard und DA08_PowerSupply haben negative Plane-Lagen, und sie stehen in deren Gerber-Zip. Gelten Plane-Lagen damit doch für M2 (Gate-Platine AnalogBoard), oder bleibt es bei „vorerst nicht“ (dann BridgeExcitation als dritte Gate-Platine)? | Björn | erledigt 14.12.2026: „Ja, Planes in M2“ (A17); AnalogBoard bleibt Gate-Platine |
 | F21 | Erster Lauf der Prüfschleife in Altium (L12): Altium per Kommandozeile ein Prüfskript ausführen lassen (`X2.EXE -RScriptingSystem:RunScriptFile(...)`, ungetestet), dann Validate und DRC über ein OutJob, das Björn einmal speichert. Nur mit Björn am Rechner (Anmeldung, eine Instanz, Dialoge). Wann? | Björn | offen |
 | F22 | `pip install -e .` braucht setuptools aus PyPI (Download). Erlauben, damit `cfx.exe` in der venv liegt? Bis dahin `python -m copperfox` über eine `.pth`-Datei (`docs/development.md`) | Björn | offen |
+| F23 | Modul-Footprints in `Parts.PcbLib`: Bei DA08_CPU_Rev20 steht der Pasten-Modus aller 140 Pads seit dem 13.12. auf 0 (beim Anlegen 1), DA08_AnalogBoard/BridgeExcitation_Rev40 kamen mit Lötstopp und Paste 0. Hast du das von Hand so gesetzt (z. B. keine Paste für Modul-Pads), und soll `cfx lib create-parts` das für Modul-Aufträge selbst tun? Bis dahin schreibt `cfx` Altiums Regel-Modus wie bei neuen Libraries | Björn | offen |

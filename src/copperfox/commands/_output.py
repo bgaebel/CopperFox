@@ -49,11 +49,15 @@ def check_out(out: Path | None, folders: list[Path]) -> None:
 def write_copy(out: Path, files: list[tuple[str, bytes]], reason: str) -> list[Path]:
     """Write files into the copy folder, all or nothing; refuses two files of the same name."""
     names = [name for name, _ in files]
-    doubles = sorted({n for n in names if names.count(n) > 1})
+    folded = [n.casefold() for n in names]  # Windows: Part.PcbLib and part.pcblib collide
+    doubles = sorted({n for n in names if folded.count(n.casefold()) > 1})
     if doubles:
         raise InputError(f"two outputs would get the same name in --out: {', '.join(doubles)}")
     out = out.resolve()
-    out.mkdir(parents=True, exist_ok=True)
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise InputError(f"cannot create the --out folder {out}: {exc}") from exc
     targets = [out / name for name in names]
     # a copy folder is not a project folder: Altium may run, it does not know these files
     with WriteSession(out, targets, reason, allow_altium=True) as write:

@@ -13,7 +13,9 @@ py -3.13 -m venv "$env:USERPROFILE\.venvs\copperfox"
     PySide6-Essentials==6.12.1 cadquery-ocp==8.0.1.1.0
 ```
 
-`cadquery-ocp` pulls in `vtk` 9.6.2 and `matplotlib`. Versions as tested on 14.12.2026;
+`cadquery-ocp` pulls in `vtk` 9.6.2 and `matplotlib`. `cfx lib create-parts` uses it to size
+3D bodies from the solids of a STEP model as Altium does; without it altium-monkey's estimate
+is used, which counts loose curves and can come out wider. Versions as tested on 14.12.2026;
 altium-monkey is pinned on purpose (its internals are wrapped in `src/copperfox/io/`, gap L14).
 
 Make the package importable without building it (no setuptools in the venv yet): put a file
@@ -50,6 +52,7 @@ Alternatively `pip install -e .` (needs setuptools from PyPI) installs the `cfx`
 | `cfx sch apply-job <job.txt> [--blank SCHDOC] [--force] [--out DIR] [--allow-altium]` | `PlaceFromNetlist.pas` | the sheets named in the job, `job.log` |
 | `cfx pcb route <routing_*.txt>... [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `RouteOnPcb.pas` | the PcbDoc, `<routing>.log` per file |
 | `cfx pcb millpath <Board>_fraeskontur.txt [--layer N] [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `FraesKontur.pas` | the PcbDoc, `<contour>.log` |
+| `cfx lib create-parts <parts_job.txt or modul_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `CreateLibParts.pas` | new PcbLib/SchLib files (never over existing ones) or parts added to libraries named with `ADD`, `<job>.log` |
 
 Exit codes: 0 no errors, 1 line errors (files still written, as the DelphiScripts did),
 2 input refused, 3 refused by the write protection. Writes in place go through

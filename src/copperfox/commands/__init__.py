@@ -3,4 +3,4 @@
 A command sets ``func`` on its parser; ``func(args)`` returns the exit code.
 """
 
-COMMANDS = ("version", "sch", "pcb")
+COMMANDS = ("version", "sch", "pcb", "lib")

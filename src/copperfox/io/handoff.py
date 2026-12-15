@@ -7,7 +7,7 @@ job and library files, UTF-8 for routing files, LF or CRLF); ``#`` starts a comm
 
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 
 class HandoffError(ValueError):
@@ -61,3 +61,35 @@ def fields(line: str) -> list[str]:
 def log_path(input_path: Path) -> Path:
     """Where a command writes the log for an input file: same name, extension ``.log``."""
     return Path(input_path).with_suffix(".log")
+
+
+def dropbox_root_of(path: Path) -> Path | None:
+    """The Dropbox folder that contains path, if any."""
+    for parent in [path, *path.parents]:
+        if parent.name.lower() == "dropbox":
+            return parent
+    return None
+
+
+def map_dropbox_path(stored: str, dropbox_root: Path | None, *, new_file: bool = False) -> Path:
+    """The job path, or its counterpart in the local Dropbox folder.
+
+    Job files hold absolute paths of the machine that wrote them
+    (``C:\\Users\\<name>\\Dropbox\\…``).
+    A path that does not exist here is moved into ``dropbox_root`` when it contains a
+    ``Dropbox`` folder. For a file that is still to be created (``new_file``) the folder decides:
+    the stored path is kept when its parent folder exists.
+    """
+    path = Path(stored)
+    if dropbox_root is None:
+        return path
+    if path.exists() or (new_file and path.parent.exists()):
+        return path
+    parts = PureWindowsPath(stored).parts
+    lowered = [p.lower() for p in parts]
+    if "dropbox" not in lowered:
+        return path
+    mapped = dropbox_root.joinpath(*parts[lowered.index("dropbox") + 1 :])
+    if mapped.exists() or new_file:
+        return mapped
+    return path

@@ -31,9 +31,11 @@ from __future__ import annotations
 import tempfile
 from dataclasses import dataclass, field
 from enum import Enum
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 
 import altium_monkey as am
+
+from copperfox.io.handoff import dropbox_root_of, map_dropbox_path
 
 UNIT_MILS = 10  # one job unit in mils
 
@@ -119,17 +121,7 @@ class Executor:
 
     def map_path(self, stored: str) -> Path:
         """Return the job path, or its counterpart in the local Dropbox folder."""
-        path = Path(stored)
-        if path.exists() or self.dropbox_root is None:
-            return path
-        parts = PureWindowsPath(stored).parts
-        lowered = [p.lower() for p in parts]
-        if "dropbox" in lowered:
-            rest = parts[lowered.index("dropbox") + 1 :]
-            mapped = self.dropbox_root.joinpath(*rest)
-            if mapped.exists():
-                return mapped
-        return path
+        return map_dropbox_path(stored, self.dropbox_root)
 
     # --- dispatch ------------------------------------------------------------------------
 
@@ -483,9 +475,4 @@ def set_current_footprint(component: object, footprint: str) -> None:
                 implementation.model_name = footprint
 
 
-def dropbox_root_of(path: Path) -> Path | None:
-    """The Dropbox folder that contains path, if any."""
-    for parent in [path, *path.parents]:
-        if parent.name.lower() == "dropbox":
-            return parent
-    return None
+__all__ = ["Executor", "State", "dropbox_root_of"]

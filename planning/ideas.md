@@ -18,7 +18,11 @@ Grund überführen und hier abhaken.
       die alte `PrimitiveGuids`-Tabelle stehen; öffentliche Löschfunktion für Bahnen/Vias fehlt;
       `add_via`-Vorgaben weichen von Altiums `eCreate_Default` ab; SchLib-Symbole mit `:` im Namen;
       Nutzen: Innenlagen der eingebetteten Platine nach Lage im Aufbau statt nach Namen zuordnen;
-      `.Layer_ID` ersetzen; `.Print_Date` im Datumsformat der Ländereinstellung
+      `.Layer_ID` ersetzen; `.Print_Date` im Datumsformat der Ländereinstellung; PcbLib:
+      Footprint-Katalog (`ComponentParamsTOC`) als ein Block wie Altium, STEP-Hüllquader nur aus
+      den Solids, `identifier=""` wird zum Footprint-Namen, `add_embedded_model` ohne Drehung des
+      Körpers; SchLib: Komponenten-Record neuer Symbole ohne `PartIDLocked`/`AllPinCount`,
+      `CompDescr` fehlt im FileHeader bis zum nächsten Speichern (alles in `cfx` umgangen, 15.12.)
 - [ ] Altium-History (`History\*.PcbDoc.Zip`) als Testquelle: zu jedem Skriptlauf das Vorher-/
       Nachher-Paar automatisch finden und für Regressionstests nutzen
 - [ ] M7 Antippen: kleine oder verdeckte Bohrungen (Mulden, Bohrungen unter dem Gehäuse) per

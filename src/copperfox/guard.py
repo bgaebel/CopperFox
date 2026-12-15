@@ -151,6 +151,35 @@ def _in_commit(repo: Path, commit: str, path: Path) -> bool:
     return bool(saved) and saved == current
 
 
+def same_file(a: Path, b: Path) -> bool:
+    """True if two paths name the same file, also via UNC, ``\\\\?\\``, case or short names.
+
+    For files that do not exist yet the parent folders are compared and the names without case.
+    """
+    a, b = Path(a), Path(b)
+    if os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b)):
+        return True
+    try:
+        if a.exists() and b.exists():
+            return os.path.samefile(a, b)
+        (base_a, rest_a), (base_b, rest_b) = _existing_part(a), _existing_part(b)
+        return bool(rest_a) and rest_a == rest_b and os.path.samefile(base_a, base_b)
+    except OSError:
+        return False
+
+
+def _existing_part(path: Path) -> tuple[Path, tuple[str, ...]]:
+    """Deepest existing folder of path and the rest of the path below it (without case)."""
+    path = Path(os.path.abspath(path))
+    rest: list[str] = []
+    while not path.exists():
+        if path.parent == path:
+            raise OSError(f"no part of {path} exists")
+        rest.append(path.name.casefold())
+        path = path.parent
+    return path, tuple(reversed(rest))
+
+
 def git_root(path: Path) -> Path | None:
     """Top folder of the git repository containing path, or None."""
     try:
@@ -176,11 +205,16 @@ class WriteSession:
     state: State = State.OPEN
     snapshots: list[Snapshot] = field(default_factory=list)
     _pending: dict[Path, Path] = field(default_factory=dict)
+    _made_dirs: list[Path] = field(default_factory=list)  # folders created for new files
 
     def __post_init__(self) -> None:
         self.project_dir = Path(self.project_dir).resolve()
         self.targets = [Path(t).resolve() for t in self.targets]
         self.extra_roots = [Path(r).resolve() for r in self.extra_roots]
+        for i, first in enumerate(self.targets):  # all or nothing needs distinct files
+            for second in self.targets[i + 1 :]:
+                if same_file(first, second):
+                    raise GuardError(f"{first} and {second} are the same file")
 
     def root_of(self, target: Path) -> Path | None:
         """The allowed root folder that contains target, or None."""
@@ -266,7 +300,14 @@ class WriteSession:
         if target not in self.targets:
             raise GuardError(f"{target} was not declared as a target of this session")
         temp = target.with_name(target.name + TEMP_SUFFIX)
-        temp.write_bytes(data)
+        missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
+        try:
+            for folder in reversed(missing):  # a new file in a new folder (e.g. a new library)
+                folder.mkdir()
+                self._made_dirs.append(folder)
+            temp.write_bytes(data)
+        except OSError as exc:  # the session aborts: nothing is replaced, new folders go
+            raise GuardError(f"cannot write {target}: {exc}") from exc
         self._pending.pop(target, None)  # a rewrite moves the file to the end of the order
         self._pending[target] = temp
 
@@ -341,6 +382,12 @@ class WriteSession:
             except OSError:
                 left.append(temp.name)
         self._pending.clear()
+        for folder in reversed(self._made_dirs):  # deepest first; only if still empty
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+        self._made_dirs.clear()
         self.state = State.ABORTED
         return left
 

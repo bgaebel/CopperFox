@@ -13,7 +13,7 @@ eigene Läufe in `C:\Users\bjoern.gaebel\CopperFox-work\m1a-cfx\`. Keine DA08-Da
 | `PlaceOnPcb.pas` | `placement.txt` | `cfx pcb place` | offen (Kern: Bauteil verschieben, L2/L4; Flip nach BOTTOM braucht L6-Flip-Map) |
 | `FraesKontur.pas` | `<Board>_fraeskontur.txt` | `cfx pcb millpath` | umgesetzt |
 | `GndFlaechen.pas` | – (GND-Pour auf 4 Lagen) | `cfx pcb pour-gnd` | offen (größter Block: L1, L4, L29, L30, L35) |
-| `CreateLibParts.pas` | `parts_job.txt`, `modul_job.txt` | `cfx lib create-parts` | offen (zweiter Schreib-Ordner Libraries) |
+| `CreateLibParts.pas` | `parts_job.txt`, `modul_job.txt` | `cfx lib create-parts` | umgesetzt (Libraries als zweiter Schreib-Ordner, E19) |
 | `NormalizeLibParams.pas` | `libparams_job.txt` | `cfx lib normalize` | offen |
 
 Dazu `cfx altium check` (Prüfschleife in Altium, L12), `cfx doctor` und `cfx mcp` (L10).
@@ -87,6 +87,93 @@ Mechanical 6; eingebauter Test-Umriss → 15 Bahnen, 11 Bögen auf Mechanical 20
 Bögen nach dem Wiederlesen exakt wie in der Textdatei, zweiter Lauf setzt nichts. Eine
 Altium-Referenz gibt es nicht (kein FraesKontur-Lauf in der DA08-History); offen für die
 Prüfschleife (F21).
+
+## Ergebnis `cfx lib create-parts` (15.12.2026)
+
+Ersetzt `CreateLibParts.pas` (`lib/create_parts.py`, Befehl in `commands/lib.py`, Regeln E19).
+Vergleich Feld für Feld mit `tools/compare_lib.py` (alle öffentlichen Felder jedes Pads, jeder
+Bahn, jedes Körpers, Pins, Rechtecks, Parameters …; Kopien in
+`C:\Users\bjoern.gaebel\CopperFox-work\m1a-cfx\lib\`):
+
+| Auftrag | Altium-Referenz | Ergebnis |
+| --- | --- | --- |
+| DA08_CPU `parts_job.txt` (neue Libraries) | `Libraries\Connectors\SWD_TC2030-CTX` (04.12.) | Footprint gleich; Symbol gleich bis auf die bekannten Punkte unten |
+| AnalogBoard- und BridgeExcitation-`modul_job.txt` als ADD auf `Parts.~(2).PcbLib` | heutige `Parts.PcbLib` (13.12., 21:43) | die 9 vorhandenen Footprints unverändert; neue Footprints gleich bis auf Masken-Modus und eine Körperhöhe; Modell-Records (Drehung, DZ, Prüfsumme) und Footprint-Katalog (`ComponentParamsTOC`) gleich |
+| dieselben als ADD auf `Parts.SchLib` ohne die beiden Symbole | heutige `Parts.SchLib` | übrige 9 Symbole unverändert; neue Symbole inhaltlich gleich, Komponenten-Record und `CompDescr` im FileHeader gleich |
+| Probe-`modul_job.txt` (DA08_CPU_Rev20, 8 Körper) als neue Library | `Parts.~(1).PcbLib` (History) | Footprint in allen Feldern gleich, auch Umrisse, Höhen, Abstand der Körper |
+
+Nachgebaut, weil der genaue Vergleich es zeigte (der Prototyp der Analyse rundete auf 1 µm und
+sah es nicht): Pad-Vorgaben von Altium (Plane-Abstand 20 mil, Relief 20/10/10 mil,
+Anschlussart 0), Bahnen mit dem kleineren Endpunkt zuerst, Designator und Comment in Dunkelblau
+mit Besitzer-Teil −1, Pins mit „IsNotAccesible“, laufender `IndexInSheet` der Symbol-Objekte,
+unterstrichene Schrift für Parameter, deren Wert ein Link ist (so in 68 von 80 Fällen in den
+Libraries; Altium macht Links automatisch zu Hyperlinks), Linien in Strichstärke „Small“ wie
+im Skript, HEIGHT mit vier Nachkommastellen.
+
+3D-Körper: Altium bemisst einen Körper nach den Volumenkörpern (Solids) des STEP-Modells –
+Umriss = achsparalleler Quader der gedrehten Solids, Abstand = tiefster, Höhe = höchster
+Punkt; lose Kurven im Modell zählen nicht. Mit OpenCascade so nachgerechnet stimmen alle 19
+Körper der Modul-Aufträge auf 0,0001 mil (eine Höhe 0,25 mil anders, s. u.). altium-monkey
+schätzt mit den losen Kurven und kam bei den Steckern 787880614/787882014 (enthalten eine
+Skizze aus 84 freien Kanten) 16 mil je Seite zu breit heraus. `io/step.py` nimmt darum
+OpenCascade (Extra `step`), sonst altium-monkeys Schätzung.
+
+Unabhängige Prüfung (Workflow `m1a-lib-review`, 15.12.2026, je Bereich ein Gegenprüfer):
+15 Befunde bestätigt, 3 widerlegt, alle bestätigten behoben und mit Tests abgedeckt:
+- ADD auf eine im selben Auftrag schon angelegte Library übernahm die ADD-Regel nicht (Teil
+  doppelt, Block verloren); ein misslungenes Speichern ließ den Block offen.
+- Nicht lesbare STEP-Dateien wurden ohne Fehler mit Höhe 0 eingebettet, eine BODY-Zeile mit
+  fehlender Zahl ließ ein Modell ohne Körper zurück; jetzt Fehler und nichts eingefügt (wie
+  das Skript: „STEP nicht gelesen“).
+- Modell-Records ohne Drehung/DZ (Altium schreibt sie über `M.SetState`), Körper mit
+  Identifier statt leer, Komponenten-Record ohne `PartIDLocked`/`AllPinCount`/Farben,
+  FileHeader ohne `CompDescr`, Footprint-Katalog mit einem Längenfeld je Eintrag statt einem
+  Block – alles jetzt wie Altium (`io/pcb.py`, `io/sch.py`).
+- ADD auf eine abgeschnittene oder falsche Library (z. B. halb synchronisierte Dropbox-Kopie)
+  ersetzte sie durch eine leere mit nur den neuen Teilen, Exit 0; jetzt Fehler, Datei bleibt.
+- Dieselbe Library über zwei Schreibweisen (`\\?\`, UNC) brach „alles oder nichts“; jetzt eine
+  Library, und der Schreibschutz lehnt zwei Ziele ab, die dieselbe Datei sind.
+- Dateifehler beim Bereitstellen (Ordner nicht anlegbar) endeten mit Traceback; jetzt Exit 3
+  mit Meldung, nichts geschrieben. `--out` mit Namen, die sich nur in Groß-/Kleinschreibung
+  unterscheiden, verlor eine Library; jetzt abgelehnt.
+Gegenprüfung der Behebungen (Workflow `m1a-lib-fix-verify`, drei Prüfer): 14 der 15
+Befunde behoben bestätigt; S1 und S4 nur teilweise. Dazu 9 neue Befunde, alle behoben:
+- Kleine Libraries mit abgeschnittenem Ende (z. B. `Handrad_Controller.PcbLib` auf 90 %) ließen
+  sich lesen – altium-monkey liefert dann kürzere Ströme ohne Fehler, ein Footprint hatte 33
+  statt 50 Pads. Jetzt wird jeder Strom gegen seine Länge im Verzeichnis geprüft und die Zahl
+  der Footprints/Symbole gegen Katalog bzw. `CompCount`; gilt auch für SchLibs. Alle 259
+  echten Libraries unter `Libraries` und DA08 gelten weiter als lesbar, alle abgeschnittenen
+  Kopien von `Parts.*` und `Handrad_Controller.PcbLib` (30–99,9 %) werden abgelehnt, außer
+  `Parts.SchLib` mit 124 fehlenden Bytes – dort fehlt nichts (gleiche Symbole und Records).
+- Ein Block ohne LIBEND („not saved“) wirkte trotzdem: ein späteres ADD speicherte ihn mit,
+  oder ein neuer Block galt als „file already exists“; ein halbes Symbol verdrängte das
+  vollständige. Jetzt vergisst `cfx` den verworfenen Block; ein späteres LIB sieht die Datei
+  so, wie sie zuletzt gespeichert wurde.
+- Zwei gleiche Footprint-Namen in einer neuen Library verloren die ganze Library (Fehler beim
+  Speichern); doppelte Symbole und Symbolnamen über 31 Zeichen erzeugten Folgefehler. Jetzt
+  eine Fehlerzeile, der Rest wird gespeichert. Lange Symbolnamen kann altium-monkey nicht
+  schreiben (Altium schon, über SectionKeys) – Lücke, bei Bedarf nachrüsten.
+- `\\?\`- und UNC-Schreibweisen einer neuen Library in einem neuen Ordner; `--out` in einen
+  nicht anlegbaren Ordner (jetzt Exit 2 statt Traceback, alle Befehle).
+- Neue SchLibs mit Blattgröße 18000 wie Altium (altium-monkey: 20000); der Footprint-Katalog
+  wird jetzt auch in Altiums Form gelesen (für spätere Umbenennungen).
+Widerlegt: `--out` überschreibt Dateien im Kopie-Ordner (so gewollt, mit Sicherung);
+relative Pfade im Auftrag (die .pas löste sie genauso auf); Identifier als Kennzeichen (wie F4,
+trotzdem angeglichen).
+
+Bekannte Rest-Abweichungen (kosmetisch, L13): versteckte Parameter ohne `IndexInSheet`/
+`OwnerPartId` (altium-monkey berechnet die Felder beim Speichern selbst); bei Symbolen mit
+mehreren Teilen speichert Altium die Objekte von Teil 1 zuletzt; Körperhöhe des Modells
+`DA08_BridgeExcitation.step` 0,25 mil (6 µm) anders; Altium hat bei Rev40 an der
+Implementierung selbst einen Datafile-Verweis ergänzt (bei Rev20 nicht – das Skript löscht
+ihn); Reihenfolge der Felder im SchLib-FileHeader (`LibRef`, `PartCount`, `CompDescr` statt
+`LibRef`, `CompDescr`, `PartCount`).
+
+Masken-Modus der Pads: In der neu angelegten SWD-Library schreibt Altium Lötstopp und Paste
+im Regel-Modus (1), wie `cfx`. Bei den Modul-Footprints steht heute 0: Rev20 hatte beim
+Anlegen Lötstopp 0/Paste 1, danach hat Altium bei allen 140 Pads die Paste auf 0 gesetzt (ohne
+Auftrag); Rev40 kam mit 0/0. Das hängt offenbar an Altium-Voreinstellungen oder Handarbeit –
+offene Frage F23.
 
 ## Unabhängige Prüfung (14.12.2026)
 

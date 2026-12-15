@@ -4,6 +4,49 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 15.12.2026 – Claude Code, M1a: `cfx lib create-parts`
+
+1. `cfx lib create-parts` (`lib/create_parts.py`, `commands/lib.py`, `io/sch.py`) ersetzt
+   `CreateLibParts.pas`: neue PcbLib/SchLib oder `ADD` in vorhandene, Pads, Bahnen, Punkte,
+   3D-Körper (STEP eingebettet), Symbole mit Parametern, Modell, Rechtecken, Linien, Pins,
+   Textlage. Schreibregeln E19 (Libraries als zweiter Schreib-Ordner, `--lib-root`, nie über
+   vorhandene Dateien, Sicherung in `.cfx/backup/`). Der Schreibschutz legt neue Ordner an und
+   entfernt sie bei Abbruch; Dropbox-Pfade anderer Rechner (`C:\Users\bjoer\Dropbox`)
+   werden auf den eigenen Dropbox-Ordner umgesetzt (`io/handoff.map_dropbox_path`, auch für
+   `cfx sch apply-job`).
+2. Vergleichswerkzeug `tools/compare_lib.py` (Feld für Feld, gleiche Objekte zuerst gepaart).
+   Mit Altium verglichen: SWD-Libraries aus dem DA08_CPU-`parts_job.txt` (gleich bis auf
+   bekannte L13-Punkte), die beiden Rev40-`modul_job.txt` als ADD auf die History-Fassung
+   `Parts.~(2).PcbLib` bzw. `Parts.SchLib` ohne die beiden Symbole (vorhandene Teile
+   unverändert, neue gleich bis auf Masken-Modus, eine Körperhöhe und die Objekt-Reihenfolge
+   bei Mehrteilern). Nachgebaut: Altiums Pad-Vorgaben, Bahnen mit kleinerem Endpunkt zuerst,
+   Farben und Besitzer von Designator/Comment, Pins „IsNotAccesible“, laufender IndexInSheet,
+   unterstrichene Schrift für Link-Parameter. Ergebnisse in `research/m1a.md`; neue Frage
+   F23 (Masken-Modus der Modul-Pads).
+3. 7 neue Tests (`test_lib_create_parts.py`, mit STEP-Würfel aus OpenCascade und
+   SWD-Vergleich gegen Altium über `CFX_TESTDATA`), zusammen 54 grün, ruff sauber.
+   Unabhängige Prüfung als Workflow `m1a-lib-review` gestartet (Treue zur .pas,
+   Schreibsicherheit, Ausgabe gegen Altium; je ein Gegenprüfer).
+4. Prüfung ausgewertet: 15 Befunde bestätigt, 3 widerlegt; alle bestätigten behoben
+   (`lib/create_parts.py`, neu `io/step.py` für Körper nach den Solids mit OpenCascade,
+   `io/pcb.py` Katalog-Format und PcbLib-Prüfung, `io/sch.py` Komponenten-Record,
+   `guard.py` gleiche Datei unter zwei Schreibweisen und Dateifehler → Exit 3,
+   `commands/_output.py` Namen ohne Groß-/Kleinschreibung). Erneuter Vergleich mit Altium:
+   Rev40-ADDs, SWD und Probe-Rev20 jetzt auch in Umrissen, Modell-Records, Katalog, FileHeader
+   und Komponenten-Record gleich. 7 neue Tests, zusammen 61 grün. Gegenprüfung der
+   Behebungen als Workflow `m1a-lib-fix-verify` gestartet. Ergebnisse in `research/m1a.md`,
+   Upstream-Punkte in `ideas.md`.
+5. Gegenprüfung ausgewertet: 14 behoben, S1/S4 teilweise, 9 neue Befunde – alle behoben
+   (abgeschnittene Ströme und Teilezahl prüfen, verworfene Blöcke vergessen, Duplikate und
+   lange Symbolnamen ohne Folgefehler, Aliase neuer Ordner in `guard.same_file`, `--out`-Ordner
+   nicht anlegbar → Exit 2, SchLib-Blatt 18000, Katalog in Altiums Form lesen). Alle 259
+   echten Libraries weiter lesbar; Rev40-ADD gegen Altium unverändert. 65 Tests grün.
+   `docs/development.md`: warum OpenCascade für `create-parts` zählt. Committet als
+   `m1a-lib-create-parts`.
+
+**Nächster Schritt:** `cfx lib normalize` (ersetzt `NormalizeLibParams.pas`, schreibt auch in
+SchDocs), dann `cfx pcb place`.
+
 ## 14.12.2026 – Claude Code, M1a begonnen: Paket-Gerüst und Schreibschutz
 
 1. Analyse als Workflow `m1a-understand` gestartet: DelphiScripts der Vorlage (was sie tun,

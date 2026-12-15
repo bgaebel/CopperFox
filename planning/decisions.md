@@ -164,3 +164,24 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
 - **Alternativen:** ein Blatt mit Zeilenfehlern nicht schreiben (strenger, aber anders als die
   .pas; die Vorlage verlässt sich auf `job.log` mit allen Fehlern auf einmal); Sicherungen
   außerhalb des Projekts (z. B. im Benutzerprofil; schwerer zu finden).
+
+## E19 – Schreiben in Libraries mit `cfx lib create-parts` (15.12.2026)
+
+- **Entscheidung:** Der Auftrag (`parts_job.txt`, `modul_job.txt`) bestimmt die Zieldateien;
+  erlaubt sind nur Dateien mit der Endung der LIB-Zeile (`.PcbLib`, `.SchLib`). Eine neue
+  Library wird wie im Skript nie über eine vorhandene Datei geschrieben („skipped, file already
+  exists“), `ADD` braucht eine vorhandene Datei und überspringt Namen, die es schon gibt
+  (Groß-/Kleinschreibung egal). Erlaubte Schreib-Ordner sind die Ordner der Libraries; mit
+  `--lib-root DIR` wird alles außerhalb von `DIR` abgelehnt (Exit 2). Vorhandene Libraries
+  werden vor dem Ergänzen gesichert (Git-Snapshot oder Kopie in `<Ordner>/.cfx/backup/`, E18);
+  neue Ordner legt der Schreibschutz an und entfernt sie bei Abbruch wieder. Das Protokoll
+  `<auftrag>.log` liegt neben dem Auftrag und wird zuerst geschrieben.
+- **Grund:** So bleibt die Vorlage bis auf den Aufruf gleich (`build_parts.py`/`build_modul.py`
+  schreiben die Pfade in den Auftrag); ein fehlerhafter Auftrag kann höchstens neue
+  Library-Dateien anlegen oder ausdrücklich mit `ADD` genannte ergänzen, nie andere Dateien
+  überschreiben. Der Libraries-Ordner ist kein Git-Repository, darum die Kopie.
+- **Alternativen:** `--lib-root` Pflicht (sicherer, aber jeder Aufruf der Vorlage müsste den
+  Ordner kennen); Libraries-Wurzel aus `config/libraries.yaml` der Vorlage lesen (koppelt
+  CopperFox an eine Vorlagen-Datei); Sicherung im `History`-Ordner der Libraries wie
+  `normalize_libs.py` (Altium-Format der Zip-Dateien müsste nachgebaut werden).
+
