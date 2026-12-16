@@ -513,6 +513,25 @@ die meisten auch ohne `CFX_TESTDATA`.
 Prüfdateien für Björn: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\altium-check\`
 (README.txt mit sechs Prüfpunkten, F25).
 
+## Abgeleitete Daten (L7, 16.12.2026)
+
+Dreiweg-Vergleich der OLE-Ströme: History-Stand vorher, Ergebnis von `cfx`, Altiums Stand
+nachher (Skript im Scratch-Ordner der Session, nicht im Repo).
+
+- `cfx pcb place`, DA08_CPU 33→34 (`0d11820:placement.txt`): Altium ändert zusätzlich, `cfx`
+  nicht: `Nets6` (Netzlängen), `PadViaCacheLibraryLinksSection`,
+  `UniqueIDPrimitiveInformation`, `WideStrings6`, `PrimitiveGuids` (nur Reihenfolge, s. o.),
+  `LayerKindMapping`, `FileHeaderSix`; in Board6 nur Zeit und Ansicht (`TIME`, `VP.*`).
+  Die übrigen Unterschiede (Pads, Texte, Körper, Models) sind die bekannten Reste aus E22.
+- `cfx pcb route`, DA08_CPU 43→44 (`2eebaaf:routing_vias.txt`): dazu `Connections6`
+  (Luftlinien), `DrillManager`, `Texts/Data`, in Board6 die Bohrsymbol-Tabelle
+  (`HOLESHAPEHASH` 5→6, `HASHKEY#n`/`HASHVALUE#n`: je Lochform ein Symbol für den Bohrplan).
+- Leser: Kein Werkzeug der Vorlage liest diese Ströme oder Schlüssel (Suche über `tools/*.py`
+  der Vorlage, Stand `e077ab5`; Luftlinien rechnet sie selbst). altium-monkey liest
+  `HOLESHAPEHASH` nur in eine Eigenschaft, die keine Ausgabe nutzt; `DrillManager`,
+  `PadViaCache` und `Connections6` liest es nicht.
+- Folge: E26 (L7 aus M1a; Bohrsymbole in M2, Luftlinien/Netzlängen in M3 selbst berechnen).
+
 ## Ergebnis `cfx mcp` (16.12.2026)
 
 Aufbau nach E25: Werkzeuge aus dem argparse-Parser, je Aufruf ein `cfx`-Prozess, eigenes

@@ -407,3 +407,46 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   Befehle im Server-Prozess aufrufen (schneller, aber stdout der Befehle müsste umgeleitet
   werden, und ein Fehler oder Speicherrest träfe den Server); eigene Lese-Werkzeuge
   (Bauteile, Netze, Polygone abfragen) gleich mitbauen (eigene Funktion, nach `ideas.md`).
+
+## E26 – Abgeleitete Daten (L7) aus M1a nach M2/M3 (16.12.2026)
+
+- **Entscheidung:** `cfx` schreibt die Daten, die Altium aus den Primitiven ableitet, in M1a
+  weiter nicht neu: Luftlinien (`Connections6`), Netzlängen (`Nets6`), `DrillManager`,
+  `PadViaCacheLibraryLinksSection`, Bohrsymbol-Tabelle (`HOLESHAPEHASH`/`HASHKEY` in Board6),
+  `UniqueIDPrimitiveInformation`, Ansicht und Zeit in Board6. L7 fällt aus dem M1a-Umfang.
+  Was davon später gebraucht wird, rechnet CopperFox dort selbst aus den Primitiven, statt die
+  gespeicherten Werte zu lesen: Bohrsymbole für den Bohrplan in M2, Luftlinien und
+  Netzlängen für DRC, Viewer und Berichte in M3. Die Prüfschleife in Altium (F21) prüft
+  zusätzlich: Datei von `cfx` in Altium öffnen und speichern, dann gleichen die abgeleiteten
+  Ströme denen von Altiums eigenem Lauf.
+- **Grund:** Messung 16.12.2026 (`research/m1a.md`): Gegen Altiums History unterscheiden sich
+  nach `cfx pcb place` (33→34) und `cfx pcb route` (43→44) nur diese Ströme. Keines der
+  Werkzeuge der Vorlage liest sie (die Vorlage rechnet Luftlinien selbst als Spannbaum), und
+  altium-monkey nutzt sie für keine Ausgabe. Altium öffnet die Dateien ohne Meldung und zeigt
+  Luftlinien und DRC richtig (F10, F24). Nachgerechnete Werte hätten bis M2/M3 keinen Leser.
+- **Alternativen:** die einfachen Werte schon in M1a nachführen (Bohrsymbol-Tabelle,
+  Netzlängen, Zahl der Luftlinien; Björn 16.12.2026: verschieben); die Ströme leeren, damit
+  Altium sie sicher neu rechnet (ungeprüft, ob Altium leere Ströme ohne Meldung annimmt).
+
+## E27 – `cfx doctor`: Prüfungen und Ausgabe (16.12.2026)
+
+- **Entscheidung:** `cfx doctor [ORDNER] [--json]` prüft, was die Befehle brauchen, und
+  schreibt nichts: Python ≥ 3.12, altium-monkey genau in der gepinnten Version (aus den
+  Paket-Metadaten, L14), shapely, OpenCascade (optional, sonst Hinweis auf die Schätzung von
+  altium-monkey bei STEP-Maßen), git (sonst Sicherung als Kopie), ob Altium läuft, ob die venv
+  in Dropbox liegt (E9); für den Ordner (Vorgabe: der aktuelle): Git-Repository oder nicht,
+  Altium-Dateien nach Endung gezählt, und ob eine davon gesperrt oder schreibgeschützt ist
+  (dieselbe Prüfung wie der Schreibschutz). Jede Zeile `ok`, `note` (geht, mit weniger) oder
+  `problem` (ein Befehl wird ablehnen oder scheitern); Exit 0 ohne, 1 mit Problem. Altium läuft
+  = `note` (Kopien mit `--out` gehen, Schreiben an Ort und Stelle nur mit `--allow-altium`),
+  nicht feststellbar = `problem` (der Schreibschutz lehnt dann ab, E18 Punkt 4).
+  Befehle, die nichts schreiben, setzen `read_only=True` am Parser; der MCP-Server markiert ihr
+  Werkzeug als nur lesend und deutet Exit 1 als „Probleme gefunden“.
+- **Grund:** Die Vorlage (L9) und Claude über `cfx mcp` sollen vor einem Lauf sehen, ob er
+  geht, statt erst an einer Ablehnung zu scheitern; der neue Rechner dieser Session zeigte, wie
+  leicht eine Umgebung fehlt. Die Prüfpunkte sind genau die Bedingungen, an denen die Befehle
+  heute ablehnen oder schlechter arbeiten.
+- **Alternativen:** Prüfung eines Auftrags (welche Dateien er schreiben würde) gleich
+  mitbauen (je Befehl verschieden, gehört eher zu einem `--dry-run`); Prüfen der
+  Testdaten-Variablen `CFX_TESTDATA`/`CFX_TEMPLATE` (nur für die Entwicklung, steht in
+  `docs/development.md`).

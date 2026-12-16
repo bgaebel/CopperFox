@@ -30,7 +30,10 @@ OUTCOMES = {
     3: "refused by the write guard, nothing written",
     4: "internal error, nothing written",
 }
-"""Meaning of the exit codes shared by the cfx commands (E16, E18)."""
+"""Meaning of the exit codes shared by the cfx commands that write (E16, E18)."""
+
+READ_ONLY_OUTCOMES = {0: "ok", 1: "problems found, see the output", 2: "input refused"}
+"""Meaning of the exit codes of commands that write nothing (``cfx doctor``)."""
 
 CWD_PROPERTY = {
     "type": "string",
@@ -107,6 +110,7 @@ class Tool:
     summary: str
     description: str
     params: tuple[Param, ...] = field(default=())
+    writes: bool = True  # False for commands that set read_only=True on their parser
 
     @property
     def title(self) -> str:
@@ -128,8 +132,13 @@ class Tool:
         return schema
 
     def read_only(self) -> bool:
-        """True for commands that write nothing (only ``cfx version`` so far)."""
-        return self.words == ("version",)
+        """True for commands that write nothing (``read_only=True`` on their parser)."""
+        return not self.writes
+
+    def outcome(self, code: int) -> str:
+        """Meaning of an exit code of this command."""
+        table = READ_ONLY_OUTCOMES if self.read_only() else OUTCOMES
+        return table.get(code, "failed")
 
     def listing(self, structured: bool) -> dict[str, Any]:
         """The tool as tools/list shows it; ``structured`` adds title and output schema."""
@@ -257,11 +266,17 @@ def tools_from_parser(parser: argparse.ArgumentParser) -> list[Tool]:
             text = summary or ""
             if current.description and current.description != summary:
                 text = f"{text}\n\n{current.description}" if text else current.description
-            text += (
-                f"\n\nRuns `cfx {' '.join(words)}`. Exit codes: 0 ok, 1 line problems (written), "
-                "2 input refused, 3 refused by the write guard, 4 internal error (nothing written)."
-            )
-            tools.append(Tool("_".join(words).replace("-", "_"), words, summary, text, params))
+            writes = not current.get_default("read_only")
+            if writes:
+                text += (
+                    f"\n\nRuns `cfx {' '.join(words)}`. Exit codes: 0 ok, 1 line problems "
+                    "(written), 2 input refused, 3 refused by the write guard, 4 internal error "
+                    "(nothing written)."
+                )
+            else:
+                text += f"\n\nRuns `cfx {' '.join(words)}`; writes nothing."
+            name = "_".join(words).replace("-", "_")
+            tools.append(Tool(name, words, summary, text, params, writes))
             return
         helps = {a.dest: a.help or "" for a in sub._choices_actions}
         for name, child in sub.choices.items():
@@ -353,7 +368,7 @@ def run_tool(tool: Tool, arguments: dict[str, Any], default_cwd: Path) -> dict[s
         "command": subprocess.list2cmdline(["cfx", *argv]),
         "cwd": str(cwd),
         "exit_code": code,
-        "outcome": OUTCOMES.get(code, "failed"),
+        "outcome": tool.outcome(code),
         "stdout": _clip(done.stdout.decode("utf-8", errors="replace")),
         "stderr": _clip(done.stderr.decode("utf-8", errors="replace")),
         "logs": logs,

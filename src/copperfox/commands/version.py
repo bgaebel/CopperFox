@@ -12,7 +12,7 @@ import copperfox
 def register(subparsers: argparse._SubParsersAction) -> None:
     """Add the command to the cfx parser."""
     parser = subparsers.add_parser("version", help="show versions of CopperFox and its libraries")
-    parser.set_defaults(func=run)
+    parser.set_defaults(func=run, read_only=True)
 
 
 def run(args: argparse.Namespace) -> int:

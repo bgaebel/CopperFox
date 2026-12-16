@@ -57,7 +57,8 @@ Grund überführen und hier abhaken.
       fest im Code; aktive Lage nach oben holen wie in Altium
 - [ ] `cfx pcb place`: Altiums Autoposition von Designator und Comment beim Drehen nachbauen
       (braucht Altiums Textmaße, L13); heute bleibt der Versatz, das Protokoll nennt die Teile
-- [ ] `USEDBYPRIMS` in Board6 und andere abgeleitete Daten nach `cfx pcb place` nachführen (L7)
+- [x] `USEDBYPRIMS` in Board6 und andere abgeleitete Daten nach `cfx pcb place` nachführen (L7)
+      → nach M2/M3 verschoben, dort selbst berechnen (E26, 16.12.2026)
 - [ ] Prüfschleife (F21): ein mit `cfx pcb place` gespiegeltes Bauteil mit gepaarten
       Mechanik-Lagen und einer Region in Altium öffnen und mit Altiums eigenem Spiegeln vergleichen
 - [ ] `cfx pcb route` und `cfx pcb place`: warnen, wenn danach Polygone veraltet sind (neue

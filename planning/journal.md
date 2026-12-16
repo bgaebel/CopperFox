@@ -4,6 +4,27 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 16.12.2026 (spät) – Claude Code, M1a: L7 verschoben, `cfx doctor`
+
+1. L7 (abgeleitete Daten) untersucht: Dreiweg-Vergleich der Ströme (History vorher, `cfx`,
+   Altium nachher) für `place` 33→34 und `route` 43→44. Altium führt zusätzlich nach:
+   `Connections6`, Netzlängen in `Nets6`, `DrillManager`, `PadViaCache…`,
+   `UniqueIDPrimitiveInformation`, `WideStrings6`, `Texts/Data`, in Board6 Zeit, Ansicht und
+   die Bohrsymbol-Tabelle (`HOLESHAPEHASH`). Kein Werkzeug der Vorlage und nicht
+   altium-monkey liest davon etwas (`research/m1a.md`).
+2. Björn (16.12.): L7 verschieben. E26: Bohrsymbole nach M2, Luftlinien/Netzlängen nach M3,
+   jeweils selbst berechnen; F21 prüft zusätzlich Öffnen und Speichern in Altium. Roadmap
+   (M1a ohne L7, M2 und M3 ergänzt), `ideas.md`, `docs/development.md` nachgeführt.
+3. `cfx doctor` gebaut (E27): `src/copperfox/doctor.py`, `commands/doctor.py`; Befehle ohne
+   Schreiben setzen `read_only=True`, der MCP-Server liest das (`version`, `doctor`).
+   Tests `tests/test_doctor.py` (12), `test_mcp.py` angepasst; ruff sauber, `test_doctor`,
+   `test_mcp` und die schnellen Module ohne DA08-Daten grün (121). Volle Suite nicht erneut
+   gelaufen (Änderungen nur additiv). Lauf auf DA08_CPU: alles `ok`, Dateien unverändert.
+
+**Nächster Schritt:** in einer neuen Session `copperfox`-Werkzeuge aus Claude Code aufrufen
+(`doctor`, `version`, `pcb_repour` mit `out`); dann Umstellung der Vorlage (L9) im
+Vorlagen-Repo und Prüfschleife (F21) mit Björn.
+
 ## 16.12.2026 (abends) – Claude Code, M1a: MCP-Server `cfx mcp`
 
 1. Stand gelesen; nächster Schritt laut Status: `cfx mcp` (L10), dann L7.

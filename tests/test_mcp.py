@@ -23,6 +23,7 @@ from copperfox.mcp.tools import OUTPUT_SCHEMA, ToolInputError, tools_from_parser
 
 EXPECTED_TOOLS = {
     "version",
+    "doctor",
     "sch_apply_job",
     "pcb_route",
     "pcb_millpath",
@@ -99,6 +100,10 @@ class ToolSchemaTest(unittest.TestCase):
         self.assertTrue(new["annotations"]["destructiveHint"])
         self.assertNotIn("outputSchema", tool.listing(structured=False))
         self.assertTrue(tools()["version"].listing(True)["annotations"]["readOnlyHint"])
+        doctor = tools()["doctor"]
+        self.assertTrue(doctor.listing(True)["annotations"]["readOnlyHint"])
+        self.assertEqual(doctor.outcome(1), "problems found, see the output")
+        self.assertIn("written", tool.outcome(1))
 
     def test_every_tool_round_trips_through_the_parser(self) -> None:
         parser = build_parser()

@@ -64,6 +64,7 @@ OpenCascade prints `***` lines on stdout; they are noise.
 | `cfx pcb repour [PCBDOC] [--polygon NAME]... [--out DIR] [--allow-altium]` | Altium's Repour (by hand after `RouteOnPcb.pas`) | the PcbDoc (pour pieces of the polygons, COPPERINVALIDATE cleared), `<Board>.pour.log` |
 | `cfx lib create-parts <parts_job.txt or modul_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `CreateLibParts.pas` | new PcbLib/SchLib files (never over existing ones) or parts added to libraries named with `ADD`, `<job>.log` |
 | `cfx lib normalize <libparams_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `NormalizeLibParams.pas` | the SchLibs and SchDocs whose block changed something, `<job>.log` |
+| `cfx doctor [FOLDER] [--json]` | – | nothing: checks Python, the pinned altium-monkey, shapely, OpenCascade, git, Altium running, the venv location and a project folder (git, Altium files, files held by another program); exit 1 if a check found a problem (E27) |
 | `cfx mcp` | – | nothing itself: serves the commands above as MCP tools (see below) |
 
 Exit codes: 0 no errors, 1 line errors (files still written, as the DelphiScripts did),
@@ -90,7 +91,9 @@ claude mcp add copperfox -- "$env:USERPROFILE\.venvs\copperfox\Scripts\cfx.exe" 
   sessions started after the registration.
 - One tool per command, generated from the argparse parser (`copperfox.mcp.tools`):
   `pcb_place`, `pcb_route`, `pcb_millpath`, `pcb_pour_gnd`, `pcb_repour`, `sch_apply_job`,
-  `lib_create_parts`, `lib_normalize`, `version`. Argument names are the `dest` of the options
+  `lib_create_parts`, `lib_normalize`, `doctor`, `version`. A command that writes nothing sets
+  `read_only=True` on its parser; its tool is then marked read-only and exit 1 reads
+  "problems found". Argument names are the `dest` of the options
   (`allow_altium`, `lib_root`, `out` …); every tool also takes `cwd`, the folder the command runs
   in. A new sub-command becomes a tool by itself; an argparse action kind the mapping does not
   know makes the server refuse to start, so extend `_param` then.
@@ -127,6 +130,7 @@ places none (a pad Altium leaves unconnected can then be connected in cfx's file
 reached only by that spoke survives) or none where Altium places one, and the neck rule cuts
 some passages slightly narrower than the neck width that Altium keeps.
 
-Remaining in M1a: derived data (L7), switching the template over to
+Derived data (connections, net lengths, drill symbols; L7) stay as they are and move to
+M2/M3 (decision E26). Remaining in M1a: switching the template over to
 `cfx` (L9, in a session in the template repository) and the Altium check loop (L12, F21,
 decision E23).
