@@ -56,3 +56,12 @@ Grund überführen und hier abhaken.
 - [ ] `USEDBYPRIMS` in Board6 und andere abgeleitete Daten nach `cfx pcb place` nachführen (L7)
 - [ ] Prüfschleife (F21): ein mit `cfx pcb place` gespiegeltes Bauteil mit gepaarten
       Mechanik-Lagen und einer Region in Altium öffnen und mit Altiums eigenem Spiegeln vergleichen
+- [ ] `cfx pcb route` und `cfx pcb place`: warnen, wenn danach Polygone veraltet sind (neue
+      Bahnen/Vias im Polygon ohne Repour), und `cfx pcb repour` vorschlagen; ein veralteter Pour
+      täuscht Verbindungen vor (Erhebung pour-gnd, 16.12.2026)
+- [ ] `tools/make_fab.py`: bei ungegossenen oder veralteten Polygonen mit Fehler abbrechen statt
+      nur zu warnen (heute Exit 0)
+- [ ] Vorlage (`gnd_flaechen.py` u. a.): Lagen nicht fest 1/2/3/32 annehmen, sondern aus dem
+      Lagenaufbau lesen wie `cfx pcb pour-gnd` (Vorlagen-Repo, mit L9)
+- [ ] Pour-Kern: Rundungen von Pads und Vias mit so wenigen Ecken wie Altium (ARCRESOLUTION),
+      heute etwa dreimal so viele Ecken wie Altiums Pour bei gleicher Fläche

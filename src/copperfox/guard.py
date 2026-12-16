@@ -239,12 +239,12 @@ class WriteSession:
                 raise GuardError(
                     "Altium Designer is running; it could later save its older copy over this "
                     "change. Close the documents in Altium (or Altium itself) and repeat, or "
-                    "allow the write explicitly once they are closed."
+                    "pass --allow-altium once they are closed."
                 )
             case None:
                 raise GuardError(
                     "cannot tell whether Altium Designer is running (process list failed); "
-                    "allow the write explicitly if it is not"
+                    "pass --allow-altium if it is not"
                 )
 
     def secure(self) -> list[Snapshot]:

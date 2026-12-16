@@ -154,6 +154,14 @@ def iu_to_mil(iu: int) -> float:
     return iu / IU_PER_MIL
 
 
+class SaveRefusal(RuntimeError):
+    """The board holds records cfx cannot keep consistent through an edit or a save.
+
+    A refusal of the board's content, not an internal error: commands report it with exit
+    code 2 and write nothing.
+    """
+
+
 class PcbSession:
     """One opened PcbDoc with the edit operations CopperFox needs."""
 
@@ -161,6 +169,7 @@ class PcbSession:
         self.doc = doc
         self.path = path
         self.removed = 0
+        self.guids_edited = False  # PrimitiveGuids rows edited in place (io.pour_records)
         doc._ensure_authoring_builder()  # primitive lists belong to the builder from here
 
     @classmethod
@@ -305,10 +314,20 @@ class PcbSession:
 
         altium-monkey 2026.11.26 writes the source PrimitiveGuids table back unchanged when no
         primitive was added, which keeps the rows of removed primitives and shifts the GUIDs of
-        the others; after removals only, the corrected table is put in its place.
+        the others; after removals only, or after rows were edited in place (polygons and pour
+        pieces, ``io.pour_records``), the corrected table is put in its place.
+
+        altium-monkey writes custom-pad body regions last and moves their GUID rows after them;
+        pour pieces are inserted before the bodies, so that never applies to an edited table.
+        A board where it still would (bodies not last) is refused with SaveRefusal.
         """
         builder = self.doc._authoring_builder
-        if self.removed and not builder._authored_primitive_guids:
+        if self.guids_edited and builder._region_write_orders() is not None:
+            raise SaveRefusal(
+                "custom-pad body regions are not last in Regions6; altium-monkey would reorder "
+                "them behind the edited pour and its PrimitiveGuids rows; not written"
+            )
+        if (self.removed or self.guids_edited) and not builder._authored_primitive_guids:
             table = builder.primitive_guids_data
             builder._streams["PrimitiveGuids/Header"] = table.build_header()
             builder._streams["PrimitiveGuids/Data"] = table.build_stream()

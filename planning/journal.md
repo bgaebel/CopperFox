@@ -4,6 +4,84 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 16.12.2026 – Claude Code, M1a: `cfx pcb pour-gnd` und `cfx pcb repour`
+
+1. `main` gepusht (`5a0b32f`).
+2. `GndFlaechen.pas` gelesen: löscht Polygone `GND_TOP/MID1/MID2/BOTTOM`, legt je Lage ein
+   massives GND-Polygon über den Platinenumriss (Pour Over Same Net, Remove Dead Copper) und
+   lässt Altium gießen. Portierplan (`research/m1a-analyse.md`), Lücken L1, L4, L7, L13,
+   L28–L30, L34, L35 und die M0-Vorarbeit (`CopperFox-work\m0-gaps\pour\`, Prototyp
+   `naive_repour.py`, 98–99 % Flächengleichheit) gesichtet.
+3. Workflow `m1a-pour-understand` gestartet: Altium-Referenzpaare, Schreibweg für Polygon und
+   gegossene Regionen, Design Rules für den Pour, Geometrie von Altiums Pour (Abstände,
+   Thermals, Hälse, Inseln, Totkupfer), Einbindung in die Vorlage; je ein Gegenprüfer.
+   Ablage `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\`.
+
+4. Ergebnisse ausgewertet (10 Agenten, alle Funde gegengeprüft; Ablage
+   `CopperFox-work\m1a-pour\findings\`):
+   - Referenzen: `GndFlaechen` lief in 6 Paaren (sauber: DA08_CPU 80→81, Probe 51→52, 80→81,
+     88→89, 103→104); Altium-Repours mit stimmigem Ergebnis: DA08_CPU 85→86, 86→87, 87→88,
+     89→90, Probe 60→61 u. a. COPPERINVALIDATE zeigt veraltete Pours nicht zuverlässig an.
+   - Schreiben: Polygon löschen und aus der Geometrie neu schreiben gibt 0 von 137 Streams
+     verschieden; nötig sind wenige Eingriffe in altium-monkey (Polygons6 als Bytes,
+     PrimitiveGuids in Typ-Reihenfolge, Region+ShapeBasedRegion-Paare). Fehler in der
+     GUID-Einfügung beim Prüfen gefunden.
+   - Regeln: Für den Pour gilt Clearance_Polygon (5,9055 mil) gegen jedes fremde Kupfer;
+     Rundungen als umschriebene n-Ecke; Rand durch die Keep-Out-Bahnen der Vorlage; Thermals
+     genau nach PolygonConnect.
+   - Geometrie: verbesserter Prototyp trifft Altium auf DA08_CPU zu 0,10–0,22 % der Fläche
+     (M0: bis 3,3 %), Probe und EtherCATModul 0,02–0,54 %.
+   - Kette: Altiums Luftlinien-Zahl nach dem Pour lässt sich nachzählen; ein veralteter Pour
+     täuscht Verbindungen vor; `make_fab.py` meldet ungegossene Polygone nicht als Fehler.
+5. Aufbau festgelegt: E24 (`cfx pcb pour-gnd` und `cfx pcb repour`, ein Pour-Kern, Lagen aus
+   dem Lagenaufbau, Record wie das Skript, Connections6 bleibt, eigene Verbindungsprüfung im
+   Protokoll).
+6. Bau-Workflow `m1a-pour-build` gestartet: Pour-Kern (Formen, Regeln, Geometrie),
+   Schreibweg (Polygon und Stücke, Löschen), Verbindungsprüfung parallel; dann Befehle und
+   Vergleich mit den Altium-Referenzen; dann unabhängige Prüfung und Korrektur.
+7. Bau-Workflow fertig (8 Agenten). Neu: `src/copperfox/pcb/pour/` (shapes, rules, engine,
+   connectivity), `src/copperfox/io/pour_records.py`, `src/copperfox/pcb/pour_gnd.py`,
+   Befehle in `commands/pcb.py`, Erweiterung `io/pcb.py`, sechs Testmodule
+   `tests/test_pcb_pour_*.py`, `docs/development.md`. Ergebnis nach der Korrekturrunde:
+   - pour-gnd auf DA08_CPU 80 gegen Altiums 81: Polygons6 Byte für Byte gleich, Stücke
+     3/1/1/4 wie Altium, Flächenabweichung 0,05–0,10 %, 7 offene GND-Verbindungen wie Altium.
+   - repour 85 gegen 86: 0,06–0,18 %, GND_TOP ein Stück mehr (8/7); Probe 60 gegen 61:
+     0,07–0,27 %, Stücke gleich. Kein Abstandsverstoß, kein fehlender Thermal-Steg.
+   - Die Prüfer fanden 21 Punkte, 20 bestätigt; u. a. Hälse ließen 2–3 IU Spalt zwischen
+     Stücken stehen (die Vorlage `guss_pruefen` zählte dadurch 6 statt 9 offene GND-Pads),
+     neue Stücke verschoben freie Regionen samt DRC-Verweisen, `repour` goss Polygone im
+     Shelved-Zustand. Behoben bis auf: Abstand zum Platinenrand ohne BoardOutlineClearance
+     (F21), Insel-Reihenfolge bei BridgeExcitation 19 (1,77 %), Stegsetzung an langen
+     Fine-Pitch-Pads (das Zusatzstück auf GND_TOP).
+8. Selbst nachgeprüft: ruff sauber; in neuen Dateien nur Pfade unter `CFX_TESTDATA`, keine
+   DA08-Daten. Altium-Prüfdateien mit dem korrigierten Code neu erzeugt
+   (`CopperFox-work\m1a-pour\altium-check\`, alte Stände in `regen\old\`). Volle Testsuite
+   gestartet. Zweite unabhängige Prüfrunde `m1a-pour-review2` gestartet: eigener
+   Abnahmeprüfer ohne CopperFox-Code, Code-Review, Mutationstests, Vorlage `guss_pruefen`;
+   je ein Gegenprüfer, dann Korrektur und Schlusslauf.
+
+9. Zweite Prüfrunde (Workflow `m1a-pour-review2`, zehn Agenten): unabhängiger Abnahmeprüfer
+   ohne `cfx`-Code auf fünf Paaren, Code-Prüfung, 104 Mutanten, Vorlagenvergleich, je mit
+   Gegenprüfer. Bestätigt und behoben (mit Tests): Repour aller Polygone verlor den Namen des
+   im selben Lauf gegossenen Kupfers (`InNamedPolygon`-Regeln griffen nicht), Einschnürung um
+   zwei Hindernisse wurde nicht geschnitten (neu `_pinches`, `_pinch_cut`, `_separate_at`),
+   Ablehnungen wegen Platineninhalt jetzt Exit 2 (`SaveRefusal`), Einzahl im Protokoll,
+   Positionen in mil und mm, Anlegen/Löschen von Polygonen auf Platinen mit Split Planes
+   abgelehnt, 35 überlebende Mutanten jetzt erkannt. Widerlegt: Halsschnitt-Ursache bei
+   EtherCAT (Wirkung echt, Ursache anders; mit der Einschnürung behoben), Protokollzeile zu
+   Connections6 (F10 hat das bestätigt). Offen (F21/F25): Landeregel der Stege (C218.1,
+   U400.2), Halsregel (U200.16). Ergebnis in `research/m1a.md`, Nachtrag zu E24.
+10. Selbst nachgeprüft und ergänzt: `guard.py` nennt bei laufendem Altium jetzt
+    `--allow-altium` (Befund T2); DA08-Padname in zwei Docstrings durch `U1.5` ersetzt;
+    ruff sauber; volle Suite 374 Tests grün; Prüfdateien in
+    `CopperFox-work\m1a-pour\altium-check\` neu erzeugt, README.txt auf neue Zahlen
+    (pour-gnd 0,034–0,087 %, repour 0,047–0,161 %; kein Stückabstand unter 1 mil).
+11. Status (Stand 16.12., alle sieben DelphiScripts portiert, F25 neu), README, `docs/development.md`
+    nachgeführt. Commit „M1a: cfx pcb pour-gnd and cfx pcb repour replace GndFlaechen.pas“,
+    nach `main` übernommen und gepusht.
+
+**Nächster Schritt:** MCP-Server `cfx mcp`, dann abgeleitete Daten (L7).
+
 ## 16.12.2026 – Claude Code, M1a: Antworten F22–F24
 
 1. Björns Antworten: F24 alles korrekt (mit `cfx pcb place` gedrehte und gespiegelte DA08_CPU

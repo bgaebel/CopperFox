@@ -463,6 +463,56 @@ Annahmen ohne Altium-Beleg, in den Tests als solche markiert: Nullform manueller
 der Unterseite (0 wie oben), Spiegeln manueller Texte (wie freie Texte), Autoposition-Wert 0
 gilt als manuell.
 
+## Ergebnis `cfx pcb pour-gnd` und `cfx pcb repour` (16.12.2026)
+
+Ersetzt `GndFlaechen.pas` (E24). Code: `src/copperfox/pcb/pour/` (Geometrie `shapes.py`,
+Regeln `rules.py`, Pour-Kern `engine.py`, Verbindungen `connectivity.py`),
+`io/pour_records.py` (Records), `pcb/pour_gnd.py` (Befehle). 175 Tests in sechs Modulen
+`tests/test_pcb_pour_*.py`; Gesamtsuite 374 Tests grün.
+
+**Gegen Altium** (xor-Fläche in % von Altiums Kupfer, Stücke cfx/Altium):
+
+| Lauf | Ergebnis |
+|---|---|
+| DA08_CPU 80 → `pour-gnd` gegen 81 | TOP 0,087 % 3/3, MID1 0,077 % 1/1, MID2 0,073 % 1/1, BOTTOM 0,034 % 4/4; Polygons6 Byte für Byte wie 81; 7 offene GND-Verbindungen wie Altium |
+| DA08_CPU 85 → `repour` gegen 86 | TOP 0,161 % 8/7, MID1 0,100 % 5/5, MID2 0,086 % 4/4, BOTTOM 0,047 % 8/8; 211 Via-Stellen ohne Thermal → 0 |
+| DA08_CPU_Probe 60 → `repour` gegen 61 | höchstens 0,273 %, Stückzahlen gleich |
+| EtherCATModul, BridgeExcitation | 0,007–0,27 %; BridgeExcitation AGND_L01 jetzt 11/11 Stücke |
+
+Auf allen Ständen: kein Abstand unter der Regel (kleinster 5,9054 mil bei 5,9055 mil Regel,
+Rundung auf 1 IU, Altiums eigenes Kupfer zeigt dasselbe), kein Kupfer außerhalb der Platine,
+keine zwei Stücke eines Polygons näher als 1 mil, zweimal `repour` hintereinander ergibt
+dieselben Stücke. Nur Polygons6, PrimitiveGuids, Regions6 und ShapeBasedRegions6 ändern sich.
+Die Vorlage (`gnd_flaechen.py`, nur lesend auf Kopien) kommt auf 80 + `pour-gnd` zum selben
+Urteil wie auf Altiums 81: dieselben 9 abgetrennten Pads, 4 Flächen, 7 offenen Verbindungen,
+`routing_gnd.txt` Byte für Byte gleich.
+
+**Zwei Prüfrunden** (Workflows `m1a-pour-build` mit drei Prüfern, `m1a-pour-review2` mit
+unabhängigem Abnahmeprüfer ohne `cfx`-Code, Code-Prüfung, 104 Mutanten, Vorlagenvergleich;
+je Gegenprüfer). Behoben, je mit Test: Haarspalte an Halsschnitten (0,0002 mil), Einschnürung
+um zwei Hindernisse, dünne Reste, Kupfer außerhalb der Platine, Fangen auf 1 IU,
+DRC-Verweise beim Umnummerieren, Split-Plane-Verschiebung, Hatched-Polygone im Repour,
+Regeln mit `InNamedPolygon` beim Repour aller Polygone (Kupfer aus demselben Lauf ohne
+Namen), Ablehnungen als Exit 2 statt 4, Einzahl im Protokoll, Positionen in mil und mm.
+Mutationstests: nach der Nachbesserung werden alle 35 vorher überlebenden Mutanten erkannt,
+die meisten auch ohne `CFX_TESTDATA`.
+
+**Bekannte Reste (offen, F21/F25):**
+- Landeregel der Thermal-Stege: `cfx` setzt an einzelnen Pads und Vias einen Steg mehr als
+  Altium. DA08_CPU C218.1 (GND_TOP): dadurch bleibt im Repour ein Stück von 3020 mil²
+  (8 statt 7 Stücke). Probe U400.2: `cfx` verbindet ein Pad, das Altium offen lässt. Der Test
+  begrenzt die Zahl solcher Stellen auf den heutigen Stand.
+- Halsregel: Altium lässt bei Probe U200.16 einen Durchgang von 4,906 mil bei 5 mil
+  Halsbreite stehen, `cfx` schneidet ihn (6279 mil² fehlen, das Pad bleibt verbunden).
+- Ohne BoardOutlineClearance-Regel lässt `cfx` am Platinenrand keinen Abstand (G3).
+- Etwa dreimal so viele Ecken wie Altium (Bögen feiner aufgelöst; Idee in `ideas.md`).
+- `guard.is_locked` meldet schreibgeschützte Dateien als „in einem anderen Programm offen“.
+- Reihenfolge der neuen Stücke in Regions6: `cfx` setzt sie an die Stelle der alten
+  (Altium tat das bei 85 → 86, bei Probe 60 → 61 nicht).
+
+Prüfdateien für Björn: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\altium-check\`
+(README.txt mit sechs Prüfpunkten, F25).
+
 ## Unabhängige Prüfung (14.12.2026)
 
 Workflows `m1a-review` (3 Prüfer, je ein Gegenprüfer) und `m1a-recheck` (3 Prüfer);

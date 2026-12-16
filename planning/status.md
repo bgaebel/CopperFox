@@ -2,7 +2,7 @@
 
 ## Stand
 
-- **Datum:** 15.12.2026
+- **Datum:** 16.12.2026
 - **Meilenstein:** M1a Vorlage ohne DelphiScripts – in Arbeit (M0 abgeschlossen 14.12.2026, Go, E14)
 - **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
   `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
@@ -21,12 +21,18 @@
   `.cfx/History/` (E20). `cfx pcb place` (ersetzt PlaceOnPcb.pas, E22; verschiebt, dreht und
   spiegelt Bauteile mit allen Kindern; zehn saubere Altium-Läufe aus der History gleich bis
   auf erklärte Reste; Prüfung, Gegenprüfung und Abschlussprüfung mit Mutationstests, alle
-  bestätigten Befunde behoben). Sechs der sieben DelphiScripts portiert. 199 Tests grün
-  (mit `CFX_TESTDATA`; ohne werden die History-Tests übersprungen). Einrichtung für andere
+  bestätigten Befunde behoben). `cfx pcb pour-gnd` und `cfx pcb repour` (ersetzen
+  GndFlaechen.pas, E24; eigener Pour-Kern mit Clearance-Regeln, Thermals, Hälsen, Inseln und
+  Dead Copper; gegen Altiums Pour auf DA08_CPU, Probe, EtherCAT und BridgeExcitation höchstens
+  0,27 % Flächenabweichung je Polygon, Stückzahlen bis auf einen Fall gleich; Verbindungsbericht
+  im Protokoll; zwei Prüfrunden mit Mutationstests, alle bestätigten Befunde behoben, Reste in
+  `research/m1a.md`). **Alle sieben DelphiScripts portiert.** 374 Tests grün (mit
+  `CFX_TESTDATA`; ohne werden die History-Tests übersprungen). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** `cfx pcb pour-gnd` mit Repour (ersetzt GndFlaechen.pas; L1, L4,
-  L28–L30, L35), L7, `cfx mcp`. Danach Prüfschleife in Altium (F21, Werkzeug unter
-  `tools/`, E23) und Umstellung der Vorlage (L9, in einer Session im Vorlagen-Repo).
+- **Nächster Schritt:** MCP-Server `cfx mcp` und abgeleitete Daten (L7). Danach
+  Prüfschleife in Altium (F21, Werkzeug unter `tools/`, E23; klärt auch die Landeregel der
+  Thermal-Stege und die Halsregel, E24) und Umstellung der Vorlage (L9, in einer Session im
+  Vorlagen-Repo).
   Linux-Prüfung auf später verschoben
 - **Blockiert durch:** nichts; F21 braucht Björn
 
@@ -58,3 +64,4 @@
 | F22 | `pip install -e .` braucht setuptools aus PyPI (Download). Erlauben, damit `cfx.exe` in der venv liegt? Bis dahin `python -m copperfox` über eine `.pth`-Datei (`docs/development.md`) | Björn | erledigt 16.12.2026: ja; `pip install -e .` in der venv, `cfx.exe` läuft, `.pth`-Datei entfernt |
 | F23 | Modul-Footprints in `Parts.PcbLib`: Bei DA08_CPU_Rev20 steht der Pasten-Modus aller 140 Pads seit dem 13.12. auf 0 (beim Anlegen 1), DA08_AnalogBoard/BridgeExcitation_Rev40 kamen mit Lötstopp und Paste 0. Hast du das von Hand so gesetzt (z. B. keine Paste für Modul-Pads), und soll `cfx lib create-parts` das für Modul-Aufträge selbst tun? Bis dahin schreibt `cfx` Altiums Regel-Modus wie bei neuen Libraries | Björn | erledigt 16.12.2026: nicht bewusst gesetzt. Modus 0 heißt in der Datei nicht „keine Maske/keine Paste“: Altium liest 0 wie Regel (1), Lötstopp und Paste folgen den Design Rules (altium-monkey, an Altium 26.10 gegengeprüft). Kein Unterschied in der Fertigung; `cfx` schreibt weiter 1 wie Altium bei neuen Libraries |
 | F24 | Prüfung in Altium: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\altium-check\DA08_CPU.PcbDoc` (Kopie, mit `cfx pcb place` und `check_place.txt` daneben: C203 und U300 gedreht, D300 auf 45°, C204, C207 und Y200 auf die Unterseite gespiegelt; Vergleich `DA08_CPU_vorher.PcbDoc`). Geht die Datei ohne Meldung auf, und sitzen Pads, Texte, Lagen und 3D-Modelle so, wie Altium sie beim Drehen/Spiegeln setzen würde? Neue Clearance-Verstöße durch die Lage auf der Unterseite sind zu erwarten | Björn | erledigt 16.12.2026: alles korrekt |
+| F25 | Prüfung in Altium: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\altium-check\` (Kopien von DA08_CPU: `DA08_CPU_pour-gnd.PcbDoc` = History 80 nach `cfx pcb pour-gnd`, Vergleich Altiums 81; `DA08_CPU_repour.PcbDoc` = History 85 nach `cfx pcb repour`, Vergleich Altiums 86). Öffnen ohne Meldung? Polygone gegossen (nicht als „needs repour“ markiert), Einstellungen wie GndFlaechen.pas? DRC ohne Verstöße, die Altiums Datei nicht hat? Thermals an allen GND-Pads und -Vias? Ändert Altiums Repour All sichtbar etwas (danach nicht speichern)? Einzelheiten in README.txt daneben | Björn | offen |

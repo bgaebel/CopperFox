@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from copperfox.commands._output import InputError, check_input, check_out, write_copy
 from copperfox.guard import WriteSession, same_file
 from copperfox.io.handoff import HandoffError, log_path, read_lines
-from copperfox.io.pcb import PcbSession
+from copperfox.io.pcb import PcbSession, SaveRefusal
 from copperfox.pcb.millpath import LAYERS, MillPath, layer_of
 from copperfox.pcb.place import Placer, has_work
+from copperfox.pcb.pour_gnd import PourInputError, PourOutcome, run_pour_gnd, run_repour
 from copperfox.pcb.route import Router
 
 
@@ -56,6 +59,46 @@ def register(subparsers: argparse._SubParsersAction) -> None:
     add_common(place)
     place.set_defaults(func=run_place)
 
+    pour = commands.add_parser(
+        "pour-gnd",
+        help="pour <NET>_<layer> polygons over the board (replaces GndFlaechen.pas)",
+        description="Delete and create the polygons <NET>_TOP, <NET>_MID1 ..., <NET>_BOTTOM "
+        "(one per signal layer of the stack, inner layers numbered in stack order, planes "
+        "skipped) with GndFlaechen.pas' definition and pour them. Writes the PcbDoc in place "
+        "(with a snapshot first) and <Board>.pour.log next to it.",
+    )
+    add_pour_common(pour)
+    pour.add_argument("--net", default="GND", help="net of the polygons (default: GND)")
+    pour.add_argument(
+        "--layers",
+        action="append",
+        metavar="LAYER[,LAYER...]",
+        help="only these signal layers: TOP, MID1 ..., BOTTOM or the layer names of the stack "
+        "(repeatable; default: all signal layers)",
+    )
+    pour.add_argument(
+        "--force",
+        action="store_true",
+        help="pour although another polygon of the net lies on a target layer (it stays)",
+    )
+    pour.set_defaults(func=run_pour_gnd_command)
+
+    repour = commands.add_parser(
+        "repour",
+        help="repour existing polygons",
+        description="Pour the copper polygons of the board again (all, in pour order, or the "
+        "named ones), as Altium's Repour does; their definitions stay as they are. Writes the "
+        "PcbDoc in place (with a snapshot first) and <Board>.pour.log next to it.",
+    )
+    add_pour_common(repour)
+    repour.add_argument(
+        "--polygon",
+        action="append",
+        metavar="NAME",
+        help="repour only this polygon (repeatable; default: all copper polygons)",
+    )
+    repour.set_defaults(func=run_repour_command)
+
 
 def add_common(parser: argparse.ArgumentParser) -> None:
     """Options shared by the commands that write a PcbDoc."""
@@ -69,6 +112,24 @@ def add_common(parser: argparse.ArgumentParser) -> None:
         "--force",
         action="store_true",
         help="apply even if the input looks wrong (name, folder, older than the PcbDoc)",
+    )
+    parser.add_argument(
+        "--allow-altium",
+        action="store_true",
+        help="write although Altium runs (only if the PcbDoc is closed in Altium)",
+    )
+
+
+def add_pour_common(parser: argparse.ArgumentParser) -> None:
+    """Arguments shared by pour-gnd and repour."""
+    parser.add_argument(
+        "pcbdoc",
+        nargs="?",
+        type=Path,
+        help="the PcbDoc (default: the only PcbDoc in the current folder)",
+    )
+    parser.add_argument(
+        "--out", type=Path, help="write the PcbDoc and the log into this folder instead (a copy)"
     )
     parser.add_argument(
         "--allow-altium",
@@ -310,3 +371,101 @@ def run_place(args: argparse.Namespace) -> int:
     )
     print(f"written: {target}")
     return 0 if result.problems == 0 else 1
+
+
+def pour_pcb(given: Path | None) -> Path:
+    """The PcbDoc of pour-gnd and repour: the given one, or the only one in the current folder."""
+    if given is None:
+        folder = Path.cwd()
+        found = sorted(folder.glob("*.PcbDoc"))
+        if len(found) != 1:
+            names = ", ".join(p.name for p in found) or "none"
+            raise InputError(f"name the PcbDoc (found in {folder}: {names})")
+        given = found[0]
+    path = check_input(given)  # no data stream, no trailing dot, must exist
+    if path.suffix.lower() != ".pcbdoc":
+        raise InputError(f"{path.name} is not a PcbDoc")
+    return path
+
+
+def pour_log_path(pcb: Path) -> Path:
+    """Where pour-gnd and repour write their log: ``<Board>.pour.log`` next to the PcbDoc."""
+    return pcb.with_name(f"{pcb.stem}.pour.log")
+
+
+def run_pour_gnd_command(args: argparse.Namespace) -> int:
+    """cfx pcb pour-gnd: exit 0 written, 2 refused, 3 write protection, 4 internal error."""
+
+    def work(session: PcbSession) -> PourOutcome:
+        """Replace and pour the net's polygons."""
+        return run_pour_gnd(session, args.net, args.layers, args.force)
+
+    return run_pour(args, "pour-gnd", work)
+
+
+def run_repour_command(args: argparse.Namespace) -> int:
+    """cfx pcb repour: exit 0 written, 2 refused, 3 write protection, 4 internal error."""
+
+    def work(session: PcbSession) -> PourOutcome:
+        """Repour the polygons."""
+        return run_repour(session, args.polygon)
+
+    return run_pour(args, "repour", work)
+
+
+def run_pour(
+    args: argparse.Namespace, command: str, work: Callable[[PcbSession], PourOutcome]
+) -> int:
+    """Open the PcbDoc, run a pour command on it and write PcbDoc and log, all or nothing."""
+    name = f"cfx pcb {command}"
+    try:
+        pcb = pour_pcb(args.pcbdoc)
+        check_out(args.out, [pcb.parent])
+    except InputError as exc:
+        print(f"{name}: {exc}", file=sys.stderr)
+        return 2
+    log = pour_log_path(pcb)
+    if args.out is None:  # refuse a running Altium or a locked file before the long pour
+        WriteSession(
+            pcb.parent, [log, pcb], f"pcb {command}", allow_altium=args.allow_altium
+        ).check()
+    try:
+        session = PcbSession.open(pcb)
+    except Exception as exc:  # altium-monkey raises various errors on unreadable files
+        print(f"{name}: cannot read {pcb.name}: {exc}", file=sys.stderr)
+        return 2
+    try:
+        outcome = work(session)
+        data = session.to_bytes()
+    except PourInputError as exc:
+        print(f"{name}: {exc}", file=sys.stderr)
+        return 2
+    except SaveRefusal as exc:  # board content cfx cannot write consistently
+        print(f"{name}: refused, nothing written: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # a failing pour or save: nothing is written
+        print(f"{name}: internal error, nothing written: {exc}", file=sys.stderr)
+        return 4
+    target = pcb if args.out is None else args.out.resolve() / pcb.name
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    lines = [f"{name} {pcb.name} ({stamp})", *outcome.log, f"written: {target}"]
+    text = "\n".join(lines) + "\n"
+    if args.out is not None:
+        files = [(log.name, text.replace("\n", "\r\n").encode("utf-8")), (pcb.name, data)]
+        try:
+            write_copy(args.out, files, f"pcb {command} --out")
+        except InputError as exc:
+            print(f"{name}: {exc}", file=sys.stderr)
+            return 2
+    else:
+        with WriteSession(
+            pcb.parent, [log, pcb], f"pcb {command}", allow_altium=args.allow_altium
+        ) as write:
+            write.write_text(log, text)  # log first: the PcbDoc stays the newer file
+            write.write_bytes(pcb, data)
+        for snapshot in write.snapshots:
+            print(snapshot.describe())
+    for line in lines[1:]:
+        print(line)
+    print(f"{pcb.name}: {outcome.summary()}")
+    return 0

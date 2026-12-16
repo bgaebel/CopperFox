@@ -46,7 +46,8 @@ reinstalling:
 & "$env:USERPROFILE\.venvs\copperfox\Scripts\python.exe" -m unittest discover -s tests
 ```
 
-The `tests/test_pcb_place_*.py` modules import helpers from `test_pcb_place`, so run them through
+The `tests/test_pcb_place_*.py` modules import helpers from `test_pcb_place`, and
+`test_pcb_pour_gnd` imports one from `test_pcb_pour_connectivity`, so run them through
 `discover -s tests` or from inside `tests/` (`python -m unittest test_pcb_place_texts`). With
 `CFX_TESTDATA` set, the full suite takes several minutes (it replays Altium History states).
 OpenCascade prints `***` lines on stdout; they are noise.
@@ -59,12 +60,14 @@ OpenCascade prints `***` lines on stdout; they are noise.
 | `cfx pcb route <routing_*.txt>... [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `RouteOnPcb.pas` | the PcbDoc, `<routing>.log` per file |
 | `cfx pcb millpath <Board>_fraeskontur.txt [--layer N] [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `FraesKontur.pas` | the PcbDoc, `<contour>.log` |
 | `cfx pcb place <placement.txt or feste_teile.txt> [--pcb PCBDOC] [--force] [--out DIR] [--allow-altium]` | `PlaceOnPcb.pas` | the PcbDoc, `<job>.log` |
+| `cfx pcb pour-gnd [PCBDOC] [--net GND] [--layers TOP,MID1,...] [--force] [--out DIR] [--allow-altium]` | `GndFlaechen.pas` | the PcbDoc (polygons `<NET>_TOP`, `<NET>_MID1` ..., `<NET>_BOTTOM` replaced and poured), `<Board>.pour.log` |
+| `cfx pcb repour [PCBDOC] [--polygon NAME]... [--out DIR] [--allow-altium]` | Altium's Repour (by hand after `RouteOnPcb.pas`) | the PcbDoc (pour pieces of the polygons, COPPERINVALIDATE cleared), `<Board>.pour.log` |
 | `cfx lib create-parts <parts_job.txt or modul_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `CreateLibParts.pas` | new PcbLib/SchLib files (never over existing ones) or parts added to libraries named with `ADD`, `<job>.log` |
 | `cfx lib normalize <libparams_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `NormalizeLibParams.pas` | the SchLibs and SchDocs whose block changed something, `<job>.log` |
 
 Exit codes: 0 no errors, 1 line errors (files still written, as the DelphiScripts did),
-2 input refused, 3 refused by the write protection, 4 internal error (`cfx pcb place`: nothing
-written). Writes in place go through
+2 input refused, 3 refused by the write protection, 4 internal error (`cfx pcb place`,
+`pour-gnd` and `repour`: nothing written). Writes in place go through
 `copperfox.guard.WriteSession` (snapshot first: a git ref, or a copy in `.cfx/History/<time>/`
 next to the file; all or nothing; decisions E18, E20); `--out` writes a
 copy and is refused when it points into a source folder (the folder of the job and of every file
@@ -79,6 +82,21 @@ The M1a plan per DelphiScript is in `planning/research/m1a.md`; gap numbers (Lâ€
 `planning/research/m0-luecken.md`. Analysis notes of the template scripts (port plans with
 line references) are in `planning/research/m1a-analyse.md`, an extract of the full analysis
 digest that stays outside the repository (`%USERPROFILE%\CopperFox-work\m1a-understand\`).
-Six of the seven DelphiScripts are ported (table above); next in M1a are `cfx pcb pour-gnd`
-(replaces `GndFlaechen.pas`) with Repour, derived data (L7) and `cfx mcp`, then the Altium check loop (F21) and switching
-the template over to `cfx` (in a session in the template repository).
+All seven DelphiScripts are ported (table above). `pour-gnd` and `repour` share the pour core in
+`copperfox.pcb.pour` (`engine`, `rules`, `shapes`, `connectivity`) and write through
+`copperfox.io.pour_records` (decision E24); without a PCBDOC argument they take the only PcbDoc
+in the current folder. They check the net's connectivity themselves and log it (main group,
+isolated pads and pieces, positions in mil and mm from the board origin); Connections6 and the
+net lengths are left for Altium to recalculate (L7). Board content cfx cannot write
+consistently (Regions6 and ShapeBasedRegions6 that do not pair up, records that name a
+polygon, authored GUID rows, ...) is refused with exit 2, nothing written. On boards with split
+planes cfx repours existing polygons but neither adds nor deletes polygons (how Altium indexes
+the polygon GUID rows next to the split-plane rows is not known). Open differences to Altium
+(F21, E24): the spoke landing rule is fitted, not exact; cfx can place a spoke where Altium
+places none (a pad Altium leaves unconnected can then be connected in cfx's file, and a piece
+reached only by that spoke survives) or none where Altium places one, and the neck rule cuts
+some passages slightly narrower than the neck width that Altium keeps.
+
+Remaining in M1a: `cfx mcp` (MCP server), derived data (L7), switching the template over to
+`cfx` (L9, in a session in the template repository) and the Altium check loop (L12, F21,
+decision E23).

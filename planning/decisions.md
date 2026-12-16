@@ -304,3 +304,68 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
 - **Alternativen:** `cfx altium check` wie in E16 geplant (vermischt Produkt und
   Entwicklung); streichen und weiter von Hand prüfen (bindet Björn bei jeder Prüfung, für
   M2/M3 kaum machbar).
+
+## E24 – `cfx pcb pour-gnd` und `cfx pcb repour`: Aufbau des Repour (16.12.2026)
+
+- **Entscheidung:**
+  1. **Zwei Befehle, ein Pour-Kern.** `cfx pcb pour-gnd [PCBDOC] [--net GND] [--layers …]`
+     ersetzt `GndFlaechen.pas`: Polygone `<NET>_TOP`, `<NET>_MID1` …, `<NET>_BOTTOM` löschen
+     und neu anlegen, dann gießen. `cfx pcb repour [PCBDOC] [--polygon NAME …]` gießt
+     bestehende Polygone neu, ohne ihre Definition zu ändern (Altiums Repour, den die Vorlage
+     nach `RouteOnPcb` von Hand in Altium braucht). Beide schreiben wie die anderen Befehle
+     über die Schreibregeln (E18) und `<Board>.pour.log` neben das PcbDoc (nicht `routing_*`
+     und nicht `placement.log`, die `schritt.py` als Ladevermerk liest).
+  2. **Lagen aus dem Lagenaufbau:** alle Signallagen (Top, innere Signallagen, Bottom), Plane-
+     Lagen werden übersprungen. Auf den DA08-Platinen mit vier Lagen sind das genau die Lagen
+     des Skripts; die inneren heißen `MID1`, `MID2` … in Reihenfolge des Aufbaus (auch auf
+     Nutzen mit inneren Lagen 6/7, wo das Skript die falschen Lagen träfe). Fehlt das Net:
+     Exit 2. Liegt auf einer Ziellage schon ein anderes Polygon desselben Net (z. B.
+     `GND_L01_P000`): Exit 2, mit `--force` bleibt es stehen wie beim Skript.
+  3. **Polygon-Definition wie das Skript:** derselbe Record (69 Schlüssel in Altiums
+     Reihenfolge, Werte von `eCreate_Default`: Track Width 8 mil, Grid 20 mil, Arc Resolution
+     0,5 mil, Neck 5 mil, Area Threshold 2500 mil², Pour Over Same Net, Remove Dead Copper),
+     Umriss = Platinenumriss plus schließender Punkt. Eine Lage nach der anderen löschen und
+     anlegen; POURINDEX = höchster vorhandener + 1, neue GUIDs (so in Altiums History).
+  4. **Schreiben in Altiums Form:** Polygon-Records als Bytes (nicht über altium-monkeys
+     Encoder, der alle Polygone umformatiert, L4); je gegossenes Stück ein Paar Region +
+     ShapeBasedRegion mit Altiums Property-Text; PrimitiveGuids in Typ-Reihenfolge;
+     Löschen mit allen Kindern und Umnummerieren (L1, L13, L35). Unberührte Polygone bleiben
+     Byte für Byte. COPPERINVALIDATE wird beim Repour des Polygons entfernt.
+  5. **Pour-Kern nach Altiums Regeln, soweit die History sie zeigt** (`research/m1a.md`):
+     Abstand aus der Clearance-Regel mit der höchsten Priorität, deren Scope passt (Regel, die
+     `cfx` nicht auswerten kann und vor dem Treffer steht: Abbruch statt Überspringen);
+     Rundungen als umschriebene n-Ecke; Thermals nach PolygonConnect; Hälse, Inseln und Dead
+     Copper nach den Polygon-Einstellungen; Pour Over Same Net (Stil 1) und ohne (Stil 2)
+     getrennt. Ziel: kein Abstand kleiner als die Regel, Thermals an allen Pads und Vias des
+     Net, Flächenabweichung zu Altiums eigenem Pour höchstens 0,5 % je Polygon auf den
+     Referenzständen, dieselbe Zahl Stücke. Byte-gleiche Stücke sind kein Ziel (Startpunkt und
+     Feinheiten der Halsregel sind unbekannt).
+  6. **Abgeleitete Daten (L7)** bleiben wie bei den anderen Befehlen (E22 Punkt 5):
+     Connections6, ihre GUID-Zeilen und die Netzlängen in Nets6 schreibt `cfx` nicht neu;
+     Altium rechnet sie beim Öffnen. Stattdessen prüft `cfx` die Verbindungen selbst (L30)
+     und schreibt sie ins Protokoll: Hauptgruppe des Net, abgetrennte Pads und Stücke (wie
+     `guss_pruefen` der Vorlage). Abgetrennte Teile sind kein Fehler (Exit 0), sie sind die
+     Eingabe für `gnd_flaechen.py`.
+- **Grund:** Die Erhebung (Workflow `m1a-pour-understand`, `research/m1a.md`) zeigt: Das
+  Schreiben ist mit wenigen Eingriffen in altium-monkey byte-genau möglich (Probe: 0 von 137
+  Streams verschieden); der Prototyp trifft Altiums Pour auf drei Platinen zu 0,02–0,54 %
+  der Fläche, bei gleichen Abständen. Altium selbst gießt nicht reproduzierbar genug, um
+  mehr als geometrische Gleichheit zu verlangen. Ohne `repour` bliebe die Vorlage nach jedem
+  `cfx pcb route` an Altium gebunden (E15).
+- **Alternativen:** nur `pour-gnd` (Repour nach dem Routing weiter in Altium, verworfen
+  wegen E15); feste vier Lagen wie das Skript (falsch auf Nutzen und Platinen mit zwei
+  Lagen); Connections6 nachrechnen (Anzahl und Länge sind reproduzierbar, die Endpunkte der
+  Luftlinien nicht; verschoben, bis Altium beim Öffnen sie nachweislich nicht neu rechnet);
+  altium-monkeys eigene Polygon-Funktionen (anderes Format, rundet Koordinaten).
+- **Offen (über die Prüfschleife, F21):** Wirkt Clearance_Outline/BoardOutlineClearance auf
+  den Pour, wenn keine Keep-Out-Bahnen den Rand bestimmen? Welches Bit der Keepout-
+  Restrictions sperrt den Pour (beobachtet: 31 sperrt, 3 nicht)? Genaue Halsregel und
+  Landeregel der Thermal-Stege.
+- **Nachtrag 16.12.2026 (nach zwei Prüfrunden):** Hälse werden an Sehnen geschnitten, die
+  kürzer als die Halsbreite sind, auch dort, wo das Kupfer um zwei Hindernisse herum
+  zusammenhängt (Einschnürung); die getrennten Stücke behalten danach mindestens die halbe
+  Halsbreite Abstand. Beides ist eine `cfx`-Wahl, an Altiums Kupfer nur für Via gegen Pad
+  oder Bahn geprüft. Auf Platinen mit Split Planes lehnt `cfx` das Anlegen und Löschen von
+  Polygonen ab (Exit 2), bis bekannt ist, wie Altium gemischte GUID-Zeilen (0x0457/0x040A)
+  zählt; Repour bestehender Polygone geht. Die Landeregel der Stege (`LANDING_FRACTION`,
+  `LANDING_DEPTH`, `BLOCK_EXTENSION`) ist an fünf Ständen angepasst und bleibt bis F21/F25.
