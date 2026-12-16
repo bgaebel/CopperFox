@@ -38,9 +38,14 @@ Neben-Session dieser Session; CopperFox-Code unverändert.
 Geänderte Dateien hier: `planning/journal.md`, `planning/status.md`, `planning/ideas.md`.
 Vorlage: Commit 124beaf dort (Changelog 17.12.2026); fremde offene Änderungen dort (CASR15, Index) nicht mit committet.
 
-**Nächster Schritt:** F26 (Björn öffnet die Kopie in Altium, Validate, DRC); danach
-DelphiScripts in der Vorlage entfernen oder als Rückfall behalten (Björn) und M1a-Gate mit der
-Prüfschleife (F21) abschließen.
+8. F26 mit Björn: alles ohne Meldung geöffnet, Validate sauber. DRC 183 Verstöße aus dem
+   Bericht neben der Kopie aufgeschlüsselt: keiner aus der Datei, alle aus Rooms (v40),
+   Platzierung und Routing der Vorlage (Lötstopp-Stege, offene GND-Pads, J208 auf dem
+   Montageloch schon in v40). Für die Vorlage notiert: Routing-Werkzeuge prüfen den Lötstopp
+   nicht; Schritt 5 kann eine Antenne legen.
+
+**Nächster Schritt:** F27 (DelphiScripts in der Vorlage entfernen oder als Rückfall behalten,
+Björn); M1a-Gate mit der Prüfschleife (F21) abschließen.
 
 ## 16.12.2026 (spät) – Claude Code, M1a: L7 verschoben, `cfx doctor`
 
