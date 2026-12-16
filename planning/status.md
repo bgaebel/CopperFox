@@ -33,8 +33,8 @@
   `CFX_TESTDATA`; ohne werden die History-Tests übersprungen; zwei Log-Vergleiche mit
   PlaceOnPcb.pas springen aus, seit Altium-Läufe am 06.12. die Logs ersetzt haben). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** `cfx mcp` einmal aus Claude Code aufrufen (`claude mcp add`, siehe
-  `docs/development.md`; auf diesem Rechner fehlt die Claude-CLI), dann abgeleitete Daten
+- **Nächster Schritt:** in einer neuen Session ein `copperfox`-Werkzeug aufrufen (in Claude
+  Code eingetragen, Status „Connected“), dann abgeleitete Daten
   (L7) und `cfx doctor` (E16). Danach
   Prüfschleife in Altium (F21, Werkzeug unter `tools/`, E23; klärt auch die Landeregel der
   Thermal-Stege und die Halsregel, E24) und Umstellung der Vorlage (L9, in einer Session im

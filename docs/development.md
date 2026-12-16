@@ -85,6 +85,9 @@ MCP client, e.g. for Claude Code in a project that uses CopperFox:
 claude mcp add copperfox -- "$env:USERPROFILE\.venvs\copperfox\Scripts\cfx.exe" mcp
 ```
 
+- Without `claude` on the PATH (desktop app only), use the CLI the app ships:
+  `%APPDATA%\Claude\claude-code\<version>\<id>\claude.exe mcp add …`. The tools appear in
+  sessions started after the registration.
 - One tool per command, generated from the argparse parser (`copperfox.mcp.tools`):
   `pcb_place`, `pcb_route`, `pcb_millpath`, `pcb_pour_gnd`, `pcb_repour`, `sch_apply_job`,
   `lib_create_parts`, `lib_normalize`, `version`. Argument names are the `dest` of the options

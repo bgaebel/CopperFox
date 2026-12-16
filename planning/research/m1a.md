@@ -528,9 +528,9 @@ stdio-Protokoll ohne neue Abhängigkeit (`src/copperfox/mcp/`).
   DA08_CPU mit `out` in einen Scratch-Ordner, 143 s; `ping` während des Laufs sofort
   beantwortet; Ergebnis Exit 0, stdout und `DA08_CPU.pour.log` aus dem Kopie-Ordner im
   Ergebnis; Quellordner unverändert (Zeitstempel, keine neue Datei).
-- Nicht geprüft: Anbindung an einen MCP-Client von außen (Claude Code `claude mcp add`); auf
-  dem Rechner dieser Session ist die Claude-CLI nicht im PATH. Die Gegenprüfung mit dem
-  offiziellen SDK-Client bräuchte einen Download (`pip install mcp`).
+- In Claude Code eingetragen (16.12.2026, mit dem `claude.exe` der Desktop-App, Scope local):
+  `claude mcp get copperfox` meldet „Connected“. Ein Werkzeugaufruf aus einer Claude-Session
+  steht noch aus (die Werkzeuge erscheinen erst in einer neuen Session).
 
 ## Unabhängige Prüfung (14.12.2026)
 

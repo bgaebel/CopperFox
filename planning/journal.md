@@ -28,8 +28,13 @@ A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `deci
    2 übersprungen (`test_logs_match_placeonpcb`: `placement.log` und `feste_teile.log` sind
    seit 06.12. Logs späterer Altium-Läufe). Modulweise parallel rund 20 min, am Stück rund 50 min.
 
-**Nächster Schritt:** `cfx mcp` in Claude Code registrieren und einmal von dort aufrufen
-(Björn oder nächste Session mit Claude-CLI), dann abgeleitete Daten (L7) und `cfx doctor`.
+8. Gepusht (`e578323`). `cfx mcp` in Claude Code eingetragen: Die Claude-CLI ist auf diesem
+   Rechner nicht im PATH, die Desktop-App bringt sie mit
+   (`%APPDATA%\Claude\claude-code\<Version>\<id>\claude.exe`); `claude mcp add copperfox`
+   (Scope local, `~/.claude.json`), Status „Connected“.
+
+**Nächster Schritt:** in einer neuen Session ein `copperfox`-Werkzeug aufrufen (z. B. `version`,
+dann `pcb_repour` mit `out`), dann abgeleitete Daten (L7) und `cfx doctor`.
 
 ## 16.12.2026 – Claude Code, M1a: `cfx pcb pour-gnd` und `cfx pcb repour`
 
