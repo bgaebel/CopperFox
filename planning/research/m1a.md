@@ -16,7 +16,8 @@ eigene Läufe in `C:\Users\bjoern.gaebel\CopperFox-work\m1a-cfx\`. Keine DA08-Da
 | `CreateLibParts.pas` | `parts_job.txt`, `modul_job.txt` | `cfx lib create-parts` | umgesetzt (Libraries als zweiter Schreib-Ordner, E19) |
 | `NormalizeLibParams.pas` | `libparams_job.txt` | `cfx lib normalize` | umgesetzt (Abweichungen E21) |
 
-Dazu `cfx altium check` (Prüfschleife in Altium, L12), `cfx doctor` und `cfx mcp` (L10).
+Dazu `cfx doctor` und `cfx mcp` (L10); die Prüfschleife in Altium (L12) wird ein
+Entwicklerwerkzeug unter `tools/`, kein `cfx`-Befehl (E23).
 
 ## Befunde der Analyse, die die Umsetzung bestimmen
 

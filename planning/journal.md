@@ -16,9 +16,12 @@ A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `deci
    `fab/view/resolved_inputs.py`, an Altium 26.10 gegengeprüft). Kein Handlungsbedarf, `cfx`
    schreibt weiter 1 wie Altium bei neuen Libraries.
 4. F21: Björn fragt, warum CopperFox Altium starten soll. Erklärt: nur ein Prüfwerkzeug für
-   die Entwicklung (E5), keine Funktion von CopperFox hängt an Altium. Entscheidung offen.
+   die Entwicklung (E5), keine Funktion von CopperFox hängt an Altium.
+5. Björn entscheidet: als Prüfwerkzeug behalten. Eingetragen als E23 (Werkzeug unter `tools/`,
+   kein `cfx`-Befehl); E16, Roadmap M1a, `research/m1a.md` und F21 angepasst. Für F21 offen:
+   nur der Termin für den ersten Lauf.
 
-**Nächster Schritt:** Entscheidung F21; `cfx pcb pour-gnd` mit Repour.
+**Nächster Schritt:** `cfx pcb pour-gnd` mit Repour (ersetzt `GndFlaechen.pas`).
 
 ## 15.12.2026 – Claude Code, M1a: `cfx pcb place`
 

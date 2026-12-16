@@ -119,7 +119,8 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   `cfx sch apply-job` (PlaceFromNetlist), `cfx pcb place` (PlaceOnPcb), `cfx pcb route`
   (RouteOnPcb), `cfx pcb pour-gnd` (GndFlaechen), `cfx pcb millpath` (FraesKontur),
   `cfx lib create-parts` (CreateLibParts), `cfx lib normalize` (NormalizeLibParams); dazu
-  `cfx altium check` (L12), `cfx doctor`, `cfx mcp` (L10).
+  `cfx doctor`, `cfx mcp` (L10). (Die Prüfschleife in Altium, L12, ist seit E23 kein
+  `cfx`-Befehl, sondern ein Entwicklerwerkzeug.)
   Die Befehle schreiben standardmäßig direkt in die Projektdatei (über den Schreibschutz,
   `guard.py`), `--out DIR` schreibt eine Kopie. Das Protokoll `<eingabe>.log` liegt wie bei den
   .pas neben der Eingabe, auf Englisch, und wird vor der Altium-Datei geschrieben, damit
@@ -287,3 +288,19 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
 - **Alternativen:** Fragen wie das Skript stellen (in einer Kommandozeile ohne Fenster nicht
   sinnvoll); unsichere Bauteile trotzdem bewegen (Gefahr falscher Lagen); Designatoren nach
   einer eigenen Regel neu setzen (wiche von Altium ab, ohne dass es besser wäre).
+
+## E23 – Prüfschleife in Altium nur als Entwicklerwerkzeug (16.12.2026)
+
+- **Entscheidung:** Die automatische Gegenprüfung in Altium (L12: geschriebene Datei in Altium
+  öffnen, Validate, DRC, OutJob) wird ein Werkzeug unter `tools/` für die Entwicklung, kein
+  `cfx`-Befehl. Keine Funktion von CopperFox hängt von Altium ab oder startet es. Das Werkzeug
+  dient nur dazu, CopperFoxs Ergebnisse gegen Altium als Referenz zu prüfen (E5), und
+  entfällt mit dem Altium-Abo.
+- **Grund:** Björns Rückfrage zu F21 („CopperFox soll doch eigenständig sein“): CopperFox
+  ersetzt Altium; ein `cfx`-Befehl, der Altium startet, wäre im Produkt falsch. Als
+  Entwicklerwerkzeug ersetzt die Schleife aber Einzelprüfungen von Hand (F8–F10, F14, F24) und
+  wird ab M2/M3 gebraucht, um DRC, Repour und Gerber über viele Platinen mit Altium zu
+  vergleichen.
+- **Alternativen:** `cfx altium check` wie in E16 geplant (vermischt Produkt und
+  Entwicklung); streichen und weiter von Hand prüfen (bindet Björn bei jeder Prüfung, für
+  M2/M3 kaum machbar).
