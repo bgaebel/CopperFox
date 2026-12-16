@@ -26,10 +26,16 @@
   Dead Copper; gegen Altiums Pour auf DA08_CPU, Probe, EtherCAT und BridgeExcitation höchstens
   0,27 % Flächenabweichung je Polygon, Stückzahlen bis auf einen Fall gleich; Verbindungsbericht
   im Protokoll; zwei Prüfrunden mit Mutationstests, alle bestätigten Befunde behoben, Reste in
-  `research/m1a.md`). **Alle sieben DelphiScripts portiert.** 374 Tests grün (mit
-  `CFX_TESTDATA`; ohne werden die History-Tests übersprungen). Einrichtung für andere
+  `research/m1a.md`). **Alle sieben DelphiScripts portiert.** MCP-Server `cfx mcp` (E25):
+  ein Werkzeug je Befehl, aus dem Parser erzeugt, je Aufruf ein `cfx`-Prozess mit Schreibschutz
+  und Exit-Codes wie im CLI, Ergebnis mit stdout, stderr und Logs; echter Repour auf DA08_CPU
+  über den Server geprüft. 388 Tests grün (mit
+  `CFX_TESTDATA`; ohne werden die History-Tests übersprungen; zwei Log-Vergleiche mit
+  PlaceOnPcb.pas springen aus, seit Altium-Läufe am 06.12. die Logs ersetzt haben). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** MCP-Server `cfx mcp` und abgeleitete Daten (L7). Danach
+- **Nächster Schritt:** `cfx mcp` einmal aus Claude Code aufrufen (`claude mcp add`, siehe
+  `docs/development.md`; auf diesem Rechner fehlt die Claude-CLI), dann abgeleitete Daten
+  (L7) und `cfx doctor` (E16). Danach
   Prüfschleife in Altium (F21, Werkzeug unter `tools/`, E23; klärt auch die Landeregel der
   Thermal-Stege und die Halsregel, E24) und Umstellung der Vorlage (L9, in einer Session im
   Vorlagen-Repo).

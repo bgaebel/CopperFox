@@ -3,8 +3,9 @@
 Open-source schematic, PCB and manufacturing toolchain that works **directly on Altium Designer files**
 (SchDoc, PcbDoc, SchLib, PcbLib, PrjPcb) – no Altium installation, no login, Windows and Linux.
 
-> Status: milestone M1a (replace the Altium template's DelphiScripts). First commands:
-> `cfx sch apply-job`, `cfx pcb route`, `cfx pcb millpath`, `cfx lib create-parts`, `cfx lib normalize`. Setup: [`docs/development.md`](docs/development.md).
+> Status: milestone M1a (replace the Altium template's DelphiScripts). All seven scripts are
+> ported (commands below), and `cfx mcp` offers them as MCP tools. Setup:
+> [`docs/development.md`](docs/development.md).
 
 ## Goals
 
@@ -18,8 +19,11 @@ Open-source schematic, PCB and manufacturing toolchain that works **directly on 
 ## Command line
 
 `cfx sch apply-job`, `cfx pcb route`, `cfx pcb millpath`, `cfx pcb place`, `cfx pcb pour-gnd`,
-`cfx pcb repour`, `cfx lib create-parts`, `cfx lib normalize` (more to come: `cfx mcp`, `cfx fab`,
-`cfx docs`).
+`cfx pcb repour`, `cfx lib create-parts`, `cfx lib normalize` (more to come: `cfx fab`, `cfx docs`).
+
+`cfx mcp` serves the same commands as tools of a Model Context Protocol server (stdio), so an
+MCP client such as Claude Code can call them and get structured results (exit code, output,
+logs): `claude mcp add copperfox -- <venv>\Scripts\cfx.exe mcp`.
 
 ## Repository layout
 

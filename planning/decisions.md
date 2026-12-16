@@ -369,3 +369,41 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   Polygonen ab (Exit 2), bis bekannt ist, wie Altium gemischte GUID-Zeilen (0x0457/0x040A)
   zählt; Repour bestehender Polygone geht. Die Landeregel der Stege (`LANDING_FRACTION`,
   `LANDING_DEPTH`, `BLOCK_EXTENSION`) ist an fünf Ständen angepasst und bleibt bis F21/F25.
+
+## E25 – `cfx mcp`: MCP-Server aus dem Befehlsgerüst (16.12.2026)
+
+- **Entscheidung:**
+  1. **Ein Werkzeug je `cfx`-Befehl, aus dem argparse-Parser erzeugt** (`pcb_place`,
+     `pcb_pour_gnd`, `lib_normalize` … und `version`; `mcp` selbst nicht). Eigenschaften,
+     Pflichtfelder, Typen (Text, Zahl, Schalter, Liste) und Beschreibungen kommen aus den
+     Argumenten des Befehls; dazu bei jedem Werkzeug `cwd` (Arbeitsordner, gegen den relative
+     Pfade aufgelöst werden und in dem z. B. `pour-gnd` das einzige PcbDoc sucht). Ein neuer
+     Befehl ist damit ohne weiteres Zutun auch ein Werkzeug; argparse-Arten ohne Abbildung
+     werden beim Start abgelehnt statt still übergangen.
+  2. **Jeder Aufruf läuft als eigener Prozess** `python -m copperfox <Befehl> …`. Schreibschutz
+     (E18), Protokolle und Exit-Codes sind dieselben wie auf der Kommandozeile; nichts, was ein
+     Befehl ausgibt, gerät in den Protokollstrom. Das Ergebnis ist strukturiert: Befehlszeile,
+     Arbeitsordner, Exit-Code und seine Bedeutung, stdout, stderr und der Text aller
+     `*.log`, die der Lauf in den Ordnern der Pfad-Argumente, von `--out` und `cwd` geschrieben
+     oder geändert hat. Exit 2–4 gelten als Werkzeugfehler (`isError`), Exit 1 nicht (die
+     Dateien sind geschrieben, wie bei den .pas).
+  3. **Aufrufe nacheinander:** Ein Arbeits-Thread führt die Aufrufe der Reihe nach aus, damit
+     nie zwei Befehle dieselben Dateien schreiben; `ping` wird währenddessen beantwortet. Ein
+     abgebrochener Aufruf, der noch wartet, entfällt; ein laufender wird zu Ende geführt, weil
+     ein Abbruch mitten im Ersetzen die Regel „alles oder nichts“ brechen könnte.
+  4. **Protokoll selbst umgesetzt** (JSON-RPC 2.0 über stdio, je Nachricht eine Zeile):
+     `initialize`, `ping`, `tools/list`, `tools/call`, `notifications/cancelled`;
+     Protokollversionen 2024-11-05 bis 2025-11-25, ab 2025-06-18 mit Titel, Ausgabeschema,
+     Hinweisen (`readOnlyHint`, `destructiveHint`) und `structuredContent`. Ablauf als
+     Zustandsautomat (wartet auf `initialize` → bereit → geschlossen).
+- **Grund:** Der Server braucht von MCP nur Werkzeuge über stdio, rund 300 Zeilen ohne neue
+  Abhängigkeit. Das offizielle Python-SDK (`mcp`) brächte pydantic, starlette, uvicorn, httpx
+  u. a. in eine sonst schlanke, gepinnte Umgebung (E14); ein zweites, von Hand gepflegtes
+  Werkzeugverzeichnis würde vom CLI abweichen. Eigene Prozesse kosten je Aufruf rund eine
+  Sekunde Start, sind aber gegenüber der Laufzeit der Befehle (Laden des PcbDoc, Pour)
+  unerheblich und halten Speicher und Zustand von altium-monkey zwischen Aufrufen getrennt.
+- **Alternativen:** offizielles SDK mit FastMCP (weniger eigener Code, viele Abhängigkeiten;
+  bleibt möglich, wenn Ressourcen, Fortschrittsmeldungen oder HTTP gebraucht werden);
+  Befehle im Server-Prozess aufrufen (schneller, aber stdout der Befehle müsste umgeleitet
+  werden, und ein Fehler oder Speicherrest träfe den Server); eigene Lese-Werkzeuge
+  (Bauteile, Netze, Polygone abfragen) gleich mitbauen (eigene Funktion, nach `ideas.md`).

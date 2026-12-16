@@ -6,7 +6,11 @@ Grund überführen und hier abhaken.
 - [ ] Ausrichten auch gegen ein Gehäuse-STEP (Stecker zur Gehäuseöffnung, Befestigungsloch zum Dom)
 - [ ] Doku-Seite je Projekt: Schaltplan-SVG zoombar, Stückliste, 3D, Schnittstellendokument,
       Inbetriebnahme, Änderungsverlauf aus Git; lokal oder auf eigenem Server
-- [ ] MCP-Server um `cfx`, damit Claude Schritte als Werkzeuge mit strukturierten Ergebnissen aufruft
+- [x] MCP-Server um `cfx`, damit Claude Schritte als Werkzeuge mit strukturierten Ergebnissen aufruft
+      → umgesetzt als `cfx mcp` (E25, 16.12.2026)
+- [ ] Lese-Werkzeuge im MCP-Server (und als `cfx`-Befehle): Bauteile, Netze, Polygone, Lagenaufbau,
+      offene Verbindungen eines PcbDoc abfragen, damit Claude vor dem Schreiben nachsehen kann
+      (16.12.2026)
 - [ ] Bedienung: Altium-Tastenkürzel und -Farbschema als Vorgabe, Mausbelegung (Rechte Taste ziehen = schieben)
 - [ ] `tools/format_diff.py`: zwei Altium-Dateien Strom für Strom vergleichen (Format-Lücken klären)
 - [ ] Übergangslösung bis M1: DelphiScripts per Altium-Kommandozeile starten, damit Claude schon jetzt

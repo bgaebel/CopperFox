@@ -513,6 +513,25 @@ die meisten auch ohne `CFX_TESTDATA`.
 Prüfdateien für Björn: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\altium-check\`
 (README.txt mit sechs Prüfpunkten, F25).
 
+## Ergebnis `cfx mcp` (16.12.2026)
+
+Aufbau nach E25: Werkzeuge aus dem argparse-Parser, je Aufruf ein `cfx`-Prozess, eigenes
+stdio-Protokoll ohne neue Abhängigkeit (`src/copperfox/mcp/`).
+
+- Neun Werkzeuge (`version`, `sch_apply_job`, `pcb_route`, `pcb_millpath`, `pcb_place`,
+  `pcb_pour_gnd`, `pcb_repour`, `lib_create_parts`, `lib_normalize`). Für jedes Werkzeug
+  ergibt eine Beispiel-Belegung aller Argumente (Texte mit führendem „-“) über
+  `argv` und den echten Parser wieder dieselben Werte; Eingabe- und Ausgabeschema sind gültiges
+  JSON Schema (`jsonschema_rs`, kommt mit altium-monkey), Fehlbelegungen lehnen Schema und
+  `argv` gleich ab.
+- Echter Lauf über stdio (Treiber wie ein Client, Protokoll 2025-11-25): `pcb_repour` auf
+  DA08_CPU mit `out` in einen Scratch-Ordner, 143 s; `ping` während des Laufs sofort
+  beantwortet; Ergebnis Exit 0, stdout und `DA08_CPU.pour.log` aus dem Kopie-Ordner im
+  Ergebnis; Quellordner unverändert (Zeitstempel, keine neue Datei).
+- Nicht geprüft: Anbindung an einen MCP-Client von außen (Claude Code `claude mcp add`); auf
+  dem Rechner dieser Session ist die Claude-CLI nicht im PATH. Die Gegenprüfung mit dem
+  offiziellen SDK-Client bräuchte einen Download (`pip install mcp`).
+
 ## Unabhängige Prüfung (14.12.2026)
 
 Workflows `m1a-review` (3 Prüfer, je ein Gegenprüfer) und `m1a-recheck` (3 Prüfer);

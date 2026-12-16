@@ -64,6 +64,7 @@ OpenCascade prints `***` lines on stdout; they are noise.
 | `cfx pcb repour [PCBDOC] [--polygon NAME]... [--out DIR] [--allow-altium]` | Altium's Repour (by hand after `RouteOnPcb.pas`) | the PcbDoc (pour pieces of the polygons, COPPERINVALIDATE cleared), `<Board>.pour.log` |
 | `cfx lib create-parts <parts_job.txt or modul_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `CreateLibParts.pas` | new PcbLib/SchLib files (never over existing ones) or parts added to libraries named with `ADD`, `<job>.log` |
 | `cfx lib normalize <libparams_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `NormalizeLibParams.pas` | the SchLibs and SchDocs whose block changed something, `<job>.log` |
+| `cfx mcp` | – | nothing itself: serves the commands above as MCP tools (see below) |
 
 Exit codes: 0 no errors, 1 line errors (files still written, as the DelphiScripts did),
 2 input refused, 3 refused by the write protection, 4 internal error (`cfx pcb place`,
@@ -74,6 +75,32 @@ copy and is refused when it points into a source folder (the folder of the job a
 the job names). Every command checks its input with `commands._output.check_input` (no NTFS data
 stream, no trailing dot, the log `<input>.log` must not be the input) and prints its log only
 after the files are written.
+
+## MCP server
+
+`cfx mcp` speaks the Model Context Protocol over stdin/stdout (decision E25). Register it in an
+MCP client, e.g. for Claude Code in a project that uses CopperFox:
+
+```powershell
+claude mcp add copperfox -- "$env:USERPROFILE\.venvs\copperfox\Scripts\cfx.exe" mcp
+```
+
+- One tool per command, generated from the argparse parser (`copperfox.mcp.tools`):
+  `pcb_place`, `pcb_route`, `pcb_millpath`, `pcb_pour_gnd`, `pcb_repour`, `sch_apply_job`,
+  `lib_create_parts`, `lib_normalize`, `version`. Argument names are the `dest` of the options
+  (`allow_altium`, `lib_root`, `out` …); every tool also takes `cwd`, the folder the command runs
+  in. A new sub-command becomes a tool by itself; an argparse action kind the mapping does not
+  know makes the server refuse to start, so extend `_param` then.
+- Each call runs `python -m copperfox <command>` as a child process: same write guard, logs and
+  exit codes as on the command line. The result (`structuredContent` from protocol version
+  2025-06-18 on, and as JSON text) holds the command line, exit code and its meaning, stdout,
+  stderr and the text of every `*.log` the run wrote in the folders of its path arguments,
+  `out` and `cwd`. Exit 2–4 are tool errors (`isError`), exit 1 is not.
+- Calls run one after another; `ping` is answered meanwhile. A cancelled call that has not
+  started is dropped, a running one is finished (all or nothing, E18).
+- Protocol code: `copperfox.mcp.server` (`initialize`, `ping`, `tools/list`, `tools/call`;
+  versions 2024-11-05 to 2025-11-25). Tests: `tests/test_mcp.py` (schema against argparse and
+  JSON Schema, protocol, a full stdio session with a real `pcb_millpath` call).
 
 ## Where to continue
 
@@ -97,6 +124,6 @@ places none (a pad Altium leaves unconnected can then be connected in cfx's file
 reached only by that spoke survives) or none where Altium places one, and the neck rule cuts
 some passages slightly narrower than the neck width that Altium keeps.
 
-Remaining in M1a: `cfx mcp` (MCP server), derived data (L7), switching the template over to
+Remaining in M1a: derived data (L7), switching the template over to
 `cfx` (L9, in a session in the template repository) and the Altium check loop (L12, F21,
 decision E23).

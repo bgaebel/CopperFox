@@ -4,6 +4,33 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 16.12.2026 (abends) – Claude Code, M1a: MCP-Server `cfx mcp`
+
+1. Stand gelesen; nächster Schritt laut Status: `cfx mcp` (L10), dann L7.
+2. Neuer Rechner (Benutzer `bjoer`): venv nach `docs/development.md` angelegt
+   (`%USERPROFILE%\.venvs\copperfox`, CPython 3.13.18, gepinnte Pakete, `pip install -e .`).
+   DA08-Daten und Vorlage liegen über Dropbox auch hier.
+3. Aufbau festgelegt (E25): ein Werkzeug je `cfx`-Befehl, aus dem argparse-Parser erzeugt,
+   je Aufruf ein eigener `cfx`-Prozess, Aufrufe nacheinander in einem Arbeits-Thread,
+   Protokoll (JSON-RPC über stdio) selbst umgesetzt, ohne neue Abhängigkeit.
+4. Gebaut: `src/copperfox/mcp/` (`tools.py`: Schema aus argparse, Argumentliste, Lauf und
+   Einsammeln der Logs; `server.py`: Zustandsautomat, `initialize`/`ping`/`tools/list`/
+   `tools/call`/Abbruch), `commands/mcp.py`, `COMMANDS` um `mcp` ergänzt. Tests
+   `tests/test_mcp.py` (14): Werkzeuge gegen den Parser (Hin- und Rückweg), JSON Schema mit
+   `jsonschema_rs`, Protokollfehler, Abbruch eines wartenden Aufrufs, eine ganze
+   stdio-Sitzung mit echtem `pcb_millpath` in eine Kopie.
+5. Echter Lauf: `pcb_repour` auf DA08_CPU über den Server in einen Scratch-Ordner (143 s, Ping
+   währenddessen sofort beantwortet, Log im Ergebnis, Quelle unverändert;
+   `research/m1a.md`).
+6. Doku: README, `docs/development.md` (Abschnitt „MCP server“, Registrierung in Claude
+   Code), `ideas.md` (MCP abgehakt, neue Idee Lese-Werkzeuge), Roadmap-Zeile M1a.
+7. ruff sauber; volle Suite mit `CFX_TESTDATA` auf diesem Rechner: 388 Tests grün (374 + 14),
+   2 übersprungen (`test_logs_match_placeonpcb`: `placement.log` und `feste_teile.log` sind
+   seit 06.12. Logs späterer Altium-Läufe). Modulweise parallel rund 20 min, am Stück rund 50 min.
+
+**Nächster Schritt:** `cfx mcp` in Claude Code registrieren und einmal von dort aufrufen
+(Björn oder nächste Session mit Claude-CLI), dann abgeleitete Daten (L7) und `cfx doctor`.
+
 ## 16.12.2026 – Claude Code, M1a: `cfx pcb pour-gnd` und `cfx pcb repour`
 
 1. `main` gepusht (`5a0b32f`).
