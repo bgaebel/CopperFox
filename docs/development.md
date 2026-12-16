@@ -18,15 +18,16 @@ py -3.13 -m venv "$env:USERPROFILE\.venvs\copperfox"
 is used, which counts loose curves and can come out wider. Versions as tested on 14.12.2026;
 altium-monkey is pinned on purpose (its internals are wrapped in `src/copperfox/io/`, gap L14).
 
-Make the package importable without building it (no setuptools in the venv yet): put a file
-`copperfox-dev.pth` into the venv's `Lib\site-packages` that holds the absolute path of this
-repository's `src` folder. Then:
+Install the package in editable mode (pip fetches setuptools from PyPI for the build; the
+`*.egg-info` folder it leaves is ignored by git). Code changes take effect without
+reinstalling:
 
 ```powershell
-& "$env:USERPROFILE\.venvs\copperfox\Scripts\python.exe" -m copperfox version
+& "$env:USERPROFILE\.venvs\copperfox\Scripts\python.exe" -m pip install -e .
+& "$env:USERPROFILE\.venvs\copperfox\Scripts\cfx.exe" version
 ```
 
-Alternatively `pip install -e .` (needs setuptools from PyPI) installs the `cfx` command.
+`python -m copperfox …` works the same as `cfx …`.
 
 ## Test data
 

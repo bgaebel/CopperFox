@@ -15,5 +15,5 @@ Python package `copperfox` (from milestone M1a). Planned layout: `docs/architect
 | `lib/create_parts.py` | create footprints and symbols from a parts/modul job (replaces `CreateLibParts.pas`) |
 | `lib/normalize.py` | set/delete parameters, detach parts and footprint models from the vault, set pin types in SchLibs and placed parts (replaces `NormalizeLibParams.pas`) |
 
-Run without installing (development): the venv holds a `.pth` file that points to this folder,
-so `python -m copperfox …` works. Tests: `python -m unittest discover -s tests`.
+Development: installed with `pip install -e .` into the venv, so `cfx …` (or
+`python -m copperfox …`) runs this folder's code. Tests: `python -m unittest discover -s tests`.

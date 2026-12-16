@@ -4,6 +4,22 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 16.12.2026 – Claude Code, M1a: Antworten F22–F24
+
+1. Björns Antworten: F24 alles korrekt (mit `cfx pcb place` gedrehte und gespiegelte DA08_CPU
+   öffnet in Altium richtig); F22 ja; F23 nicht bewusst gesetzt, Rückfrage nach der Bedeutung.
+2. F22: `pip install -e .` in der venv (setuptools aus PyPI für den Build), `cfx.exe version`
+   läuft aus jedem Ordner; die `.pth`-Datei aus der venv entfernt. `docs/development.md` und
+   `src/README.md` angepasst.
+3. F23 geklärt: Masken-Modus 0 der Modul-Pads heißt nicht „keine Maske/keine Paste“. Altium
+   liest 0 wie Regel (1); Lötstopp und Paste folgen den Design Rules (altium-monkey,
+   `fab/view/resolved_inputs.py`, an Altium 26.10 gegengeprüft). Kein Handlungsbedarf, `cfx`
+   schreibt weiter 1 wie Altium bei neuen Libraries.
+4. F21: Björn fragt, warum CopperFox Altium starten soll. Erklärt: nur ein Prüfwerkzeug für
+   die Entwicklung (E5), keine Funktion von CopperFox hängt an Altium. Entscheidung offen.
+
+**Nächster Schritt:** Entscheidung F21; `cfx pcb pour-gnd` mit Repour.
+
 ## 15.12.2026 – Claude Code, M1a: `cfx pcb place`
 
 1. `PlaceOnPcb.pas` und den Portierplan (`research/m1a-analyse.md`) gelesen. Aufträge in DA08:

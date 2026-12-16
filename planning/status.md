@@ -6,7 +6,7 @@
 - **Meilenstein:** M1a Vorlage ohne DelphiScripts – in Arbeit (M0 abgeschlossen 14.12.2026, Go, E14)
 - **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
   `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
-  Paket `src/copperfox/` mit `cfx` (`python -m copperfox`), Schreibschutz `guard.py` (L11:
+  Paket `src/copperfox/` mit `cfx` (`pip install -e .`, F22), Schreibschutz `guard.py` (L11:
   Snapshot in Git oder Kopie, alles oder nichts, Altium-Prüfung), Anpassungsschicht
   `io/pcb.py` (L14, Löschen von Bahnen/Vias L1), Übergabedateien `io/handoff.py`.
   Befehle: `cfx pcb route` (ersetzt RouteOnPcb.pas; gegen Altium-History gleich) und
@@ -27,7 +27,7 @@
 - **Nächster Schritt:** `cfx pcb pour-gnd` mit Repour (ersetzt GndFlaechen.pas; L1, L4,
   L28–L30, L35), L7, `cfx mcp`. Danach Prüfschleife in Altium (F21) und Umstellung der
   Vorlage (L9, in einer Session im Vorlagen-Repo). Linux-Prüfung auf später verschoben
-- **Blockiert durch:** nichts; F21–F24 brauchen Björn
+- **Blockiert durch:** nichts; F21 braucht Björn
 
 ## Offene Fragen
 
@@ -53,7 +53,7 @@
 | F9 | Öffnet Altium die mit `apply_job` geschriebenen Blätter (DA08_CPU, _Beispiel) ohne Meldung? Validate wie beim Original? Wie wirken Designator/Comment-Lage und T-Abzweige ohne automatische Junction? | Björn | erledigt 14.12.2026: „Prüfung in Altium bestanden“ |
 | F8 | Öffnet Altium die Rundlauf-Kopien ohne Meldung (auch den neu kodierten Platinenumriss)? Validate, DRC und Netzliste gleich wie im Original? | Björn | erledigt 14.12.2026: „Test in Windows durchgeführt! Alles ohne Fehler.“ |
 | F20 | Plane-Lagen: In F16 „vorerst nicht“ – aber DA08_AnalogBoard und DA08_PowerSupply haben negative Plane-Lagen, und sie stehen in deren Gerber-Zip. Gelten Plane-Lagen damit doch für M2 (Gate-Platine AnalogBoard), oder bleibt es bei „vorerst nicht“ (dann BridgeExcitation als dritte Gate-Platine)? | Björn | erledigt 14.12.2026: „Ja, Planes in M2“ (A17); AnalogBoard bleibt Gate-Platine |
-| F21 | Erster Lauf der Prüfschleife in Altium (L12): Altium per Kommandozeile ein Prüfskript ausführen lassen (`X2.EXE -RScriptingSystem:RunScriptFile(...)`, ungetestet), dann Validate und DRC über ein OutJob, das Björn einmal speichert. Nur mit Björn am Rechner (Anmeldung, eine Instanz, Dialoge). Wann? | Björn | offen |
-| F22 | `pip install -e .` braucht setuptools aus PyPI (Download). Erlauben, damit `cfx.exe` in der venv liegt? Bis dahin `python -m copperfox` über eine `.pth`-Datei (`docs/development.md`) | Björn | offen |
-| F23 | Modul-Footprints in `Parts.PcbLib`: Bei DA08_CPU_Rev20 steht der Pasten-Modus aller 140 Pads seit dem 13.12. auf 0 (beim Anlegen 1), DA08_AnalogBoard/BridgeExcitation_Rev40 kamen mit Lötstopp und Paste 0. Hast du das von Hand so gesetzt (z. B. keine Paste für Modul-Pads), und soll `cfx lib create-parts` das für Modul-Aufträge selbst tun? Bis dahin schreibt `cfx` Altiums Regel-Modus wie bei neuen Libraries | Björn | offen |
-| F24 | Prüfung in Altium: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\altium-check\DA08_CPU.PcbDoc` (Kopie, mit `cfx pcb place` und `check_place.txt` daneben: C203 und U300 gedreht, D300 auf 45°, C204, C207 und Y200 auf die Unterseite gespiegelt; Vergleich `DA08_CPU_vorher.PcbDoc`). Geht die Datei ohne Meldung auf, und sitzen Pads, Texte, Lagen und 3D-Modelle so, wie Altium sie beim Drehen/Spiegeln setzen würde? Neue Clearance-Verstöße durch die Lage auf der Unterseite sind zu erwarten | Björn | offen |
+| F21 | Erster Lauf der Prüfschleife in Altium (L12): Altium per Kommandozeile ein Prüfskript ausführen lassen (`X2.EXE -RScriptingSystem:RunScriptFile(...)`, ungetestet), dann Validate und DRC über ein OutJob, das Björn einmal speichert. Nur mit Björn am Rechner (Anmeldung, eine Instanz, Dialoge). Wann? Rückfrage Björn 16.12.: Warum startet CopperFox Altium? Antwort: CopperFox braucht Altium für keine Funktion; die Schleife wäre nur ein Prüfwerkzeug für die Entwicklung (E5: Altium als Referenz bis zum Pilot), das Einzelprüfungen wie F8–F10, F14, F24 ersetzt. Entscheidung offen: als Entwicklerwerkzeug behalten (nicht als `cfx`-Befehl) oder streichen und weiter von Hand prüfen | Björn | offen |
+| F22 | `pip install -e .` braucht setuptools aus PyPI (Download). Erlauben, damit `cfx.exe` in der venv liegt? Bis dahin `python -m copperfox` über eine `.pth`-Datei (`docs/development.md`) | Björn | erledigt 16.12.2026: ja; `pip install -e .` in der venv, `cfx.exe` läuft, `.pth`-Datei entfernt |
+| F23 | Modul-Footprints in `Parts.PcbLib`: Bei DA08_CPU_Rev20 steht der Pasten-Modus aller 140 Pads seit dem 13.12. auf 0 (beim Anlegen 1), DA08_AnalogBoard/BridgeExcitation_Rev40 kamen mit Lötstopp und Paste 0. Hast du das von Hand so gesetzt (z. B. keine Paste für Modul-Pads), und soll `cfx lib create-parts` das für Modul-Aufträge selbst tun? Bis dahin schreibt `cfx` Altiums Regel-Modus wie bei neuen Libraries | Björn | erledigt 16.12.2026: nicht bewusst gesetzt. Modus 0 heißt in der Datei nicht „keine Maske/keine Paste“: Altium liest 0 wie Regel (1), Lötstopp und Paste folgen den Design Rules (altium-monkey, an Altium 26.10 gegengeprüft). Kein Unterschied in der Fertigung; `cfx` schreibt weiter 1 wie Altium bei neuen Libraries |
+| F24 | Prüfung in Altium: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\altium-check\DA08_CPU.PcbDoc` (Kopie, mit `cfx pcb place` und `check_place.txt` daneben: C203 und U300 gedreht, D300 auf 45°, C204, C207 und Y200 auf die Unterseite gespiegelt; Vergleich `DA08_CPU_vorher.PcbDoc`). Geht die Datei ohne Meldung auf, und sitzen Pads, Texte, Lagen und 3D-Modelle so, wie Altium sie beim Drehen/Spiegeln setzen würde? Neue Clearance-Verstöße durch die Lage auf der Unterseite sind zu erwarten | Björn | erledigt 16.12.2026: alles korrekt |
