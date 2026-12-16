@@ -4,6 +4,44 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+## 17.12.2026 (Nacht) – Claude Code, M1a: Vorlage auf `cfx` umgestellt (L9)
+
+Gearbeitet im Vorlagen-Repo (`Dropbox\_Entwicklung\Elektronik\Altium-Projekt-Vorlage`), als
+Neben-Session dieser Session; CopperFox-Code unverändert.
+
+1. Vorlage gelesen (CLAUDE.md, README, `schritt.py`, Aufrufstellen der sieben DelphiScripts);
+   Selbsttest vorher grün.
+2. Neu `tools/cfx.py` in der Vorlage: findet `cfx.exe` (`CFX`, venv nach E9, `PATH`), führt
+   Befehle aus, erklärt Exit 1–4 (3: meist läuft Altium). Die Vorlage importiert CopperFox nicht (E16).
+3. `schritt.py`: `--laden` schreibt die Stufe bzw. `routing_alles.txt` mit `cfx pcb route`,
+   danach `cfx pcb repour`, wenn Polygone da sind; vor Schritt 5 `cfx pcb pour-gnd`, dann wird
+   am Guss neu gerechnet. `--allow-altium` wird durchgereicht, `--cmd` legt `laden.cmd` an. Die
+   Stufenerkennung über Log-Zeiten bleibt unverändert und hat auch mit `cfx` gegriffen (E16).
+4. `build_job`, `build_placement`, `fraeskontur`, `build_parts`, `normalize_libs`, `build_modul`
+   nennen am Ende den `cfx`-Befehl. Lücke gefunden: `CreateLibParts.pas` hat am 16.12. 00:37
+   `PINTYP` dazubekommen (nach der Portierung), `cfx lib create-parts` kennt das nicht. In der
+   Vorlage umgangen: `build_modul.py` schreibt die Pin-Typen als `PINTYPE` in einen eigenen
+   Auftrag für `cfx lib normalize`. Notiert in `ideas.md`.
+5. Selbsttest der Vorlage um die Zeile `cfx` und je Projekt um `cfx_apply_job` + `verify_cfx`
+   erweitert (Blätter ohne Altium aus dem Auftrag, dann gegen die Netzliste geprüft). Grün;
+   DA08_PowerSupply_Rev40 hat wie schon im Auftrag erwartete Fehler (alle auch in `verify_job`).
+   Neuer Stand übernommen.
+6. Probelauf an einer Kopie von DA08_CPU (`%USERPROFILE%\CopperFox-work\m1a-vorlage\`,
+   PcbDoc = Altium-History 40) nur mit `cfx`: Schaltplan (501/501 Pins), Platzierung
+   (65 Bauteile), Routing-Kette mit `--laden` (1045 Bahnen, 502 Vias, 0 Kurzschlüsse), Gießen,
+   Schritt 5 am Guss mit Repour, Fräskontur, Libraries mit `--out`. Alle Exit-Codes 0;
+   `schritt.py --zeigen`: alle Stufen erledigt. Echte Projekt- und Library-Dateien unverändert
+   (geprüft). Anleitung für die Prüfung in Altium: `README.txt` dort (F26).
+7. Doku der Vorlage: README (Abschnitt „CopperFox statt Altium-Skripte“), CLAUDE.md, Fahrplan,
+   Layoutregeln, Changelog. DelphiScripts bleiben als Rückfall, bis F26 abgenommen ist.
+
+Geänderte Dateien hier: `planning/journal.md`, `planning/status.md`, `planning/ideas.md`.
+Vorlage: Commit 124beaf dort (Changelog 17.12.2026); fremde offene Änderungen dort (CASR15, Index) nicht mit committet.
+
+**Nächster Schritt:** F26 (Björn öffnet die Kopie in Altium, Validate, DRC); danach
+DelphiScripts in der Vorlage entfernen oder als Rückfall behalten (Björn) und M1a-Gate mit der
+Prüfschleife (F21) abschließen.
+
 ## 16.12.2026 (spät) – Claude Code, M1a: L7 verschoben, `cfx doctor`
 
 1. L7 (abgeleitete Daten) untersucht: Dreiweg-Vergleich der Ströme (History vorher, `cfx`,

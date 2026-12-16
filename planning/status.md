@@ -2,7 +2,7 @@
 
 ## Stand
 
-- **Datum:** 16.12.2026
+- **Datum:** 17.12.2026
 - **Meilenstein:** M1a Vorlage ohne DelphiScripts – in Arbeit (M0 abgeschlossen 14.12.2026, Go, E14)
 - **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
   `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
@@ -30,16 +30,18 @@
   ein Werkzeug je Befehl, aus dem Parser erzeugt, je Aufruf ein `cfx`-Prozess mit Schreibschutz
   und Exit-Codes wie im CLI, Ergebnis mit stdout, stderr und Logs; echter Repour auf DA08_CPU
   über den Server geprüft. `cfx doctor` (E27): prüft Umgebung und Projektordner, schreibt
-  nichts. L7 nach M2/M3 verschoben (E26). Letzter voller Lauf 388 Tests grün, dazu seither
+  nichts. L7 nach M2/M3 verschoben (E26). **Vorlage auf `cfx` umgestellt (L9, 17.12.):**
+  `tools/cfx.py`, `schritt.py --laden`, alle Werkzeuge nennen den `cfx`-Befehl, Pin-Typen von
+  `build_modul.py` über `cfx lib normalize` (Lücke `PINTYP`, `ideas.md`); Selbsttest der Vorlage
+  grün, mit `cfx sch apply-job` je Projekt; Probelauf an einer DA08_CPU-Kopie vom Schaltplan bis
+  zur Fräskontur nur mit `cfx` ohne Fehler. DelphiScripts bleiben als Rückfall bis F26. Letzter voller Lauf 388 Tests grün, dazu seither
   12 für `doctor` einzeln grün (mit
   `CFX_TESTDATA`; ohne werden die History-Tests übersprungen; zwei Log-Vergleiche mit
   PlaceOnPcb.pas springen aus, seit Altium-Läufe am 06.12. die Logs ersetzt haben). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** in einer neuen Session ein `copperfox`-Werkzeug aufrufen (in Claude
-  Code eingetragen, Status „Connected“; dabei auch `doctor`). Danach
+- **Nächster Schritt:** F26 (Björn prüft den Probelauf der Vorlage in Altium); danach
   Prüfschleife in Altium (F21, Werkzeug unter `tools/`, E23; klärt auch die Landeregel der
-  Thermal-Stege und die Halsregel, E24) und Umstellung der Vorlage (L9, in einer Session im
-  Vorlagen-Repo).
+  Thermal-Stege und die Halsregel, E24) und M1a-Gate abschließen.
   Linux-Prüfung auf später verschoben
 - **Blockiert durch:** nichts; F21 braucht Björn
 
@@ -72,3 +74,4 @@
 | F23 | Modul-Footprints in `Parts.PcbLib`: Bei DA08_CPU_Rev20 steht der Pasten-Modus aller 140 Pads seit dem 13.12. auf 0 (beim Anlegen 1), DA08_AnalogBoard/BridgeExcitation_Rev40 kamen mit Lötstopp und Paste 0. Hast du das von Hand so gesetzt (z. B. keine Paste für Modul-Pads), und soll `cfx lib create-parts` das für Modul-Aufträge selbst tun? Bis dahin schreibt `cfx` Altiums Regel-Modus wie bei neuen Libraries | Björn | erledigt 16.12.2026: nicht bewusst gesetzt. Modus 0 heißt in der Datei nicht „keine Maske/keine Paste“: Altium liest 0 wie Regel (1), Lötstopp und Paste folgen den Design Rules (altium-monkey, an Altium 26.10 gegengeprüft). Kein Unterschied in der Fertigung; `cfx` schreibt weiter 1 wie Altium bei neuen Libraries |
 | F24 | Prüfung in Altium: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-place\altium-check\DA08_CPU.PcbDoc` (Kopie, mit `cfx pcb place` und `check_place.txt` daneben: C203 und U300 gedreht, D300 auf 45°, C204, C207 und Y200 auf die Unterseite gespiegelt; Vergleich `DA08_CPU_vorher.PcbDoc`). Geht die Datei ohne Meldung auf, und sitzen Pads, Texte, Lagen und 3D-Modelle so, wie Altium sie beim Drehen/Spiegeln setzen würde? Neue Clearance-Verstöße durch die Lage auf der Unterseite sind zu erwarten | Björn | erledigt 16.12.2026: alles korrekt |
 | F25 | Prüfung in Altium: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\altium-check\` (Kopien von DA08_CPU: `DA08_CPU_pour-gnd.PcbDoc` = History 80 nach `cfx pcb pour-gnd`, Vergleich Altiums 81; `DA08_CPU_repour.PcbDoc` = History 85 nach `cfx pcb repour`, Vergleich Altiums 86). Öffnen ohne Meldung? Polygone gegossen (nicht als „needs repour“ markiert), Einstellungen wie GndFlaechen.pas? DRC ohne Verstöße, die Altiums Datei nicht hat? Thermals an allen GND-Pads und -Vias? Ändert Altiums Repour All sichtbar etwas (danach nicht speichern)? Einzelheiten in README.txt daneben | Björn | offen |
+| F26 | Prüfung in Altium (L9, M1a-Gate): `C:\Users\bjoer\CopperFox-work\m1a-vorlage\` – Ablauf der Vorlage an einer Kopie von DA08_CPU nur mit `cfx` (Schaltplan aus `job.txt`, Platzierung, Routing-Kette, GND-Guss, Repour, Fräskontur; Libraries mit `--out`). Öffnen Projekt, Blätter, PcbDoc und Libraries ohne Meldung? Validate nur mit den erwarteten Warnungen? Polygone gegossen, Fräskontur auf Mechanical 6, DRC ohne Verstöße, die nicht aus dem Routing selbst kommen? Rechnet Altium die Luftlinien beim Öffnen neu? Danach: DelphiScripts der Vorlage entfernen oder als Rückfall behalten? Einzelheiten in `README.txt` dort | Björn | offen |

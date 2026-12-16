@@ -70,3 +70,10 @@ Grund überführen und hier abhaken.
       Lagenaufbau lesen wie `cfx pcb pour-gnd` (Vorlagen-Repo, mit L9)
 - [ ] Pour-Kern: Rundungen von Pads und Vias mit so wenigen Ecken wie Altium (ARCRESOLUTION),
       heute etwa dreimal so viele Ecken wie Altiums Pour bei gleicher Fläche
+- [ ] `cfx lib create-parts`: Befehl `PINTYP|<LibRef>|<Pin>|<Elektrisch 0-7>` fehlt. Die Vorlage hat
+      ihn am 16.12.2026 00:37 in `CreateLibParts.pas` ergänzt (Commit e077ab5, `build_modul.py`,
+      DA08_Mainboard_Rev20 F39), nach der Portierung; `cfx` meldet die Zeile als „unknown line“
+      (Exit 1, Typen nicht gesetzt). Umgangen in der Vorlage (L9, 16.12.2026): `build_modul.py`
+      schreibt die Typen als `PINTYPE` in einen eigenen Auftrag für `cfx lib normalize`
+      (`modul_pintyp_job.txt`, `pintyp_job.txt`). Entscheiden: so lassen oder `PINTYP` in
+      `create-parts` nachziehen (dann wieder ein Auftrag)
