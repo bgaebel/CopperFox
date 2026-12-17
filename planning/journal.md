@@ -21,8 +21,12 @@ A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `deci
 4. Doku: `tools/README.md`, `docs/development.md`; Planung: E28, F21 in `status.md`,
    `research/m1a.md`.
 
-**Nächster Schritt:** erster Lauf mit Björn am Rechner: `ping`, dann OutJob anlegen, dann
-`run` auf den F25-Dateien.
+5. Björn: „Ja, ping jetzt“. `ping` an sein laufendes Altium: Exit 0, `done.txt` nach 3 s, die
+   laufende Instanz übernahm das Skript, kein zweiter Prozess blieb
+   (`%USERPROFILE%\CopperFox-work\altium-check\20261217-110613\`).
+
+**Nächster Schritt:** Björn legt das OutJob an (Design Rules Check, Electrical Rules Check);
+dann `run` auf den F25-Dateien.
 
 ## 17.12.2026 (Vormittag) – Claude Code, M1a: F25 geprüft, C218.1 geklärt
 

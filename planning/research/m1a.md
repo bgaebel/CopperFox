@@ -560,6 +560,14 @@ nennt nur die Arbeitskopie. 18 Tests ohne Altium (ein Thread spielt Altium: Schr
 DRC-Bericht, gespeicherte Kopie, Timeout). Noch nicht in Altium gelaufen; Björns DRC-Bericht
 vom 17.12. (`Design Rule Check - DA08_CPU_pour-gnd.drc`) liest der Parser: 188 Verstöße, Un-Routed 7.
 
+**Erster Lauf `ping` (17.12.2026 11:06, Altium Develop 26.12 lief schon, PID 19756):** Der Aufruf
+`X2.EXE -RScriptingSystem:RunScript(ProjectName="…\cfx_check.PrjScr"|ProcName="cfx_check.pas>CfxCheck")`
+als ein String an `CreateProcess` geht. Die laufende Instanz hat das Skript übernommen; der
+zweite X2.EXE-Prozess hat sich wieder beendet. Start-Datei und `done.txt` um 11:06:16, drei
+Sekunden nach dem Aufruf; keine Verzögerung wie in der Community beschrieben (dort etwa 11 s mit
+global registriertem Skriptprojekt). Ob Altium das Skriptprojekt danach im Projects-Panel
+offen hält, ist noch zu sehen (Björn).
+
 ## Abgeleitete Daten (L7, 16.12.2026)
 
 Dreiweg-Vergleich der OLE-Ströme: History-Stand vorher, Ergebnis von `cfx`, Altiums Stand
