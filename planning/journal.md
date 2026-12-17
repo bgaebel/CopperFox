@@ -5,6 +5,25 @@ Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Date
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
 
+## 17.12.2026 (spät) – Claude Code, M2 Schritt 3: Sondertexte (L18)
+
+1. Björn: „dann weiter nach Plan“. Sondertexte der Gate-Platinen gelistet: `.Layer_ID`
+   (Kupfer oben), `.print_date` (Druck oben), `.Pcb_File_Name_No_Path` (schon richtig).
+2. altium-monkey gelesen: Datum fest in US-Form, Parameter gehen vor Projektparametern,
+   `.Layer_ID` unbekannt. Websuche zu `.Layer_ID`: keine Altium-Doku.
+3. `src/copperfox/fab/strings.py` (neu): Windows-Formate (`GetLocaleInfoEx`), Formatierer für
+   Windows-Muster, `.Layer_ID` im Speicher ersetzen. `commands/fab.py`: `--moment`,
+   `--date-format`, `--time-format`, Hinweis im Log; `gerber_x2.build(creation_date=…)`.
+4. Vergleich mit Altiums Zeitpunkten: Kupfer oben auf beiden Nutzen gleich, Datumsstellen gleich.
+   DA08_CPU-Nutzen 14/17; Rest im Druck oben = Logo N1, Altium zeichnet Regionen einige µm
+   größer (neue Lücke L48). AnalogBoard 12/17 (Druck oben Rest L17).
+5. Tests: `StringsTest` (5) und Befehlstests (Moment, Format, Ablehnungen) in
+   `tests/test_fab.py`; Gate-Erwartung angepasst; `test_fab` + `test_mcp` grün (41),
+   Gate-Test mit `CFX_TESTDATA` grün; ruff sauber.
+6. E31 (`decisions.md`), L48 (`research/m0-luecken.md`), `research/m2.md`, `status.md` (F30),
+   `docs/development.md`.
+7. Nächster Schritt: M2 Schritt 4, Nutzen-Innenlagen (L15).
+
 ## 17.12.2026 (Abend) – Claude Code, M2: `cfx fab` schreibt Altiums Gerber-X2-Satz
 
 1. Björn: „Ja, loslegen“ (Schritt 1–2 aus `research/m2.md`).

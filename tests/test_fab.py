@@ -1,4 +1,5 @@
-"""Tests for cfx fab: Altium's Gerber X2 file set (settings, drill files, names, command).
+"""Tests for cfx fab: Altium's Gerber X2 file set (settings, drill files, names, special
+strings, command).
 
 The unit tests build a small board with altium-monkey. The gate tests replay the three M2 gate
 boards (EtherCATConnectBoard, DA08_CPU panel, AnalogBoard panel) through CFX_TESTDATA (the DA08
@@ -17,6 +18,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -31,6 +33,16 @@ from copperfox.fab.settings import (
     find_project,
     layer_key,
     read_settings,
+)
+from copperfox.fab.strings import (
+    US_DATE,
+    US_TIME,
+    DateFormats,
+    FormatError,
+    format_moment,
+    locale_formats,
+    print_parameters,
+    resolve_layer_ids,
 )
 
 TESTDATA = os.environ.get("CFX_TESTDATA")
@@ -319,6 +331,54 @@ class FileSetTest(unittest.TestCase):
         self.assertTrue(layer.geometry.contains(compare.Point(20.32, 8.5)))  # in the slot
 
 
+class StringsTest(unittest.TestCase):
+    MOMENT = datetime(2026, 12, 2, 23, 6, 5)
+
+    def test_windows_patterns(self) -> None:
+        self.assertEqual(format_moment("dd.MM.yyyy", self.MOMENT), "02.12.2026")
+        self.assertEqual(format_moment("HH:mm:ss", self.MOMENT), "23:06:05")
+        self.assertEqual(format_moment(US_DATE, self.MOMENT), "12/2/2026")
+        self.assertEqual(format_moment(US_TIME, self.MOMENT), "11:06:05 PM")
+        self.assertEqual(format_moment("yy-M-d h:m t", datetime(2026, 1, 5, 0, 7)), "26-1-5 12:7 A")
+        self.assertEqual(format_moment("'Rev' yyyy", self.MOMENT), "Rev 2026")
+
+    def test_names_are_refused(self) -> None:
+        with self.assertRaises(FormatError):
+            format_moment("dd MMM yyyy", self.MOMENT)
+        with self.assertRaises(FormatError):
+            format_moment("dddd", self.MOMENT)
+
+    def test_us_form_matches_altium_monkey(self) -> None:
+        from altium_monkey.fab.view.output_strings import PcbFabOutputStrings
+
+        mine = print_parameters(self.MOMENT, DateFormats(US_DATE, US_TIME, "test"))
+        theirs = PcbFabOutputStrings.date_and_time(self.MOMENT)
+        self.assertEqual((mine["Print_Date"], mine["Print_Time"]), theirs)
+
+    def test_locale_formats(self) -> None:
+        formats = locale_formats()
+        self.assertTrue(formats.date and formats.time and formats.source)
+        format_moment(formats.date, self.MOMENT)  # the machine's own patterns are writable
+
+    def test_layer_ids(self) -> None:
+        def text(content: str, layer: int, frame: bool = False) -> SimpleNamespace:
+            return SimpleNamespace(text_content=content, layer=layer, is_frame=frame)
+
+        texts = [
+            text(".Layer_ID", 1),
+            text(".layer_id", 32),
+            text(".Layer_ID x", 1),
+            text("L .Layer_ID", 1, frame=True),
+            text(".Designator", 1),
+        ]
+        notes = resolve_layer_ids(SimpleNamespace(texts=texts))
+        self.assertEqual(
+            [t.text_content for t in texts], ["1", "32", ".Layer_ID x", "L 1", ".Designator"]
+        )
+        self.assertEqual(len(notes), 1)
+        self.assertIn("layer 32", notes[0])
+
+
 class CommandTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -362,25 +422,55 @@ class CommandTest(unittest.TestCase):
         code, _, err = run_cfx("fab", str(self.pcb), "--out", str(out_dir), "--force")
         self.assertEqual(code, 0, err)
 
+    def test_print_date_and_time(self) -> None:
+        out_dir = self.folder / "out"
+        code, out, err = run_cfx(
+            "fab",
+            str(self.pcb),
+            "--out",
+            str(out_dir),
+            "--moment",
+            "2026-12-12T23:46:05",
+            "--date-format",
+            "dd.MM.yyyy",
+        )
+        self.assertEqual(code, 0, err)
+        self.assertIn(".Print_Date 12.12.2026, .Print_Time ", out)
+        log = (out_dir / "board.fab.log").read_text(encoding="utf-8")
+        self.assertIn("--date-format/--time-format", log)
+        top = (out_dir / "board_Copper_Signal_Top.gbr").read_text()
+        self.assertIn("%TF.CreationDate,2026-12-12T23:46:05", top)
+
     def test_refusals(self) -> None:
         self.assertEqual(run_cfx("fab", str(self.folder / "none.PcbDoc"))[0], 2)
+        code, _, err = run_cfx("fab", str(self.pcb), "--moment", "yesterday")
+        self.assertEqual(code, 2)
+        self.assertIn("not an ISO date", err)
+        code, _, err = run_cfx("fab", str(self.pcb), "--moment", "2026-12-12T23:46+01:00")
+        self.assertEqual(code, 2)
+        self.assertIn("without a time zone", err)
+        code, _, err = run_cfx("fab", str(self.pcb), "--date-format", "d MMMM yyyy")
+        self.assertEqual(code, 2)
+        self.assertIn("not supported", err)
         code, _, err = run_cfx("fab", str(self.pcb), "--zip", "sub/x")
         self.assertEqual(code, 2)
         self.assertIn("not a path", err)
 
 
 GATE = (
-    # (PcbDoc below CFX_TESTDATA, Altium's zip below CFX_TESTDATA, layers known to differ)
+    # (PcbDoc and Altium's zip below CFX_TESTDATA, Altium's output time, layers known to differ)
     (
         "DA08_CPU_EtherCATConnectBoard/DA08_CPU_EtherCATConnectBoard.PcbDoc",
         "DA08_CPU_EtherCATConnectBoard/Project Outputs for DA08_CPU_EtherCATConnectBoard/"
         "DA08_CPU_EtherCATConnectBoard_Rev10.zip",
+        "2026-09-28T13:05",
         set(),
     ),
     (
         "DA08_CPU_Probe/DA08_CPU_Panel_150.PcbDoc",
         "DA08_CPU_Probe/Project Outputs for DA08_CPU/DA08_CPU_Panel_150_Panel_Rev11.zip",
-        {"Copper,L1", "Copper,L2", "Copper,L3", "Legend,Top"},  # L15, L18
+        "2026-12-12T23:46",
+        {"Copper,L2", "Copper,L3", "Legend,Top"},  # L15 inner layers, L48 logo regions
     ),
 )
 
@@ -394,7 +484,7 @@ class GateTest(unittest.TestCase):
     def test_gate_boards(self) -> None:
         sys.path.insert(0, str(TOOLS))
         compare = importlib.import_module("compare_gerber")
-        for pcb_rel, zip_rel, known in GATE:
+        for pcb_rel, zip_rel, moment, known in GATE:
             with self.subTest(pcb_rel), tempfile.TemporaryDirectory() as tmp:
                 pcb, archive = Path(TESTDATA) / pcb_rel, Path(TESTDATA) / zip_rel
                 if not (pcb.is_file() and archive.is_file()):
@@ -402,7 +492,18 @@ class GateTest(unittest.TestCase):
                 ref, test = Path(tmp) / "altium", Path(tmp) / "cfx"
                 with zipfile.ZipFile(archive) as z:
                     z.extractall(ref)
-                code, _, err = run_cfx("fab", str(pcb), "--out", str(test))
+                code, _, err = run_cfx(
+                    "fab",
+                    str(pcb),
+                    "--out",
+                    str(test),
+                    "--moment",
+                    moment,
+                    "--date-format",
+                    "dd.MM.yyyy",  # the settings Altium wrote with (German)
+                    "--time-format",
+                    "HH:mm:ss",
+                )
                 self.assertEqual(code, 0, err)
                 mine = {p.name for p in test.glob("*.gbr")}
                 self.assertEqual(mine, {p.name for p in ref.glob("*.gbr")})

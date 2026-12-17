@@ -116,10 +116,17 @@ def _copper(files: list[object]) -> dict[str, tuple[str, str, int]]:
     return names
 
 
-def build(fab: object, stem: str, settings: GerberX2Settings) -> FileSet:
-    """Altium's Gerber X2 set of a board (altium-monkey ``Fab``), named after ``stem``."""
+def build(
+    fab: object, stem: str, settings: GerberX2Settings, creation_date: str | None = None
+) -> FileSet:
+    """Altium's Gerber X2 set of a board (altium-monkey ``Fab``), named after ``stem``.
+
+    ``creation_date`` (ISO 8601 with offset) is written as ``%TF.CreationDate``; default now.
+    """
     result = FileSet()
+    dated = {"creation_date": creation_date} if creation_date else {}
     output = fab.to_gerbers(
+        **dated,
         decimal_digits=settings.decimals,
         drill_drawing=False,
         drill_guide=False,

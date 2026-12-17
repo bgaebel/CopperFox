@@ -6,7 +6,8 @@
 - **Meilenstein:** M1a Vorlage ohne DelphiScripts – **abgeschlossen 17.12.2026** (Gate mit Björns
   Prüfungen F25/F26, Prüfschleife F21 pausiert, E29); M0 abgeschlossen 14.12.2026 (Go, E14).
   **Nächster Meilenstein: M2 Fertigung** (Björn 17.12.2026, F28) – in Arbeit: `cfx fab` schreibt
-  Altiums Gerber-X2-Satz (E30), EtherCAT ganz gleich wie Altiums Zip
+  Altiums Gerber-X2-Satz (E30), EtherCAT ganz gleich wie Altiums Zip; Sondertexte (Datum aus
+  der Ländereinstellung, `.Layer_ID`) wie Altium (E31), DA08_CPU-Nutzen 14/17
 - **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
   `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
   Paket `src/copperfox/` mit `cfx` (`pip install -e .`, F22), Schreibschutz `guard.py` (L11:
@@ -47,9 +48,9 @@
   `CFX_TESTDATA`; ohne werden die History-Tests übersprungen; zwei Log-Vergleiche mit
   PlaceOnPcb.pas springen aus, seit Altium-Läufe am 06.12. die Logs ersetzt haben). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** M2 Schritt 3 (`research/m2.md`): Sondertexte (L18, `.Layer_ID`, Datum),
-  dann Nutzen-Innenlagen (L15). Stand 17.12.: `cfx fab` gebaut (E30), EtherCAT 10/10 mit Altiums
-  Dateinamen, DA08_CPU-Nutzen 13/17, AnalogBoard 11/17 (nur noch Geometrie-Lücken L15–L20).
+- **Nächster Schritt:** M2 Schritt 4 (`research/m2.md`): Nutzen-Innenlagen (L15). Stand 17.12.:
+  `cfx fab` gebaut (E30), Sondertexte erledigt (L18, E31); EtherCAT 10/10 mit Altiums
+  Dateinamen, DA08_CPU-Nutzen 14/17 (Rest L15 und Logo-Flächen L48), AnalogBoard 12/17.
   F29 (Zip-Name, Ausgabeordner) offen, vorläufig `Project Outputs for <Projekt>` und `--zip NAME`.
   Linux-Prüfung auf später verschoben
 - **Blockiert durch:** nichts
@@ -87,3 +88,4 @@
 | F27 | Vorlage: Die `cfx`-Ergebnisse sind in Altium abgenommen (F26). Sollen die DelphiScripts (`tools/*.pas`, `Schaltplan-Generator.PrjScr`) aus der Vorlage entfernt werden oder als Rückfall bleiben? Offen aus F26 auch: ändert Altiums Repour All am Probelauf-PcbDoc sichtbar etwas (wie F25)? | Björn | erledigt 17.12.2026: Björn „keine Ahnung … brauchen wir die noch?“, dann zum Vorschlag „ja, mach so“: sechs Skripte entfernt (Vorlage, zurückholbar aus Git-Stand 124beaf), `GndFlaechen.pas` bleibt als Rückfall für Split Planes (pour-gnd legt dort keine Polygone an) und bis F25. Repour-All-Vergleich gehört zu F25 |
 | F28 | M1a ist abgeschlossen (E29). Welcher Meilenstein kommt als Nächstes: M1b (Update PCB aus dem Schaltplan, Update from Libraries, PlaceFromNetlist vollständig), M2 (Gerber-X2-Zip wie Altium) oder M3 (DRC, Pour-Feinschliff)? Laut Roadmap können M2 und M3 parallel zu M1b laufen; M4 (Viewer und Editor-Kern) braucht nur M0 | Björn | erledigt 17.12.2026: „M2 Fertigung“ |
 | F29 | M2: Das Gerber-X2-Zip macht Altium nicht selbst (bei EtherCAT 44 s nach den Gerber-Dateien, nicht im Status-Bericht, nur die `.gbr`-Dateien). Die Revision im Namen (`DA08_CPU_EtherCATConnectBoard_Rev10.zip`, `DA08_CPU_Panel_150_Panel_Rev11.zip`, `DA08_AnalogBoard_Panel_Rev40.zip`) steht in keinem Projektparameter. Wie entsteht das Zip bei dir, woher kommt die Revision, und wohin soll `cfx fab` schreiben (Vorschlag: wie Altium nach `Project Outputs for <Projekt>`, Zip-Name mit `--zip NAME` angeben)? | Björn | offen |
+| F30 | M2: Was zeichnet Altium für `.Layer_ID` auf anderen Lagen als Top Layer? cfx nimmt die alte Lagennummer (Top 1, Mid 2…, Bottom 32); belegt ist nur Top = 1 (E31). Prüfung: in einer Kopie `.Layer_ID` auf Bottom Layer und einer Innenlage setzen, Gerber X2 ausgeben, Bild schicken. Nur nötig, wenn eine Platine es außerhalb von Top benutzt | Björn | offen, niedrig |

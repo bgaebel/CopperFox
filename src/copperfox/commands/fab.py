@@ -10,6 +10,13 @@ from pathlib import Path
 from copperfox.commands._output import InputError, check_input
 from copperfox.fab.gerber_x2 import FileSet, build, zip_bytes
 from copperfox.fab.settings import SettingsError, find_project, read_settings
+from copperfox.fab.strings import (
+    DateFormats,
+    FormatError,
+    locale_formats,
+    print_parameters,
+    resolve_layer_ids,
+)
 from copperfox.guard import WriteSession
 
 
@@ -23,7 +30,9 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         "…, drill files as Gerber (PTH_Drill, NPTH_Drill). Which layers, the number format, "
         "profile and drill files come from the Gerber X2 output of the project (PrjPcb); "
         "without one: all copper, overlay, mask and paste layers, profile and drills. Reads "
-        "the PcbDoc only. Writes the files and <PcbDoc>.fab.log into the output folder; "
+        "the PcbDoc only. .Print_Date and .Print_Time are drawn at --moment in the date and "
+        "time format of the Windows regional settings, as Altium draws them. Writes the files "
+        "and <PcbDoc>.fab.log into the output folder; "
         "existing files only with --force (a snapshot of them first). Exit 0 written, 1 "
         "written with --force despite errors, 2 refused (nothing written), 3 write "
         "protection, 4 internal error.",
@@ -43,6 +52,22 @@ def register(subparsers: argparse._SubParsersAction) -> None:
     )
     parser.add_argument(
         "--zip", metavar="NAME", help="also write NAME.zip with the Gerber files into the folder"
+    )
+    parser.add_argument(
+        "--moment",
+        metavar="ISO",
+        help="local date and time .Print_Date and .Print_Time draw, e.g. 2026-12-12T23:46 "
+        "(default: now)",
+    )
+    parser.add_argument(
+        "--date-format",
+        metavar="PATTERN",
+        help="date pattern in Windows notation, e.g. dd.MM.yyyy (default: Windows short date)",
+    )
+    parser.add_argument(
+        "--time-format",
+        metavar="PATTERN",
+        help="time pattern in Windows notation, e.g. HH:mm:ss (default: Windows long time)",
     )
     parser.add_argument(
         "--force",
@@ -65,6 +90,27 @@ def zip_name(name: str) -> str:
     if Path(name).name != name or name in ("", ".", ".."):
         raise InputError(f"--zip {name}: give a file name, not a path")
     return name if name.lower().endswith(".zip") else f"{name}.zip"
+
+
+def moment_of(value: str | None) -> datetime:
+    """The output moment: --moment as local time, else now (seconds)."""
+    if value is None:
+        return datetime.now().replace(microsecond=0)
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise InputError(f"--moment {value}: not an ISO date and time ({exc})") from exc
+    if moment.tzinfo is not None:
+        raise InputError(f"--moment {value}: give local time without a time zone")
+    return moment
+
+
+def formats_of(date: str | None, time: str | None) -> DateFormats:
+    """The date and time patterns: the given ones over the Windows regional settings."""
+    found = locale_formats()
+    if date is None and time is None:
+        return found
+    return DateFormats(date or found.date, time or found.time, "--date-format/--time-format")
 
 
 def log_text(pcb: Path, source: str, folder: Path, built: FileSet, names: list[str]) -> str:
@@ -91,21 +137,32 @@ def run(args: argparse.Namespace) -> int:
         if folder.exists() and not folder.is_dir():
             raise InputError(f"{folder} is a file, not a folder")
         archive = zip_name(args.zip) if args.zip else None
-    except (InputError, SettingsError) as exc:
+        moment = moment_of(args.moment)
+        formats = formats_of(args.date_format, args.time_format)
+        printed = print_parameters(moment, formats)
+    except (InputError, SettingsError, FormatError) as exc:
         print(f"{name}: {exc}", file=sys.stderr)
         return 2
     try:
         import altium_monkey
 
-        fab = altium_monkey.AltiumPcbDoc.from_file(pcb).fab()
+        doc = altium_monkey.AltiumPcbDoc.from_file(pcb)
+        layer_notes = resolve_layer_ids(doc)
+        fab = doc.fab(parameters=printed)
     except Exception as exc:  # altium-monkey raises various errors on unreadable files
         print(f"{name}: cannot read {pcb.name}: {exc}", file=sys.stderr)
         return 2
     try:
-        built = build(fab, pcb.stem, settings)
+        built = build(fab, pcb.stem, settings, creation_date=moment.astimezone().isoformat())
     except Exception as exc:  # nothing is written when the output cannot be made
         print(f"{name}: internal error, nothing written: {exc}", file=sys.stderr)
         return 4
+    built.notes.insert(
+        0,
+        f".Print_Date {printed['Print_Date']}, .Print_Time {printed['Print_Time']} "
+        f"({formats.date} {formats.time}, {formats.source})",
+    )
+    built.notes.extend(layer_notes)
     for error in built.errors:
         print(f"{name}: ERROR: {error}", file=sys.stderr)
     if built.errors and not args.force:

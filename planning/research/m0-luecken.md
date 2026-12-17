@@ -74,6 +74,7 @@ Spalte „Herkunft“: Kennungen der Einzelbefunde in `result.json` (`sch-`, `pc
 | L18 | Sondertexte und Ländereinstellung: `.Layer_ID`, Datum und Dezimalzeichen wie Altium | klein | 0,3–0,8 | fab-4, fab-10 |
 | L19 | Lötstoppöffnung zweier Exposed Pads fehlt (AnalogBoard; Referenz passt evtl. nicht zum Stand) | groß | 0,5–1,5 | fab-12 |
 | L20 | Bemaßung auf der Pastenlage des Nutzens fehlt | klein | 0,3–0,8 | fab-11 |
+| L48 | Logo-Flächen (Regionen) im Bestückungsdruck: Altium zeichnet sie an den Kanten einige µm größer (DA08_CPU-Nutzen, Bauteil N1, 364 Stellen, zusammen 0,49 mm²; gefunden 17.12.2026) | klein | 0,1–0,3 | M2 Schritt 3 |
 | L21 | Stille Fehler: Ausgabe meldet „written“ trotz Board-Fehlern, leere Pick-and-Place ohne Meldung, fremde OLE-Datei als leere Platine | groß | 0,2–0,4 | fab-18, fab-15, crit-12 |
 | L22 | OutJob-/PrjPcb-Ausgabeeinstellungen in Fab-Optionen übersetzen (OutJob läuft sonst nur mit Altium) | groß | 1–2 | fab-6 |
 | L23 | Altiums Gerber-X2-Paket nachbilden (Bohrdaten als Gerber, Namen `<stem>_<Funktion>.gbr`, Zip, X2-Funktion des Bohrplans) – nur falls der Fertiger es verlangt (F12) | klein | 0,6–1,7 | fab-5, fab-19 |

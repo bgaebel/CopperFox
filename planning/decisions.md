@@ -534,3 +534,25 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   altium-monkeys Geometrie); altium-monkeys klassische Dateien (`.GTL` …) mit Excellon behalten
   (geht bei den Fertigern auch, ist aber nicht „wie Altiums Zip“, A14/F18); Upstream-Beitrag für
   Bohr-Gerber an altium-monkey (später möglich, blockiert M2 nicht).
+
+## E31 – Sondertexte in `cfx fab` wie Altium: Datum aus der Ländereinstellung, `.Layer_ID` (17.12.2026)
+
+- **Entscheidung:** `cfx fab` zeichnet `.Print_Date` und `.Print_Time` zum Ausgabezeitpunkt
+  `--moment` (Vorgabe: jetzt, Ortszeit) im Kurzdatums- und Zeitformat der Windows-Ländereinstellung
+  des Rechners, der die Ausgabe schreibt (`GetLocaleInfoEx`), wie Altium; `--date-format` und
+  `--time-format` (Windows-Schreibweise, z. B. `dd.MM.yyyy`) gehen vor. Ohne Windows gilt das
+  Format von Englisch (USA), wie Altiums Referenzen bei altium-monkey. Monats- und Tagesnamen
+  werden abgelehnt (Exit 2). Die Werte gehen als Parameter an altium-monkey
+  (`fab(parameters=…)`); `%TF.CreationDate` trägt denselben Zeitpunkt. `.Layer_ID` ersetzt cfx
+  vor dem Zeichnen im gelesenen Dokument (nur im Speicher) durch die Lagennummer des Texts
+  (Altiums alte Lagennummer, Top Layer = 1); auf anderen Lagen mit Hinweis im Log, weil nur
+  Top Layer gegen Altium belegt ist. Das Log nennt Datum, Uhrzeit, Format und Quelle.
+- **Begründung:** Gemessen 17.12. (`research/m2.md`): Altium schreibt „12.12.2026“ (deutsche
+  Ländereinstellung), altium-monkey fest „12/12/2026“; `.Layer_ID` zeichnet Altium als „1“,
+  altium-monkey wörtlich. Mit beidem sind Kupfer oben beider Nutzen und die Datumsstellen gleich
+  wie Altiums Zips. Die Ländereinstellung zu lesen statt ein Format fest einzubauen bildet
+  Altiums Verhalten nach; `--moment` macht Ausgaben wiederholbar (Gate-Tests).
+- **Alternativen:** festes deutsches Format (falsch auf anderen Rechnern, Altium richtet sich
+  nach Windows); Upstream-Änderung in altium-monkey (später möglich; dessen Formatierung ist
+  absichtlich die US-Form seiner Referenzen); `.Layer_ID` als Lagenposition im Aufbau (für Top
+  gleich, für andere Lagen unbelegt – offen in F30).

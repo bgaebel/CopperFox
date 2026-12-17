@@ -64,7 +64,7 @@ OpenCascade prints `***` lines on stdout; they are noise.
 | `cfx pcb repour [PCBDOC] [--polygon NAME]... [--out DIR] [--allow-altium]` | Altium's Repour (by hand after `RouteOnPcb.pas`) | the PcbDoc (pour pieces of the polygons, COPPERINVALIDATE cleared), `<Board>.pour.log` |
 | `cfx lib create-parts <parts_job.txt or modul_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `CreateLibParts.pas` | new PcbLib/SchLib files (never over existing ones) or parts added to libraries named with `ADD`, `<job>.log` |
 | `cfx lib normalize <libparams_job.txt> [--lib-root DIR] [--out DIR] [--allow-altium]` | `NormalizeLibParams.pas` | the SchLibs and SchDocs whose block changed something, `<job>.log` |
-| `cfx fab <PCBDOC> [--project PRJPCB] [--out DIR] [--zip NAME] [--force]` | Altium's Gerber X2 output | nothing in the PcbDoc: `<PcbDoc>_<function>.gbr` as Altium names them (drill files as Gerber X2), optionally `NAME.zip`, `<PcbDoc>.fab.log`; default folder `Project Outputs for <project>`, existing files only with `--force` (E30) |
+| `cfx fab <PCBDOC> [--project PRJPCB] [--out DIR] [--zip NAME] [--moment ISO] [--date-format P] [--time-format P] [--force]` | Altium's Gerber X2 output | nothing in the PcbDoc: `<PcbDoc>_<function>.gbr` as Altium names them (drill files as Gerber X2), optionally `NAME.zip`, `<PcbDoc>.fab.log`; default folder `Project Outputs for <project>`, existing files only with `--force` (E30) |
 | `cfx doctor [FOLDER] [--json]` | – | nothing: checks Python, the pinned altium-monkey, shapely, OpenCascade, git, Altium running, the venv location and a project folder (git, Altium files, files held by another program); exit 1 if a check found a problem (E27) |
 | `cfx mcp` | – | nothing itself: serves the commands above as MCP tools (see below) |
 
@@ -141,6 +141,9 @@ M2 (manufacturing) is in progress, plan in `planning/research/m2.md`. `cfx fab` 
 selects and renames the files as Altium's Gerber X2 output (`settings` reads the Gerber X2
 output of the PrjPcb: plotted layers as Altium V7 layer ids, decimals, profile, drill files),
 sets Altium's file attributes (`gerber_x2`) and writes the drill files as Gerber X2 itself
-(`drill`). Gate check: `tests/test_fab.py` (`GateTest`, needs `CFX_TESTDATA`) compares with the
+(`drill`). `.Print_Date`/`.Print_Time` are drawn at `--moment` in the date and time format of
+the Windows regional settings, as Altium does, and `.Layer_ID` as the text's layer number
+(`strings`, E31). Gate check: `tests/test_fab.py` (`GateTest`, needs `CFX_TESTDATA`) compares with the
 contents of Altium's zips through `tools/compare_gerber.py`. Known geometry gaps: inner layers
-of a panel (L15), special strings (L18), and the AnalogBoard items L16, L17, L19, L20.
+of a panel (L15), logo regions a few µm smaller than Altium's (L48), and the AnalogBoard items
+L16, L17, L19, L20.
