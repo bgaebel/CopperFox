@@ -453,3 +453,41 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   mitbauen (je Befehl verschieden, gehört eher zu einem `--dry-run`); Prüfen der
   Testdaten-Variablen `CFX_TESTDATA`/`CFX_TEMPLATE` (nur für die Entwicklung, steht in
   `docs/development.md`).
+
+## E28 – Prüfschleife F21: `tools/altium_check.py` (17.12.2026)
+
+- **Entscheidung:**
+  1. **Aufruf:** `X2.EXE -RScriptingSystem:RunScript(ProjectName="<Lauf>\cfx_check.PrjScr"|ProcName="cfx_check.pas>CfxCheck")`,
+     als ein String an `CreateProcess` (kein `cmd`, also kein `^|`). Läuft Altium schon, übernimmt
+     die laufende Instanz das Skript (Community-Quellen, offiziell nicht dokumentiert; prüft der
+     erste Lauf `ping`). Altium wird nur mit `--quit` und nur dann beendet, wenn das Werkzeug es
+     gestartet hat (`Client:QuitFromEDAClient`).
+  2. **Nur Kopien:** Jede Datei (PcbDoc oder PrjPcb mit seinen Dokumenten) wird in einen neuen
+     Laufordner unter `--out` kopiert, einmal nach `work/` (öffnet Altium) und einmal nach
+     `orig/` (bleibt unberührt). Absolute oder aus dem Projektordner führende Dokumentpfade
+     werden abgelehnt (die Kopie würde sonst aufs Original zeigen).
+  3. **Erzeugtes Skript, nur erprobte Aufrufe:** Das Werkzeug schreibt je Lauf ein DelphiScript.
+     Es nutzt nur Aufrufe, die die DelphiScripts der Vorlage in diesem Altium (Develop 26.12) schon
+     verwendet haben (`Client.OpenDocument/ShowDocument/CloseDocument`, `DoFileSave('')`,
+     `ResetParameters/AddStringParameter/RunProcess('WorkspaceManager:OpenObject')`,
+     Polygon-Iterator und `Rebuild` wie `GndFlaechen.pas`), dazu aus der Recherche
+     `DM_Compile` und das OutJob-Muster `WorkspaceManager:GenerateReport` mit
+     `ObjectKind=OutputBatch`, `Action=Run`. Jeder Schritt läuft in `Try..Except` und schreibt
+     eine eigene Datei `steps/NN_<schritt>.txt` (`ok …` oder `error: …`), am Ende `done.txt`.
+     Python listet den Ordner nur und liest erst nach `done.txt` (oder dem Timeout), damit es nie
+     eine Datei hält, die Altium gerade schreibt.
+  4. **DRC und Validate über ein OutJob**, das Björn einmal anlegt (Design Rules Check und
+     Electrical Rules Check); ein OutJob braucht ein Projekt, also bekommt ein einzelnes PcbDoc
+     ein erzeugtes `cfx_check.PrjPcb`. Ausgewertet wird der DRC-Textbericht (`*.drc`); `diff`
+     vergleicht zwei Berichte je Regel und Verstoß.
+  5. **E26 mitprüfen:** `--save` lässt Altium die Kopie speichern; das Werkzeug listet die
+     OLE-Ströme, die sich gegenüber `orig/` geändert haben.
+- **Grund:** E23 (Entwicklerwerkzeug, kein `cfx`-Befehl). Ein Lauf darf Björns Dateien nie
+  ändern, auch wenn ein Skriptschritt fehlschlägt; die Schrittdateien zeigen beim ersten Lauf
+  genau, welcher unerprobte Aufruf (OutJob, Compile, Speichern eines PcbDoc) geht.
+- **Alternativen:** `ScriptingSystem:RunScriptFile` mit der `.pas` allein (offiziell
+  dokumentiert, aber nur aus Altium heraus belegt; bleibt Rückfall, wenn `RunScript` scheitert);
+  DRC über einen eigenen PCB-Prozess statt OutJob (Prozessname und Parameter nicht dokumentiert,
+  der dokumentierte Befehl öffnet einen Dialog); Fernsteuerung der Oberfläche per Tastendruck
+  (zerbrechlich); Skript in Björns PCB-Projekt einbauen (ändert seine Projektdatei).
+

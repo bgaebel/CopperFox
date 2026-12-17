@@ -5,6 +5,25 @@ Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Date
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
 
+## 17.12.2026 (Mittag) – Claude Code, M1a: Werkzeug für die Prüfschleife F21
+
+1. Drei Commits gepusht (F25-Dateien, F25-Ergebnis, F25 bestanden).
+2. Recherche Altium-Automatisierung (Quellen in `research/m1a.md`): Aufruf
+   `X2.EXE -RScriptingSystem:RunScript(...)` nur aus Community-Quellen belegt, laufende Instanz
+   übernimmt; OutJob über `WorkspaceManager:GenerateReport`; kein Beleg für DRC ohne Dialog.
+   Erprobte Aufrufe aus den DelphiScripts der Vorlage (Git-Stand 124beaf) zusammengetragen.
+3. `tools/altium_check.py` gebaut (E28): `ping`, `run` (Kopien nach `orig/` und `work/`,
+   erzeugtes DelphiScript mit einer Ergebnisdatei je Schritt, `--repour`, `--save` mit Liste
+   der geänderten OLE-Ströme für E26, `--outjob` mit erzeugtem PrjPcb), `diff` für zwei
+   DRC-Textberichte; Ablauf als Zustandsautomat. `tests/test_altium_check.py`: 18 Tests grün,
+   ein Thread spielt Altium. Trockenlauf auf `Probe_repour.PcbDoc`, Björns DRC-Bericht vom
+   17.12. geparst (188 Verstöße, alle Zeilen den Regeln zugeordnet).
+4. Doku: `tools/README.md`, `docs/development.md`; Planung: E28, F21 in `status.md`,
+   `research/m1a.md`.
+
+**Nächster Schritt:** erster Lauf mit Björn am Rechner: `ping`, dann OutJob anlegen, dann
+`run` auf den F25-Dateien.
+
 ## 17.12.2026 (Vormittag) – Claude Code, M1a: F25 geprüft, C218.1 geklärt
 
 1. Björn hat F25 in Altium geprüft: A (`pour-gnd`) „alles super, keine Fehler“, C (Probe)

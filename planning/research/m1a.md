@@ -536,6 +536,30 @@ Prüfdateien für Björn: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\altium
 - Björn 17.12.: „Ja, bestanden“. F25 erledigt; die Abweichung bei B ist ein bekannter Rest
   (Klärung in F21).
 
+## Prüfschleife F21: Werkzeug (17.12.2026)
+
+Quellen (gelesen 17.12.2026): Altium-Doku „Running Scripts“
+(https://www.altium.com/documentation/altium-designer/scripting/running-scripts:
+`ScriptingSystem:RunScriptFile` mit `FileName|ProcName`, `RunScript` mit
+`ProjectName|ProcName`; Kommandozeile nicht dokumentiert) und DRC-Seite
+(https://altium.com/documentation/altium-designer/pcb-cmd-designrulecheckdesignrulecheck-ad?version=17:
+Bericht `Design Rule Check - <Board>.drc/.html` im Output Path, Befehl öffnet den Dialog).
+Community: pcb2step_converter (https://github.com/IlyhaKirillov/pcb2step_converter:
+`X2.EXE -RScriptingSystem:RunScript(ProjectName="…PrjScr"|ProcName="unit.pas>Proc")`, laufende
+Instanz übernimmt, `Client:QuitFromEDAClient`, OutJob ohne Projekt erzeugt 0 Dateien,
+Schrägstriche in Pfaden ebenso), Altium-CI-Artikel
+(https://resources.altium.com/p/continuous-integration-implementation-using-altium-designer)
+und inmys-Wiki (https://wiki.inmys.ru/doku.php?id=wiki%3Aaltium%3Aoutput_job_cli%3Astart):
+OutJob mit `WorkspaceManager:GenerateReport`, `ObjectKind=OutputBatch`, `Action=Run`, Projekt
+vorher mit `WorkspaceManager:OpenObject`, `DM_Compile`. Kein Beleg gefunden für einen
+DRC-Prozess ohne Dialog und für das Auslesen der Validate-Meldungen per Skript.
+
+Ergebnis: `tools/altium_check.py` (E28) mit `ping`, `run` und `diff`. Trockenlauf auf
+`Probe_repour.PcbDoc`: Laufordner mit `orig/`, `work/`, Skript und Skriptprojekt, das Skript
+nennt nur die Arbeitskopie. 18 Tests ohne Altium (ein Thread spielt Altium: Schrittdateien,
+DRC-Bericht, gespeicherte Kopie, Timeout). Noch nicht in Altium gelaufen; Björns DRC-Bericht
+vom 17.12. (`Design Rule Check - DA08_CPU_pour-gnd.drc`) liest der Parser: 188 Verstöße, Un-Routed 7.
+
 ## Abgeleitete Daten (L7, 16.12.2026)
 
 Dreiweg-Vergleich der OLE-Ströme: History-Stand vorher, Ergebnis von `cfx`, Altiums Stand
