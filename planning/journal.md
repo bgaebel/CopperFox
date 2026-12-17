@@ -4,6 +4,23 @@ Laufendes Arbeitsprotokoll: was in jeder Session getan wurde, neueste Session ob
 Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Dateien, Verweise auf
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
+
+## 17.12.2026 – Claude Code, M1a: F25-Prüfdateien neu, erster MCP-Aufruf aus Claude
+
+1. Björn fragte, was bei F25 und F21 genau zu prüfen ist.
+2. F25-Dateien auf diesem Rechner neu erzeugt (die alten liegen auf dem Rechner
+   `bjoern.gaebel`): History-Stände in `%USERPROFILE%\CopperFox-work\m1a-pour\src\`, Güsse
+   über die `copperfox`-MCP-Werkzeuge (`pcb_pour_gnd`, `pcb_repour`, je mit `out`) nach
+   `altium-check\`, Referenzen und Ausgangsstände daneben, dazu Probe 60/61 für die Stellen
+   U400.2 und U200.16. Ergebnis wie am 16.12. (pour-gnd 3/1/1/4 Stücke, 7 offene
+   GND-Verbindungen wie Altium; repour GND_TOP 8 Stücke). `README.txt` mit sechs Prüfpunkten
+   und den Koordinaten der drei bekannten Stellen.
+3. Damit ist der erste Werkzeugaufruf aus einer Claude-Session erledigt (`research/m1a.md`).
+   F25 in `status.md` auf den neuen Pfad gestellt.
+
+**Nächster Schritt:** Björn prüft F25; Prüfschleife F21 bauen (Werkzeug unter `tools/`) und
+den ersten Lauf mit Björn ansetzen.
+
 ## 17.12.2026 (Nacht) – Claude Code, M1a: Vorlage auf `cfx` umgestellt (L9)
 
 Gearbeitet im Vorlagen-Repo (`Dropbox\_Entwicklung\Elektronik\Altium-Projekt-Vorlage`), als

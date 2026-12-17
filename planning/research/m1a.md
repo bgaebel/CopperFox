@@ -550,6 +550,8 @@ stdio-Protokoll ohne neue Abhängigkeit (`src/copperfox/mcp/`).
 - In Claude Code eingetragen (16.12.2026, mit dem `claude.exe` der Desktop-App, Scope local):
   `claude mcp get copperfox` meldet „Connected“. Ein Werkzeugaufruf aus einer Claude-Session
   steht noch aus (die Werkzeuge erscheinen erst in einer neuen Session).
+- Erster Aufruf aus einer Claude-Session (17.12.2026): `pcb_pour_gnd` und zweimal `pcb_repour`
+  mit `out` (F25-Dateien), Exit 0, Protokolle im Ergebnis; Zahlen wie in der Prüfrunde vom 16.12.
 
 ## Unabhängige Prüfung (14.12.2026)
 
