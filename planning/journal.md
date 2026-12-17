@@ -20,7 +20,11 @@ A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `deci
 4. Ergebnis in `research/m1a.md` (F25) und `status.md` (F25 → Rückfrage, ob B als bekannter
    Rest gilt).
 
-**Nächster Schritt:** Björn entscheidet, ob F25 bestanden ist; dann F21 bauen.
+5. Björn: „Ja, bestanden“. F25 in `status.md` erledigt, Nachtrag in E24, Roadmap-Status M1a
+   nachgeführt (L9 und F25 erledigt, offen L12/F21).
+
+**Nächster Schritt:** Prüfschleife F21 bauen (Werkzeug unter `tools/`, E23), ersten Lauf mit
+Björn ansetzen; danach M1a-Gate.
 
 ## 17.12.2026 – Claude Code, M1a: F25-Prüfdateien neu, erster MCP-Aufruf aus Claude
 

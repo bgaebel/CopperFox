@@ -533,6 +533,8 @@ Prüfdateien für Björn: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\altium
   eigenen Via bei 41,825/15,725 mm, C216.1, C217.1 und C219.1 haben Vias, und GND hat keine
   offene Verbindung (88 GND-Vias statt 13). Die Prüfstände sind also Zwischenstände vor
   diesem Schritt.
+- Björn 17.12.: „Ja, bestanden“. F25 erledigt; die Abweichung bei B ist ein bekannter Rest
+  (Klärung in F21).
 
 ## Abgeleitete Daten (L7, 16.12.2026)
 

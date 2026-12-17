@@ -369,6 +369,9 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   Polygonen ab (Exit 2), bis bekannt ist, wie Altium gemischte GUID-Zeilen (0x0457/0x040A)
   zählt; Repour bestehender Polygone geht. Die Landeregel der Stege (`LANDING_FRACTION`,
   `LANDING_DEPTH`, `BLOCK_EXTENSION`) ist an fünf Ständen angepasst und bleibt bis F21/F25.
+- **Nachtrag 17.12.2026:** F25 bestanden (Björn in Altium): `pour-gnd` und Probe ohne Befund,
+  beim Repour kleine Abweichungen an Engstellen der Top-Lage. Sie gelten als bekannter Rest;
+  Hals- und Landeregel klärt F21.
 
 ## E25 – `cfx mcp`: MCP-Server aus dem Befehlsgerüst (16.12.2026)
 
