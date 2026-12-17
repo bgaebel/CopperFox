@@ -513,6 +513,27 @@ die meisten auch ohne `CFX_TESTDATA`.
 Prüfdateien für Björn: `C:\Users\bjoern.gaebel\CopperFox-work\m1a-pour\altium-check\`
 (README.txt mit sechs Prüfpunkten, F25).
 
+**Ergebnis F25 (Björn in Altium, 17.12.2026; Dateien neu erzeugt auf dem Rechner `bjoer`,
+`C:\Users\bjoer\CopperFox-work\m1a-pour\altium-check\`):**
+- A (`cfx pcb pour-gnd`, History 80): ohne Befund. Björns DRC: Clearance, Short-Circuit und
+  Modified Polygon je 0; Un-Routed 7, dieselben GND-Verbindungen, die `cfx` meldet und die
+  Altiums 81 auch hat. Übrige Verstöße (Mask Sliver 76, Silk 8, Net Antennae 4, Rooms 93)
+  haben mit dem Guss nichts zu tun.
+- B (`cfx pcb repour`, History 85): Repour All in Altium ändert die Top-Lage ein wenig, vor
+  allem an schmalen Stellen. Das sind die bekannten Reste der Hals- und Stegregel (oben, E24);
+  Altiums Ergebnis wurde nicht gespeichert, also noch nicht vermessen.
+- C (Probe, History 60): ohne Befund.
+- C218.1 ohne Anschluss an ein GND-Via (Björn: „Routing-Fehler?“): kein Fehler des Gusses.
+  In den Prüfständen 80/81 und 85/86 hat C218.1 kein GND-Via; das Via daneben
+  (40,386/14,478 mm) ist `#RST`. Das Pad sitzt mit C217.1 auf einer Top-Insel von 5,6 mm², die
+  `#RST`-, `VREF+`- und `VDDA`-Bahnen einschließen; Altium und `cfx` lassen sie gleich stehen.
+  C216.1 und C219.1 haben ebenso kein GND-Via. Die Vorlage setzt die GND-Vias der Kondensatoren
+  erst in Schritt 5 (`tools/gnd_flaechen.py`, „zuerst die GND-Pads der Kondensatoren“, seit
+  06.12.). Im heutigen `DA08_CPU.PcbDoc` (nach History 91) hat C218.1 eine GND-Bahn zu einem
+  eigenen Via bei 41,825/15,725 mm, C216.1, C217.1 und C219.1 haben Vias, und GND hat keine
+  offene Verbindung (88 GND-Vias statt 13). Die Prüfstände sind also Zwischenstände vor
+  diesem Schritt.
+
 ## Abgeleitete Daten (L7, 16.12.2026)
 
 Dreiweg-Vergleich der OLE-Ströme: History-Stand vorher, Ergebnis von `cfx`, Altiums Stand

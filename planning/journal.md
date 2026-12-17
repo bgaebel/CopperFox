@@ -5,6 +5,23 @@ Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Date
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
 
+## 17.12.2026 (Vormittag) – Claude Code, M1a: F25 geprüft, C218.1 geklärt
+
+1. Björn hat F25 in Altium geprüft: A (`pour-gnd`) „alles super, keine Fehler“, C (Probe)
+   ohne Befund, B (`repour`): Repour All ändert die Top-Lage ein wenig, vor allem an schmalen
+   Stellen. Frage: C218.1 hängt in allen Dateien nicht am GND-Via – Routing-Fehler?
+2. Björns DRC zu A ausgewertet: Clearance, Short-Circuit, Modified Polygon je 0, Un-Routed 7
+   (dieselben wie bei `cfx` und Altiums 81).
+3. C218.1 untersucht (Geometrie aus 80, `cfx`-Ergebnis, Altiums 81 und 86, heutiges
+   DA08_CPU.PcbDoc, nur gelesen): Das Via daneben ist `#RST`; C218.1 und C217.1 sitzen auf
+   einer eingeschlossenen Top-Insel ohne GND-Via, C216.1 und C219.1 ebenso. Die GND-Vias der
+   Kondensatoren setzt Schritt 5 der Vorlage (`gnd_flaechen.py`) später; im heutigen Board ist
+   C218.1 über Bahn und eigenes Via angeschlossen, GND ohne offene Verbindung. Kein Gussfehler.
+4. Ergebnis in `research/m1a.md` (F25) und `status.md` (F25 → Rückfrage, ob B als bekannter
+   Rest gilt).
+
+**Nächster Schritt:** Björn entscheidet, ob F25 bestanden ist; dann F21 bauen.
+
 ## 17.12.2026 – Claude Code, M1a: F25-Prüfdateien neu, erster MCP-Aufruf aus Claude
 
 1. Björn fragte, was bei F25 und F21 genau zu prüfen ist.
