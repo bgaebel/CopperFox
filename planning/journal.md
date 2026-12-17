@@ -5,6 +5,22 @@ Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Date
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
 
+## 17.12.2026 (Nachmittag) – Claude Code, M2 begonnen: Bestandsaufnahme und Arbeitsplan
+
+1. Björn: „M2 Fertigung“ (F28). Status und Roadmap: M2 in Arbeit.
+2. Bestandsaufnahme der drei Gate-Platinen mit `tools/make_fab.py` und `tools/compare_gerber.py`
+   gegen den Inhalt von Altiums Zips (`%USERPROFILE%\CopperFox-work\m2-baseline\`; AnalogBoard
+   aus History `~(90)` in eine Kopie gelegt): EtherCAT 10/10, DA08_CPU-Nutzen 13/17,
+   AnalogBoard 11/17 gleich, wie in M0.
+3. `compare_gerber.py` liest Aperture Blocks (`%AB`), sonst brach der AnalogBoard-Vergleich ab;
+   `tests/test_compare_gerber.py` (3 Tests).
+4. Befunde: Altiums Gerber-X2-Ausgabe kommt ohne OutJob; das Zip entsteht von Hand nach der
+   Ausgabe, die Revision im Namen steht in keinem Parameter (F29). Bohrplan nicht im Zip.
+5. Arbeitsplan `research/m2.md` (sieben Schritte, EtherCAT zuerst).
+
+**Nächster Schritt:** `cfx fab` mit Altiums Dateisatz und Bohrdaten als Gerber (Schritte 1–2);
+F29 klärt Zip-Name und Ausgabeordner.
+
 ## 17.12.2026 (Mittag) – Claude Code, M1a: Werkzeug für die Prüfschleife F21, M1a abgeschlossen
 
 1. Drei Commits gepusht (F25-Dateien, F25-Ergebnis, F25 bestanden).

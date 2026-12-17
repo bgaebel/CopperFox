@@ -5,7 +5,7 @@
 - **Datum:** 17.12.2026
 - **Meilenstein:** M1a Vorlage ohne DelphiScripts – **abgeschlossen 17.12.2026** (Gate mit Björns
   Prüfungen F25/F26, Prüfschleife F21 pausiert, E29); M0 abgeschlossen 14.12.2026 (Go, E14).
-  Nächster Meilenstein offen (F28)
+  **Nächster Meilenstein: M2 Fertigung** (Björn 17.12.2026, F28) – begonnen
 - **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
   `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
   Paket `src/copperfox/` mit `cfx` (`pip install -e .`, F22), Schreibschutz `guard.py` (L11:
@@ -46,11 +46,11 @@
   `CFX_TESTDATA`; ohne werden die History-Tests übersprungen; zwei Log-Vergleiche mit
   PlaceOnPcb.pas springen aus, seit Altium-Läufe am 06.12. die Logs ersetzt haben). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** Björn wählt den nächsten Meilenstein (F28): M1b (Update PCB und Libraries),
-  M2 (Fertigung) oder M3 (DRC und Pour-Feinschliff, dort auch Hals- und Landeregel aus E24);
-  laut Roadmap können M2 und M3 parallel zu M1b laufen, M4 braucht nur M0.
+- **Nächster Schritt:** M2 Schritt 1–2 (`research/m2.md`): `cfx fab` mit Altiums Dateisatz und
+  Bohrdaten als Gerber, Ziel EtherCAT ganz gleich. Bestandsaufnahme 17.12.: EtherCAT 10/10,
+  DA08_CPU-Nutzen 13/17, AnalogBoard 11/17 gleich (wie M0); F29 (Zip-Name, Ausgabeordner) offen.
   Linux-Prüfung auf später verschoben
-- **Blockiert durch:** F28 (Wahl des nächsten Meilensteins)
+- **Blockiert durch:** nichts
 
 ## Offene Fragen
 
@@ -83,4 +83,5 @@
 | F25 | Prüfung in Altium (Dateien neu erzeugt 17.12.2026 auf dem Rechner `bjoer`: `C:\Users\bjoer\CopperFox-work\m1a-pour\altium-check\`, README.txt daneben). **Geprüft von Björn 17.12.:** A (`pour-gnd`) ohne Befund, DRC ohne Clearance-, Short- und Polygon-Verstöße, Un-Routed 7 wie Altium; C (Probe) ohne Befund; B (`repour`): Altiums Repour All ändert die Top-Lage ein wenig, vor allem an schmalen Stellen (bekannte Hals- und Stegregel, E24, Klärung in F21). C218.1 ohne GND-Via ist kein Gussfehler: Zwischenstand vor Schritt 5 der Vorlage (`gnd_flaechen.py` setzt die GND-Vias der Kondensatoren); im heutigen DA08_CPU.PcbDoc angeschlossen (`research/m1a.md`). | Björn | erledigt 17.12.2026: Björn „Ja, bestanden“; die Abweichung bei B gilt als bekannter Rest (Hals- und Stegregel, Klärung in F21) |
 | F26 | Prüfung in Altium (L9, M1a-Gate): `C:\Users\bjoer\CopperFox-work\m1a-vorlage\` – Ablauf der Vorlage an einer Kopie von DA08_CPU nur mit `cfx` (Schaltplan aus `job.txt`, Platzierung, Routing-Kette, GND-Guss, Repour, Fräskontur; Libraries mit `--out`). Öffnen Projekt, Blätter, PcbDoc und Libraries ohne Meldung? Validate nur mit den erwarteten Warnungen? Polygone gegossen, Fräskontur auf Mechanical 6, DRC ohne Verstöße, die nicht aus dem Routing selbst kommen? Rechnet Altium die Luftlinien beim Öffnen neu? Einzelheiten in `README.txt` dort | Björn | erledigt 17.12.2026: „ging alles ohne Meldung auf, Validate sauber“. DRC: 183 Verstöße, keiner aus der Datei (Modified Polygon, Width, Hole Size, Polygon-Clearance, Umriss je 0): 93 Room (Vorgabe-Rooms aus v40), 72 Solder Mask Sliver, 8 Bestückungsdruck, 4 Un-Routed + 1 Antenne (die offenen GND-Pads aus dem Pour-Log), 4 an J208/Montageloch (J208 in v40 gesperrt, nicht bewegt), 1 Hole To Hole zweier Vias – Platzierung und Routing der Vorlage, nicht cfx. Rest → F27 |
 | F27 | Vorlage: Die `cfx`-Ergebnisse sind in Altium abgenommen (F26). Sollen die DelphiScripts (`tools/*.pas`, `Schaltplan-Generator.PrjScr`) aus der Vorlage entfernt werden oder als Rückfall bleiben? Offen aus F26 auch: ändert Altiums Repour All am Probelauf-PcbDoc sichtbar etwas (wie F25)? | Björn | erledigt 17.12.2026: Björn „keine Ahnung … brauchen wir die noch?“, dann zum Vorschlag „ja, mach so“: sechs Skripte entfernt (Vorlage, zurückholbar aus Git-Stand 124beaf), `GndFlaechen.pas` bleibt als Rückfall für Split Planes (pour-gnd legt dort keine Polygone an) und bis F25. Repour-All-Vergleich gehört zu F25 |
-| F28 | M1a ist abgeschlossen (E29). Welcher Meilenstein kommt als Nächstes: M1b (Update PCB aus dem Schaltplan, Update from Libraries, PlaceFromNetlist vollständig), M2 (Gerber-X2-Zip wie Altium) oder M3 (DRC, Pour-Feinschliff)? Laut Roadmap können M2 und M3 parallel zu M1b laufen; M4 (Viewer und Editor-Kern) braucht nur M0 | Björn | offen |
+| F28 | M1a ist abgeschlossen (E29). Welcher Meilenstein kommt als Nächstes: M1b (Update PCB aus dem Schaltplan, Update from Libraries, PlaceFromNetlist vollständig), M2 (Gerber-X2-Zip wie Altium) oder M3 (DRC, Pour-Feinschliff)? Laut Roadmap können M2 und M3 parallel zu M1b laufen; M4 (Viewer und Editor-Kern) braucht nur M0 | Björn | erledigt 17.12.2026: „M2 Fertigung“ |
+| F29 | M2: Das Gerber-X2-Zip macht Altium nicht selbst (bei EtherCAT 44 s nach den Gerber-Dateien, nicht im Status-Bericht, nur die `.gbr`-Dateien). Die Revision im Namen (`DA08_CPU_EtherCATConnectBoard_Rev10.zip`, `DA08_CPU_Panel_150_Panel_Rev11.zip`, `DA08_AnalogBoard_Panel_Rev40.zip`) steht in keinem Projektparameter. Wie entsteht das Zip bei dir, woher kommt die Revision, und wohin soll `cfx fab` schreiben (Vorschlag: wie Altium nach `Project Outputs for <Projekt>`, Zip-Name mit `--zip NAME` angeben)? | Björn | offen |

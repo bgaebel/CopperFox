@@ -196,6 +196,8 @@ class GerberReader:
         self.repeat: tuple[int, int, float, float] = (1, 1, 0.0, 0.0)
         self.function = ""
         self.hits: list[Hit] = []
+        # open aperture blocks (%ABDnn*% … %AB*%): saved drawing state and the block's D code
+        self.blocks: list[tuple[list, list | None, tuple, bool, int]] = []
 
     # --- input ---------------------------------------------------------------------------
 
@@ -240,8 +242,10 @@ class GerberReader:
                 self.parameter(statement)
 
     def parameter(self, statement: str) -> None:
-        """One extended statement (FS, MO, AD, LP, SR, TF)."""
-        if statement.startswith("FS"):
+        """One extended statement (FS, MO, AD, AB, LP, SR, TF)."""
+        if statement.startswith("AB"):
+            self.aperture_block(statement[2:])
+        elif statement.startswith("FS"):
             m = re.match(r"FS([LT])([AI])X(\d)(\d)Y(\d)(\d)", statement)
             self.omit_trailing = m.group(1) == "T"
             self.integers, self.decimals = int(m.group(3)), int(m.group(4))
@@ -265,6 +269,22 @@ class GerberReader:
                 self.block = []
         elif statement.startswith("TF.FileFunction,"):
             self.function = statement.split(",", 1)[1]
+
+    def aperture_block(self, text: str) -> None:
+        """AB statement: ``ABDnn`` opens a block aperture, a bare ``AB`` closes it.
+
+        The objects between them, with their own polarities, become the aperture's shape;
+        flashing it places that shape with the current polarity.
+        """
+        if text:
+            code = int(re.fullmatch(r"D(\d+)", text).group(1))
+            self.blocks.append((self.items, self.block, self.repeat, self.dark, code))
+            self.items, self.block, self.repeat, self.dark = [], None, (1, 1, 0.0, 0.0), True
+            return
+        self.close_contour()
+        shape = compose(self.items)
+        self.items, self.block, self.repeat, self.dark, code = self.blocks.pop()
+        self.apertures[code] = Aperture(shape)
 
     def define_aperture(self, text: str) -> None:
         """AD statement: D code, template and parameters."""
@@ -452,11 +472,16 @@ class GerberReader:
 
     def image(self):
         """The final image: dark shapes minus later clear shapes, in order."""
-        result = EMPTY
-        for dark, run in groupby(self.items, key=lambda item: item[0]):
-            merged = shapely.union_all([g for _, g in run if not g.is_empty])
-            result = result.union(merged) if dark else result.difference(merged)
-        return polygonal(result)
+        return compose(self.items)
+
+
+def compose(items: list[tuple[bool, object]]):
+    """Dark shapes minus later clear shapes, in order (an image or an aperture block)."""
+    result = EMPTY
+    for dark, run in groupby(items, key=lambda item: item[0]):
+        merged = shapely.union_all([g for _, g in run if not g.is_empty])
+        result = result.union(merged) if dark else result.difference(merged)
+    return polygonal(result)
 
 
 def polygonal(geometry):
