@@ -568,6 +568,9 @@ Sekunden nach dem Aufruf; keine Verzögerung wie in der Community beschrieben (d
 global registriertem Skriptprojekt). Ob Altium das Skriptprojekt danach im Projects-Panel
 offen hält, ist noch zu sehen (Björn).
 
+Danach angehalten (E29): Das M1a-Gate gilt mit F25/F26; OutJob und `run` folgen erst, wenn ein
+Meilenstein den Vergleich mit Altium braucht.
+
 ## Abgeleitete Daten (L7, 16.12.2026)
 
 Dreiweg-Vergleich der OLE-Ströme: History-Stand vorher, Ergebnis von `cfx`, Altiums Stand

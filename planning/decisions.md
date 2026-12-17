@@ -491,3 +491,21 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   der dokumentierte Befehl öffnet einen Dialog); Fernsteuerung der Oberfläche per Tastendruck
   (zerbrechlich); Skript in Björns PCB-Projekt einbauen (ändert seine Projektdatei).
 
+## E29 – M1a-Gate geschlossen, Prüfschleife F21 pausiert (17.12.2026)
+
+- **Entscheidung:** M1a ist abgeschlossen. Das Gate gilt mit Björns Prüfungen in Altium als
+  erfüllt statt über die Prüfschleife (L12): Claude hat den Ablauf der Vorlage an einer
+  DA08_CPU-Kopie nur mit `cfx` ausgeführt, der Selbsttest der Vorlage ist grün, Altium öffnet
+  die Ergebnisse ohne Meldung und Validate ist sauber (F26); der Guss ist abgenommen (F25). Die
+  Prüfschleife F21 wird angehalten: `tools/altium_check.py` und der erfolgreiche `ping` bleiben
+  im Repository, OutJob und `run` folgen erst, wenn ein Meilenstein den Vergleich mit Altium
+  braucht. Die Klärung der Hals- und Landeregel (bisher „bis F21/F25“, E24) wandert nach M3
+  (Pour wie Altium in der Wirkung, L34/L35).
+- **Grund:** Björn (17.12.2026): „wozu? CopperFox soll nicht mit Altium kooperieren, sondern
+  eigenständig sein“, dann „Pausieren, Gate schließen“. Was das Gate prüfen soll, ist mit F25
+  und F26 von Hand geprüft; „geprüft über L12“ war der geplante Weg, nicht der Zweck. Weitere
+  Arbeit an der Schleife hätte für M1a nichts Neues gezeigt.
+- **Alternativen:** F21 zu Ende führen (OutJob anlegen, `run` auf den F25-Dateien) und erst dann
+  das Gate schließen (bindet Björn ohne neuen Befund); das Werkzeug ganz entfernen (der
+  Vergleich mit Altium kann in M2/M3 wieder nützlich sein, das Werkzeug kostet liegend nichts).
+

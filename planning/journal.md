@@ -5,7 +5,7 @@ Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Date
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
 
-## 17.12.2026 (Mittag) – Claude Code, M1a: Werkzeug für die Prüfschleife F21
+## 17.12.2026 (Mittag) – Claude Code, M1a: Werkzeug für die Prüfschleife F21, M1a abgeschlossen
 
 1. Drei Commits gepusht (F25-Dateien, F25-Ergebnis, F25 bestanden).
 2. Recherche Altium-Automatisierung (Quellen in `research/m1a.md`): Aufruf
@@ -25,8 +25,15 @@ A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `deci
    laufende Instanz übernahm das Skript, kein zweiter Prozess blieb
    (`%USERPROFILE%\CopperFox-work\altium-check\20261217-110613\`).
 
-**Nächster Schritt:** Björn legt das OutJob an (Design Rules Check, Electrical Rules Check);
-dann `run` auf den F25-Dateien.
+6. Björn: „wozu? CopperFox soll nicht mit Altium kooperieren, sondern eigenständig sein.“
+   Erklärt: CopperFox braucht Altium für keine Funktion (E23), das Werkzeug wäre nur ein
+   Vergleich für die Entwicklung, und das M1a-Gate ist mit F25/F26 schon von Hand geprüft.
+   Björn: „Pausieren, Gate schließen“.
+7. **M1a abgeschlossen (E29).** F21 pausiert, F28 (nächster Meilenstein) neu; Roadmap, Status,
+   E29, `research/m1a.md`, `docs/development.md` nachgeführt. Hals- und Landeregel aus E24
+   wandern nach M3.
+
+**Nächster Schritt:** Björn wählt den nächsten Meilenstein (F28: M1b, M2 oder M3).
 
 ## 17.12.2026 (Vormittag) – Claude Code, M1a: F25 geprüft, C218.1 geklärt
 

@@ -3,8 +3,9 @@
 Open-source schematic, PCB and manufacturing toolchain that works **directly on Altium Designer files**
 (SchDoc, PcbDoc, SchLib, PcbLib, PrjPcb) – no Altium installation, no login, Windows and Linux.
 
-> Status: milestone M1a (replace the Altium template's DelphiScripts). All seven scripts are
-> ported (commands below), and `cfx mcp` offers them as MCP tools. Setup:
+> Status: milestone M1a (replace the Altium template's DelphiScripts) is complete. All seven
+> scripts are ported (commands below), the template runs on `cfx`, and `cfx mcp` offers the
+> commands as MCP tools. The next milestone is not chosen yet. Setup:
 > [`docs/development.md`](docs/development.md).
 
 ## Goals

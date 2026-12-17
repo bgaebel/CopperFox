@@ -131,6 +131,6 @@ reached only by that spoke survives) or none where Altium places one, and the ne
 some passages slightly narrower than the neck width that Altium keeps.
 
 Derived data (connections, net lengths, drill symbols; L7) stay as they are and move to
-M2/M3 (decision E26). Remaining in M1a: the first run of the Altium check loop
-(`tools/altium_check.py`, L12, F21, decisions E23 and E28) with Björn at the machine. The
-template runs on `cfx` since 17.12.2026 (L9).
+M2/M3 (decision E26). M1a is complete (17.12.2026, decision E29): the template runs on `cfx`
+(L9) and its results were accepted in Altium by hand. The Altium check loop
+(`tools/altium_check.py`, decisions E23 and E28) is built and paused.
