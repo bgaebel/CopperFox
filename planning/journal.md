@@ -44,8 +44,13 @@ Vorlage: Commit 124beaf dort (Changelog 17.12.2026); fremde offene Änderungen d
    Montageloch schon in v40). Für die Vorlage notiert: Routing-Werkzeuge prüfen den Lötstopp
    nicht; Schritt 5 kann eine Antenne legen.
 
-**Nächster Schritt:** F27 (DelphiScripts in der Vorlage entfernen oder als Rückfall behalten,
-Björn); M1a-Gate mit der Prüfschleife (F21) abschließen.
+9. F27 mit Björn: sechs DelphiScripts aus der Vorlage entfernt (PlaceFromNetlist, PlaceOnPcb,
+   RouteOnPcb, FraesKontur, CreateLibParts, NormalizeLibParams); `GndFlaechen.pas` bleibt im
+   gekürzten `Schaltplan-Generator.PrjScr` als Rückfall für Split Planes (pour-gnd legt dort
+   keine Polygone an) und bis F25. README, `schritt.py`, Changelog der Vorlage nachgezogen.
+
+**Nächster Schritt:** F25 (Björn, cfx-Guss gegen Altium; danach auch `GndFlaechen.pas` weg,
+sobald Split Planes in cfx gehen); M1a-Gate mit der Prüfschleife (F21) abschließen.
 
 ## 16.12.2026 (spät) – Claude Code, M1a: L7 verschoben, `cfx doctor`
 
