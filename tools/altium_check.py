@@ -564,16 +564,17 @@ class Result:
 def altium_running() -> bool | None:
     """True if X2.EXE runs, None if the process list cannot be read."""
     try:
-        listing = subprocess.run(
+        raw = subprocess.run(
             ["tasklist", "/FI", "IMAGENAME eq X2.EXE", "/NH"],
             capture_output=True,
-            text=True,
             timeout=30,
             check=False,
         ).stdout
     except (OSError, subprocess.SubprocessError):
         return None
-    return "x2.exe" in listing.lower()
+    # tasklist writes in the console code page ("ausgeführt" on German Windows): decoding it as
+    # text could fail and leave no output at all, so decode the bytes leniently
+    return b"x2.exe" in (raw or b"").lower()
 
 
 def snapshot(run: Path) -> dict[str, float]:

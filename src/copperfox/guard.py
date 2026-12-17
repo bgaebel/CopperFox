@@ -74,12 +74,12 @@ def altium_running() -> bool | None:
     if sys.platform != "win32":
         return False
     try:
-        result = subprocess.run(
-            ["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, check=False
-        )
+        result = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, check=False)
     except OSError:
         return None
-    out = result.stdout.upper()
+    # tasklist writes in the console code page; decoding it as text can fail on a process name
+    # with an umlaut, so decode the bytes leniently
+    out = (result.stdout or b"").decode("ascii", errors="replace").upper()
     if result.returncode != 0 or '"' not in out:  # no process list at all
         return None
     return any(f'"{name}"' in out for name in ALTIUM_PROCESSES)

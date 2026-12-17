@@ -254,12 +254,21 @@ class GuardTest(unittest.TestCase):
             with self.assertRaises(GuardError):
                 with WriteSession(self.project, [self.board], "test"):
                     pass
-        failed = subprocess.CompletedProcess([], 1, stdout="ERROR: no access", stderr="")
+        failed = subprocess.CompletedProcess([], 1, stdout=b"ERROR: no access", stderr=b"")
         with mock.patch.object(guard.sys, "platform", "win32"):
             with mock.patch.object(guard.subprocess, "run", return_value=failed):
                 self.assertIsNone(REAL_ALTIUM_RUNNING())
             with mock.patch.object(guard.subprocess, "run", side_effect=OSError):
                 self.assertIsNone(REAL_ALTIUM_RUNNING())
+
+    def test_process_list_in_the_console_code_page(self) -> None:
+        # "Prüfung.exe" in code page 850: the byte 0x81 is not valid in the ANSI code page
+        listing = b'"Pr\x81fung.exe","12","Console","1","1.000 K"\r\n'
+        with mock.patch.object(guard.sys, "platform", "win32"):
+            for extra, expected in ((b"", False), (b'"X2.EXE","7","Console","1","9 K"\r\n', True)):
+                done = subprocess.CompletedProcess([], 0, stdout=listing + extra, stderr=b"")
+                with mock.patch.object(guard.subprocess, "run", return_value=done):
+                    self.assertIs(REAL_ALTIUM_RUNNING(), expected)
 
     def test_file_held_by_another_program_is_refused(self) -> None:
         import ctypes

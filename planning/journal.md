@@ -19,7 +19,12 @@ A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `deci
    noch unter dem alten Schlüssel erreichbar). `test_fab` + `test_mcp` grün (45), Gate-Test grün,
    ruff sauber.
 6. E32, `research/m2.md`, `status.md`, `docs/development.md`.
-7. Nächster Schritt: M2 Schritt 5, AnalogBoard (L16, L17, L19, L20) und L48.
+7. Volle Suite (455): 5 Fehler in `tests/test_altium_check.py`, Ursache alt: `tasklist` schreibt
+   in der Konsolen-Codepage („ausgeführt“), mit `text=True` ging die Ausgabe verloren, sobald
+   Altium nicht lief. Behoben in `tools/altium_check.py` und im Schreibschutz `guard.py`
+   (dort wäre `cfx` bei einem Prozessnamen mit Umlaut abgestürzt); neuer Test in
+   `tests/test_guard.py`. `test_guard`, `test_altium_check`, `test_doctor` grün.
+8. Nächster Schritt: M2 Schritt 5, AnalogBoard (L16, L17, L19, L20) und L48.
 
 ## 17.12.2026 (spät) – Claude Code, M2 Schritt 3: Sondertexte (L18)
 
