@@ -509,3 +509,28 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   das Gate schließen (bindet Björn ohne neuen Befund); das Werkzeug ganz entfernen (der
   Vergleich mit Altium kann in M2/M3 wieder nützlich sein, das Werkzeug kostet liegend nichts).
 
+## E30 – `cfx fab`: Altiums Gerber-X2-Satz auf altium-monkeys Geometrie (17.12.2026)
+
+- **Entscheidung:** `cfx fab PCBDOC` schreibt den Gerber-X2-Satz so, wie Altiums Ausgabe
+  „Gerber X2 Files“ ihn benennt und attributiert. Die Geometrie der Lagen kommt unverändert aus
+  altium-monkey (`fab().to_gerbers`); `copperfox.fab` wählt die Lagen aus, benennt sie
+  (`<PcbDoc>_Copper_Signal_Top.gbr` …), setzt Altiums Datei-Attribute (`%TF.FileFunction` mit
+  Signal/Plane, `%TF.Part` Single/CustomerPanel, `G04 Layer_Physical_Order`, `%TF.MD5`) und
+  schreibt die Bohrdaten selbst als Gerber X2 (`PTH_Drill`, `NPTH_Drill`; altium-monkey kann nur
+  Excellon), aus `fab().view().holes()`. Welche Lagen, wie viele Nachkommastellen, Profil und
+  Bohrdateien: aus der Gerber-X2-Ausgabe im PrjPcb (`Record=GerberX2View`, `PlotX2.Set` mit
+  Altiums V7-Lagen-IDs), sonst Vorgaben (alle Kupfer-, Druck-, Lötstopp- und Pastenlagen,
+  Profil, Bohrungen). Ausgabeordner vorläufig wie Altium `Project Outputs for <Projekt>` neben
+  dem PrjPcb oder `--out`; vorhandene Dateien nur mit `--force` (vorher Sicherung über
+  `WriteSession`); Zip nur mit `--zip NAME` (F29 offen). Fehler von altium-monkey oder Bohrungen,
+  die cfx nicht schreiben kann, führen zu Exit 2 ohne Ausgabe (L21); `--force` schreibt trotzdem
+  und endet mit Exit 1. Das PcbDoc wird nur gelesen.
+- **Begründung:** Gemessen 17.12. (`research/m2.md`): altium-monkeys Geometrie ist bei
+  EtherCAT in allen Lagen gleich wie Altiums; was fehlte, waren Namen, Attribute, Auswahl und
+  Bohr-Gerber. Damit ist EtherCAT ganz gleich (10/10, gleiche Dateinamen) und die beiden Nutzen
+  zeigen nur noch die bekannten Geometrie-Lücken (L15–L20). Die Einstellungen aus dem PrjPcb zu
+  lesen erfüllt L22 für Gerber X2, ohne dass Altium laufen muss.
+- **Alternativen:** eigener Gerber-Schreiber (verwirft die gemessene Gleichheit von
+  altium-monkeys Geometrie); altium-monkeys klassische Dateien (`.GTL` …) mit Excellon behalten
+  (geht bei den Fertigern auch, ist aber nicht „wie Altiums Zip“, A14/F18); Upstream-Beitrag für
+  Bohr-Gerber an altium-monkey (später möglich, blockiert M2 nicht).

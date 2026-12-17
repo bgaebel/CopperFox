@@ -32,6 +32,7 @@ EXPECTED_TOOLS = {
     "pcb_repour",
     "lib_create_parts",
     "lib_normalize",
+    "fab",
 }
 
 CONTOUR = """\

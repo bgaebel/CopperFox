@@ -20,8 +20,9 @@ Open-source schematic, PCB and manufacturing toolchain that works **directly on 
 ## Command line
 
 `cfx sch apply-job`, `cfx pcb route`, `cfx pcb millpath`, `cfx pcb place`, `cfx pcb pour-gnd`,
-`cfx pcb repour`, `cfx lib create-parts`, `cfx lib normalize`; `cfx doctor` checks the installation
-and a project folder (more to come: `cfx fab`, `cfx docs`).
+`cfx pcb repour`, `cfx lib create-parts`, `cfx lib normalize`; `cfx fab` writes the Gerber X2 file
+set of a board or panel as Altium's Gerber X2 output does; `cfx doctor` checks the installation
+and a project folder (more to come: `cfx docs`).
 
 `cfx mcp` serves the same commands as tools of a Model Context Protocol server (stdio), so an
 MCP client such as Claude Code can call them and get structured results (exit code, output,

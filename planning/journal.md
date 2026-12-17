@@ -5,6 +5,29 @@ Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Date
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
 
+## 17.12.2026 (Abend) – Claude Code, M2: `cfx fab` schreibt Altiums Gerber-X2-Satz
+
+1. Björn: „Ja, loslegen“ (Schritt 1–2 aus `research/m2.md`).
+2. Vergleich Altium – altium-monkey: Altium schreibt Bohrdaten als Gerber (ein Flash je Loch,
+   Langlöcher als Obround, Blendenfunktionen ComponentDrill / ViaDrill,NotFilled / OtherDrill
+   „Pad Free-…“), `%TF.Part`, `Layer_Physical_Order`, `%TF.MD5` (ohne CR/LF nachgerechnet). Die
+   Gerber-X2-Einstellungen stehen im PrjPcb (`Record=GerberX2View`, `PlotX2.Set` mit V7-IDs).
+3. Paket `src/copperfox/fab/` (`settings.py`, `drill.py`, `gerber_x2.py`) und Befehl
+   `cfx fab` (`commands/fab.py`), Entscheidung E30. Fehler → Exit 2 ohne Ausgabe (L21),
+   vorhandene Dateien nur mit `--force`, Zip mit `--zip NAME`.
+4. Ergebnis gegen Altiums Zips: EtherCAT 10/10 gleich mit Altiums Dateinamen; DA08_CPU-Nutzen
+   13/17 und AnalogBoard 11/17 (nur die bekannten Geometrie-Lücken); Namen und Attribute bei
+   allen drei gleich.
+5. `tools/compare_gerber.py` korrigiert: Region-Konturen nach Nonzero-Regel (vorher warf
+   `make_valid` bei 4.5-Rundung 98 mm² Kupfer weg), Obround-Flashes in Bohr-Gerber als
+   Langlöcher (vorher ungeprüft). Tests in `tests/test_compare_gerber.py`.
+6. `tests/test_fab.py` (21 Tests, davon ein Gate-Test mit `CFX_TESTDATA`: EtherCAT und
+   DA08_CPU-Nutzen gegen Altiums Zip); `tests/test_mcp.py` kennt das neue Werkzeug `fab`.
+   Volle Suite ohne DA08: 445 Tests, alle grün (47 übersprungen); Gate-Test mit DA08 grün.
+7. Doku: README, `docs/development.md`, `tools/README.md`, `research/m2.md`, Status.
+
+**Nächster Schritt:** Schritt 3, Sondertexte (L18); F29 bleibt offen.
+
 ## 17.12.2026 (Nachmittag) – Claude Code, M2 begonnen: Bestandsaufnahme und Arbeitsplan
 
 1. Björn: „M2 Fertigung“ (F28). Status und Roadmap: M2 in Arbeit.

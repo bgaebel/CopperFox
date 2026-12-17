@@ -5,7 +5,8 @@
 - **Datum:** 17.12.2026
 - **Meilenstein:** M1a Vorlage ohne DelphiScripts – **abgeschlossen 17.12.2026** (Gate mit Björns
   Prüfungen F25/F26, Prüfschleife F21 pausiert, E29); M0 abgeschlossen 14.12.2026 (Go, E14).
-  **Nächster Meilenstein: M2 Fertigung** (Björn 17.12.2026, F28) – begonnen
+  **Nächster Meilenstein: M2 Fertigung** (Björn 17.12.2026, F28) – in Arbeit: `cfx fab` schreibt
+  Altiums Gerber-X2-Satz (E30), EtherCAT ganz gleich wie Altiums Zip
 - **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
   `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
   Paket `src/copperfox/` mit `cfx` (`pip install -e .`, F22), Schreibschutz `guard.py` (L11:
@@ -46,9 +47,10 @@
   `CFX_TESTDATA`; ohne werden die History-Tests übersprungen; zwei Log-Vergleiche mit
   PlaceOnPcb.pas springen aus, seit Altium-Läufe am 06.12. die Logs ersetzt haben). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** M2 Schritt 1–2 (`research/m2.md`): `cfx fab` mit Altiums Dateisatz und
-  Bohrdaten als Gerber, Ziel EtherCAT ganz gleich. Bestandsaufnahme 17.12.: EtherCAT 10/10,
-  DA08_CPU-Nutzen 13/17, AnalogBoard 11/17 gleich (wie M0); F29 (Zip-Name, Ausgabeordner) offen.
+- **Nächster Schritt:** M2 Schritt 3 (`research/m2.md`): Sondertexte (L18, `.Layer_ID`, Datum),
+  dann Nutzen-Innenlagen (L15). Stand 17.12.: `cfx fab` gebaut (E30), EtherCAT 10/10 mit Altiums
+  Dateinamen, DA08_CPU-Nutzen 13/17, AnalogBoard 11/17 (nur noch Geometrie-Lücken L15–L20).
+  F29 (Zip-Name, Ausgabeordner) offen, vorläufig `Project Outputs for <Projekt>` und `--zip NAME`.
   Linux-Prüfung auf später verschoben
 - **Blockiert durch:** nichts
 

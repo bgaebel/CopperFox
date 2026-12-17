@@ -68,6 +68,7 @@ class Aperture:
     shape: object
     diameter: float | None = None
     size: tuple[float, float] | None = None  # rectangle width and height
+    slot: tuple[float, float, float] | None = None  # obround: width, half end-centre offset
 
 
 def circle(cx: float, cy: float, radius: float):
@@ -302,7 +303,8 @@ class GerberReader:
                 r = min(w, h) / 2
                 dx, dy = max(0.0, w / 2 - r), max(0.0, h / 2 - r)
                 line = LineString([(-dx, -dy), (dx, dy)]) if dx or dy else Point(0, 0)
-                shape, aperture = line.buffer(r, quad_segs=16), Aperture(EMPTY)
+                aperture = Aperture(EMPTY, slot=(2 * r, dx, dy))
+                shape = line.buffer(r, quad_segs=16)
             case "P":
                 rotation = params[2] / self.scale if len(params) > 2 else 0.0
                 vertices = round(params[1] / self.scale)
@@ -449,14 +451,19 @@ class GerberReader:
         self.close_contour()
         if self.aperture is not None:
             self.add(affinity.translate(self.aperture.shape, *target))
-            if self.aperture.diameter is not None:
+            if self.aperture.slot is not None:  # Altium's drill X2 flashes slots as obrounds
+                width, dx, dy = self.aperture.slot
+                x, y = target
+                end = (x + dx, y + dy) if dx or dy else None
+                self.hits.append(Hit(width, (x - dx, y - dy), end))
+            elif self.aperture.diameter is not None:
                 self.hits.append(Hit(self.aperture.diameter, target))
         self.x, self.y = target
 
     def close_contour(self) -> None:
         """Finish the current region contour."""
         if self.in_region and len(self.contour) >= 3:
-            self.add(polygonal(Polygon(self.contour)))
+            self.add(filled(self.contour))
         self.contour = []
 
     def close_repeat(self) -> None:
@@ -482,6 +489,37 @@ def compose(items: list[tuple[bool, object]]):
         merged = shapely.union_all([g for _, g in run if not g.is_empty])
         result = result.union(merged) if dark else result.difference(merged)
     return polygonal(result)
+
+
+def filled(points: list[tuple[float, float]]):
+    """The area a region contour covers, filled by the nonzero winding rule.
+
+    A valid ring is its polygon. A ring that crosses itself (a cut-in contour whose bridge
+    edges cross after rounding to the file's format) is split into faces at the crossings;
+    a face is dark where the contour winds around it (nonzero), as CAM tools fill it.
+    shapely's make_valid would fill by parity instead and drop doubly covered faces.
+    """
+    polygon = Polygon(points)
+    if polygon.is_valid:
+        return polygon
+    ring = [*points, points[0]]
+    noded = shapely.node(LineString(ring))
+    faces = shapely.get_parts(shapely.polygonize(shapely.get_parts(noded)))
+    dark = [face for face in faces if winding(ring, face.representative_point()) != 0]
+    return shapely.union_all(dark) if dark else EMPTY
+
+
+def winding(ring: list[tuple[float, float]], point) -> int:
+    """Winding number of a closed ring around a point."""
+    px, py = point.x, point.y
+    number = 0
+    for (x0, y0), (x1, y1) in pairwise(ring):
+        side = (x1 - x0) * (py - y0) - (px - x0) * (y1 - y0)
+        if y0 <= py < y1 and side > 0:
+            number += 1
+        elif y1 <= py < y0 and side < 0:
+            number -= 1
+    return number
 
 
 def polygonal(geometry):
