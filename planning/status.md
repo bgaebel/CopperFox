@@ -7,7 +7,8 @@
   Prüfungen F25/F26, Prüfschleife F21 pausiert, E29); M0 abgeschlossen 14.12.2026 (Go, E14).
   **Nächster Meilenstein: M2 Fertigung** (Björn 17.12.2026, F28) – in Arbeit: `cfx fab` schreibt
   Altiums Gerber-X2-Satz (E30), EtherCAT ganz gleich wie Altiums Zip; Sondertexte (Datum aus
-  der Ländereinstellung, `.Layer_ID`) wie Altium (E31), DA08_CPU-Nutzen 14/17
+  der Ländereinstellung, `.Layer_ID`) wie Altium (E31); Nutzen-Innenlagen nach Lage im Aufbau
+  (E32), DA08_CPU-Nutzen 16/17
 - **Erledigt in M1a:** Analyse der sieben DelphiScripts (`research/m1a.md`, Portierpläne in
   `research/m1a-analyse.md`); Befehlsschema (E16), Umfang (E17), Schreibregeln (E18).
   Paket `src/copperfox/` mit `cfx` (`pip install -e .`, F22), Schreibschutz `guard.py` (L11:
@@ -48,9 +49,10 @@
   `CFX_TESTDATA`; ohne werden die History-Tests übersprungen; zwei Log-Vergleiche mit
   PlaceOnPcb.pas springen aus, seit Altium-Läufe am 06.12. die Logs ersetzt haben). Einrichtung für andere
   Rechner/Instanzen: `docs/development.md`.
-- **Nächster Schritt:** M2 Schritt 4 (`research/m2.md`): Nutzen-Innenlagen (L15). Stand 17.12.:
-  `cfx fab` gebaut (E30), Sondertexte erledigt (L18, E31); EtherCAT 10/10 mit Altiums
-  Dateinamen, DA08_CPU-Nutzen 14/17 (Rest L15 und Logo-Flächen L48), AnalogBoard 12/17.
+- **Nächster Schritt:** M2 Schritt 5 (`research/m2.md`): AnalogBoard (L16 Planes im Nutzen,
+  L17 Mehrkanal, L19 Exposed Pads, L20 Bemaßung), dazu L48 (Logo-Flächen). Stand 17.12.:
+  `cfx fab` (E30), Sondertexte (L18, E31) und Nutzen-Innenlagen (L15, E32) erledigt; EtherCAT
+  10/10, DA08_CPU-Nutzen 16/17 (Rest L48), AnalogBoard 12/17.
   F29 (Zip-Name, Ausgabeordner) offen, vorläufig `Project Outputs for <Projekt>` und `--zip NAME`.
   Linux-Prüfung auf später verschoben
 - **Blockiert durch:** nichts

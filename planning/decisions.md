@@ -556,3 +556,26 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   nach Windows); Upstream-Änderung in altium-monkey (später möglich; dessen Formatierung ist
   absichtlich die US-Form seiner Referenzen); `.Layer_ID` als Lagenposition im Aufbau (für Top
   gleich, für andere Lagen unbelegt – offen in F30).
+
+## E32 – Nutzen: Kupferlagen der eingebetteten Platine nach Lage im Aufbau, als Anpassung in cfx (17.12.2026)
+
+- **Entscheidung:** `cfx fab` ordnet beim Nutzen die Kupferlagen jeder eingebetteten Platine den
+  Kupferlagen des Nutzens nach ihrer Lage im Aufbau zu (oben nach unten), wie Altium.
+  Umsetzung als schmale Anpassung in `copperfox.fab.panel_layers`: Während `cfx fab` zeichnet,
+  ersetzt ein Kontextmanager altium-monkeys Laden der Kindplatine
+  (`embedded_boards._Composition._load_child`) und gibt eine Kindplatine zurück, die zwischen
+  ihren Schlüsseln und denen des Nutzens übersetzt (`layer`, `panel_token`); danach ist alles wie
+  vorher. Nur bei gleicher Zahl der Kupferlagen und gleicher Art (Signal/Plane) an jeder
+  Stelle; sonst bleibt altium-monkeys Zuordnung, mit Hinweis im Log. Fehlen die Innereien
+  (andere altium-monkey-Version), meldet cfx für Nutzen einen Fehler (Exit 2) statt still
+  falscher Innenlagen. Geprüft mit altium-monkey 2026.11.26 (gepinnt).
+- **Begründung:** Gemessen 17.12. (`research/m2.md`): Im DA08_CPU-Nutzen heißen die Innenlagen
+  MID5/MID6, in der Platine MID1/MID2; altium-monkey ordnet nach Schlüssel zu und lässt das
+  Kupfer der Innenlagen weg. Mit der Anpassung sind beide Innenlagen innerhalb 2,5 µm gleich
+  wie Altiums Zip, der Nutzen 16/17. Die Änderung ist auf zwei Methoden begrenzt, durch Tests
+  und den Gate-Test abgesichert und fällt weg, sobald altium-monkey selbst so zuordnet.
+- **Alternativen:** Innenlagen der Kindplatine selbst ausgeben und in die Gerber-Dateien des
+  Nutzens einfügen (eigener Gerber-Zusammenbau, viel mehr Code und Fehlerquellen); auf einen
+  Upstream-Fix warten (blockiert M2; ein Issue an altium-monkey ist trotzdem sinnvoll, öffentlich,
+  daher nur mit Björns Zustimmung); die Lagen im gelesenen Dokument umbenennen (greift tiefer in
+  den Lagenaufbau ein als zwei Methoden).

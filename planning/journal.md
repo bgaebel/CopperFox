@@ -5,6 +5,22 @@ Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Date
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
 
+## 17.12.2026 (Nacht) – Claude Code, M2 Schritt 4: Nutzen-Innenlagen (L15)
+
+1. Björn: „Pushen, L15 starten“. `388104c` gepusht.
+2. Ursache in altium-monkey: Zuordnung Kindplatine → Nutzen über Lagen-Schlüssel
+   (`embedded_boards._Child`); Nutzen MID5/MID6, Platine MID1/MID2. AnalogBoard: gleiche
+   Schlüssel (PLANE1/2), dort ist es L16.
+3. `src/copperfox/fab/panel_layers.py` (neu): `stack_order`, ersetzt während des Zeichnens das
+   Laden der Kindplatine durch eine mit Übersetzung nach Lage im Aufbau; `commands/fab.py`
+   nutzt es, Hinweise und Fehler ins Log.
+4. Vergleich: DA08_CPU-Nutzen 16/17 (Kupfer L2/L3 gleich), AnalogBoard unverändert 12/17.
+5. Tests: `PanelLayersTest` (4), dabei eine Lücke gefunden und behoben (verschobene Kindlage war
+   noch unter dem alten Schlüssel erreichbar). `test_fab` + `test_mcp` grün (45), Gate-Test grün,
+   ruff sauber.
+6. E32, `research/m2.md`, `status.md`, `docs/development.md`.
+7. Nächster Schritt: M2 Schritt 5, AnalogBoard (L16, L17, L19, L20) und L48.
+
 ## 17.12.2026 (spät) – Claude Code, M2 Schritt 3: Sondertexte (L18)
 
 1. Björn: „dann weiter nach Plan“. Sondertexte der Gate-Platinen gelistet: `.Layer_ID`

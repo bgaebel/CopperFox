@@ -9,6 +9,7 @@ from pathlib import Path
 
 from copperfox.commands._output import InputError, check_input
 from copperfox.fab.gerber_x2 import FileSet, build, zip_bytes
+from copperfox.fab.panel_layers import stack_order
 from copperfox.fab.settings import SettingsError, find_project, read_settings
 from copperfox.fab.strings import (
     DateFormats,
@@ -153,7 +154,8 @@ def run(args: argparse.Namespace) -> int:
         print(f"{name}: cannot read {pcb.name}: {exc}", file=sys.stderr)
         return 2
     try:
-        built = build(fab, pcb.stem, settings, creation_date=moment.astimezone().isoformat())
+        with stack_order(bool(doc.embedded_boards)) as panel:
+            built = build(fab, pcb.stem, settings, creation_date=moment.astimezone().isoformat())
     except Exception as exc:  # nothing is written when the output cannot be made
         print(f"{name}: internal error, nothing written: {exc}", file=sys.stderr)
         return 4
@@ -163,6 +165,8 @@ def run(args: argparse.Namespace) -> int:
         f"({formats.date} {formats.time}, {formats.source})",
     )
     built.notes.extend(layer_notes)
+    built.notes.extend(panel.notes)
+    built.errors.extend(panel.errors)
     for error in built.errors:
         print(f"{name}: ERROR: {error}", file=sys.stderr)
     if built.errors and not args.force:

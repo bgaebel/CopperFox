@@ -21,12 +21,14 @@ from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import altium_monkey as am
 
 from copperfox.cli import main
 from copperfox.fab import drill
 from copperfox.fab.gerber_x2 import attribute, build, finish, retag, safe_name
+from copperfox.fab.panel_layers import copper_tokens, stack_order, token_map
 from copperfox.fab.settings import (
     GerberX2Settings,
     SettingsError,
@@ -379,6 +381,73 @@ class StringsTest(unittest.TestCase):
         self.assertIn("layer 32", notes[0])
 
 
+class PanelLayersTest(unittest.TestCase):
+    """L15: a panel places its child's copper by stack position (MID1 of the child on MID5)."""
+
+    def test_tokens_and_map(self) -> None:
+        layers = {"BOTTOM": (3, None), "TOP": (0, None), "MID6": (2, None), "MID5": (1, None)}
+        self.assertEqual(copper_tokens(layers), ["TOP", "MID5", "MID6", "BOTTOM"])
+        self.assertEqual(
+            token_map(["TOP", "MID1", "BOTTOM"], ["TOP", "MID5", "BOTTOM"]),
+            {"TOP": "TOP", "MID1": "MID5", "BOTTOM": "BOTTOM"},
+        )
+        self.assertIsNone(token_map(["TOP", "BOTTOM"], ["TOP", "MID1", "BOTTOM"]))
+
+    @staticmethod
+    def child(eb: object, tokens: list[str]) -> object:
+        refs = {t: SimpleNamespace(token=t) for t in tokens}
+        view = SimpleNamespace(_physical_copper_layers=lambda: list(refs.values()))
+        flip = eb._flip_map(tuple(tokens), ())
+        return eb._Child(Path("child.PcbDoc"), "0", view, refs, flip, 0)
+
+    def test_child_layers_follow_the_stack(self) -> None:
+        from altium_monkey.fab.view import embedded_boards as eb
+
+        child = self.child(eb, ["TOP", "MID1", "MID2", "BOTTOM"])
+        panel = SimpleNamespace(
+            _panel_copper={"TOP": (0, 0), "MID5": (1, 0), "MID6": (2, 0), "BOTTOM": (3, 0)}
+        )
+        loader = mock.Mock(return_value=child)
+        with mock.patch.object(eb._Composition, "_load_child", loader):
+            with stack_order(True) as report:
+                placed = eb._Composition._load_child(panel, Path("child.PcbDoc"))
+            self.assertIs(eb._Composition._load_child, loader)  # restored
+        self.assertIs(placed.layer("MID5", False), child.refs["MID1"])
+        self.assertIs(placed.layer("MID6", True), child.refs["MID1"])  # a flipped copy
+        self.assertIs(placed.layer("TOP", False), child.refs["TOP"])
+        self.assertIsNone(placed.layer("MID1", False))
+        self.assertEqual(placed.panel_token("MID2", False), "MID6")
+        self.assertEqual(placed.panel_token("MID1", True), "MID6")
+        self.assertEqual(placed.panel_token("TOPOVERLAY", True), "BOTTOMOVERLAY")
+        self.assertEqual(
+            report.notes, ["child.PcbDoc: copper by stack position MID1->MID5, MID2->MID6"]
+        )
+        self.assertEqual(report.errors, [])
+
+    def test_same_tokens_and_other_counts_stay(self) -> None:
+        from altium_monkey.fab.view import embedded_boards as eb
+
+        same = self.child(eb, ["TOP", "PLANE1", "BOTTOM"])
+        panel = SimpleNamespace(_panel_copper={"TOP": (0, 0), "PLANE1": (1, 0), "BOTTOM": (2, 0)})
+        with mock.patch.object(eb._Composition, "_load_child", mock.Mock(return_value=same)):
+            with stack_order(True) as report:
+                self.assertIs(eb._Composition._load_child(panel, Path("a.PcbDoc")), same)
+        two = self.child(eb, ["TOP", "BOTTOM"])
+        with mock.patch.object(eb._Composition, "_load_child", mock.Mock(return_value=two)):
+            with stack_order(True) as report:
+                self.assertIs(eb._Composition._load_child(panel, Path("b.PcbDoc")), two)
+        self.assertIn("matched by token", report.notes[0])
+
+    def test_unknown_altium_monkey_refuses_panels(self) -> None:
+        with mock.patch("copperfox.fab.panel_layers._internals", return_value=None):
+            with stack_order(True) as report:
+                pass
+            self.assertEqual(len(report.errors), 1)
+            with stack_order(False) as report:
+                pass
+            self.assertEqual(report.errors, [])
+
+
 class CommandTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -470,7 +539,7 @@ GATE = (
         "DA08_CPU_Probe/DA08_CPU_Panel_150.PcbDoc",
         "DA08_CPU_Probe/Project Outputs for DA08_CPU/DA08_CPU_Panel_150_Panel_Rev11.zip",
         "2026-12-12T23:46",
-        {"Copper,L2", "Copper,L3", "Legend,Top"},  # L15 inner layers, L48 logo regions
+        {"Legend,Top"},  # L48 logo regions
     ),
 )
 

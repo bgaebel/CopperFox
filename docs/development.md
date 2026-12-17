@@ -143,7 +143,8 @@ output of the PrjPcb: plotted layers as Altium V7 layer ids, decimals, profile, 
 sets Altium's file attributes (`gerber_x2`) and writes the drill files as Gerber X2 itself
 (`drill`). `.Print_Date`/`.Print_Time` are drawn at `--moment` in the date and time format of
 the Windows regional settings, as Altium does, and `.Layer_ID` as the text's layer number
-(`strings`, E31). Gate check: `tests/test_fab.py` (`GateTest`, needs `CFX_TESTDATA`) compares with the
-contents of Altium's zips through `tools/compare_gerber.py`. Known geometry gaps: inner layers
-of a panel (L15), logo regions a few µm smaller than Altium's (L48), and the AnalogBoard items
-L16, L17, L19, L20.
+(`strings`, E31). A panel places its embedded boards' copper layers by stack position, as
+Altium does (`panel_layers`, E32: an adapter around altium-monkey's child board, checked with
+altium-monkey 2026.11.26). Gate check: `tests/test_fab.py` (`GateTest`, needs `CFX_TESTDATA`) compares with the
+contents of Altium's zips through `tools/compare_gerber.py`. Known geometry gaps: logo regions
+a few µm smaller than Altium's (L48) and the AnalogBoard items L16, L17, L19, L20.
