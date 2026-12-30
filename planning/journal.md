@@ -5,6 +5,19 @@ Je Eintrag: Datum, Ort (Claude-Chat oder Claude Code), Schritte, geänderte Date
 A/E/F-Nummern, nächster Schritt. Kurz halten; Begründungen gehören nach `decisions.md`.
 
 
+## 30.12.2026 – Claude Code, M2 Schritt 5: AnalogBoard (L16, L17, L19, L20, L48)
+
+1. Björn: „Pushen, weiter“. `403ef76` und `1c57a8a` gepusht.
+2. Abweichungen beim AnalogBoard-Nutzen je Lage gemessen, Ursachen geklärt (`research/m2.md`).
+3. Neu `src/copperfox/fab/altium_drawing.py` (E33), Option `cfx fab --decimal-separator`,
+   `.Layer_ID` jetzt auch in eingebetteten Platinen; 8 Tests in `tests/test_fab.py`.
+4. Druck oben, Lötstopp oben und Paste oben gelöst, Planes im Nutzen bis auf Bogennäherung und
+   den Strich außerhalb der Platine. L48 geklärt: Altium nähert Bögen mit Sehnen an, cfx
+   schreibt echte Bögen; kein Handlungsbedarf.
+5. Die Änderungen der Codex-Session vom 22.12. (A18, LLM-Ablauf) sind weiter nicht committet.
+
+Nächster Schritt: M2 Schritt 6 (OutJob-Dateien lesen, Rest L22), Schritt 7 (Gate-Tests), F29.
+
 ## 17.12.2026 (Nacht) – Claude Code, M2 Schritt 4: Nutzen-Innenlagen (L15)
 
 1. Björn: „Pushen, L15 starten“. `388104c` gepusht.

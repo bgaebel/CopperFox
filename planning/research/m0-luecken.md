@@ -69,12 +69,12 @@ Spalte „Herkunft“: Kennungen der Einzelbefunde in `result.json` (`sch-`, `pc
 | Nr | Lücke | Schwere | Wochen | Herkunft |
 | --- | --- | --- | --- | --- |
 | L15 | Nutzen: Innenlagen der eingebetteten Platine nach Lage im Aufbau statt nach Namen zuordnen (Punkt 5) | Blocker | 0,5–1,5 | fab-1 |
-| L16 | Nutzen mit Plane-Lagen: Pullback und Split-Linien fehlen im Negativfilm; Plane-Film nicht gegen Altium geprüft; `compare_gerber.py` liest keine `%AB`-Blöcke | groß | 1,5–4 | fab-2, pour-9, fab-16 |
-| L17 | Logische Designatoren (Mehrkanal) in der Ausgabe ignoriert | groß | 0,3–1 | fab-3 |
+| L16 | **Erledigt 30.12.2026 (E33).** Nutzen mit Plane-Lagen: Pullback und Split-Linien fehlen im Negativfilm; Plane-Film nicht gegen Altium geprüft; `compare_gerber.py` liest keine `%AB`-Blöcke | groß | 1,5–4 | fab-2, pour-9, fab-16 |
+| L17 | **Erledigt 30.12.2026 (E33).** Logische Designatoren (Mehrkanal) in der Ausgabe ignoriert | groß | 0,3–1 | fab-3 |
 | L18 | Sondertexte und Ländereinstellung: `.Layer_ID`, Datum und Dezimalzeichen wie Altium | klein | 0,3–0,8 | fab-4, fab-10 |
-| L19 | Lötstoppöffnung zweier Exposed Pads fehlt (AnalogBoard; Referenz passt evtl. nicht zum Stand) | groß | 0,5–1,5 | fab-12 |
-| L20 | Bemaßung auf der Pastenlage des Nutzens fehlt | klein | 0,3–0,8 | fab-11 |
-| L48 | Logo-Flächen (Regionen) im Bestückungsdruck: Altium zeichnet sie an den Kanten einige µm größer (DA08_CPU-Nutzen, Bauteil N1, 364 Stellen, zusammen 0,49 mm²; gefunden 17.12.2026) | klein | 0,1–0,3 | M2 Schritt 3 |
+| L19 | **Erledigt 30.12.2026 (E33).** Lötstoppöffnung zweier Exposed Pads fehlt (AnalogBoard; Referenz passt evtl. nicht zum Stand) | groß | 0,5–1,5 | fab-12 |
+| L20 | **Erledigt 30.12.2026 (E33).** Bemaßung auf der Pastenlage des Nutzens fehlt | klein | 0,3–0,8 | fab-11 |
+| L48 | **Geklärt 30.12.2026, keine Änderung: Altium nähert Bögen mit Sehnen an, cfx schreibt echte Bögen.** Logo-Flächen (Regionen) im Bestückungsdruck: Altium zeichnet sie an den Kanten einige µm größer (DA08_CPU-Nutzen, Bauteil N1, 364 Stellen, zusammen 0,49 mm²; gefunden 17.12.2026) | klein | 0,1–0,3 | M2 Schritt 3 |
 | L21 | Stille Fehler: Ausgabe meldet „written“ trotz Board-Fehlern, leere Pick-and-Place ohne Meldung, fremde OLE-Datei als leere Platine | groß | 0,2–0,4 | fab-18, fab-15, crit-12 |
 | L22 | OutJob-/PrjPcb-Ausgabeeinstellungen in Fab-Optionen übersetzen (OutJob läuft sonst nur mit Altium) | groß | 1–2 | fab-6 |
 | L23 | Altiums Gerber-X2-Paket nachbilden (Bohrdaten als Gerber, Namen `<stem>_<Funktion>.gbr`, Zip, X2-Funktion des Bohrplans) – nur falls der Fertiger es verlangt (F12) | klein | 0,6–1,7 | fab-5, fab-19 |

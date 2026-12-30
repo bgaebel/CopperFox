@@ -27,6 +27,14 @@ import altium_monkey as am
 
 from copperfox.cli import main
 from copperfox.fab import drill
+from copperfox.fab.altium_drawing import (
+    altium_drawing,
+    child_area,
+    drop_empty_rows,
+    logical_designators,
+    plane_pullback,
+    prepare,
+)
 from copperfox.fab.gerber_x2 import attribute, build, finish, retag, safe_name
 from copperfox.fab.panel_layers import copper_tokens, stack_order, token_map
 from copperfox.fab.settings import (
@@ -448,6 +456,111 @@ class PanelLayersTest(unittest.TestCase):
             self.assertEqual(report.errors, [])
 
 
+class AltiumDrawingTest(unittest.TestCase):
+    """L16, L17, L19, L20: what Altium's films show that altium-monkey draws otherwise."""
+
+    @staticmethod
+    def channel_board(mode: str) -> SimpleNamespace:
+        def text(content: str, index: int | None, designator: bool = False) -> SimpleNamespace:
+            return SimpleNamespace(
+                text_content=content,
+                component_index=index,
+                is_designator=designator,
+                is_frame=False,
+                layer=33,
+            )
+
+        component = SimpleNamespace(designator="U1_CH2", raw_record={"SOURCEDESIGNATOR": "U1"})
+        return SimpleNamespace(
+            board=SimpleNamespace(raw_record={"DESIGNATORDISPLAYMODE": mode}),
+            components=[component],
+            pads=[],
+            texts=[
+                text("U1_CH2", 0, True),
+                text(".Designator", 0),
+                text("renamed", 0, True),
+                text("U1_CH2", None),
+            ],
+        )
+
+    def test_logical_designators_follow_the_display_mode(self) -> None:
+        board = self.channel_board("1")
+        self.assertEqual(logical_designators(board), 2)
+        self.assertEqual([t.text_content for t in board.texts], ["U1", "U1", "renamed", "U1_CH2"])
+        physical = self.channel_board("0")
+        self.assertEqual(logical_designators(physical), 0)
+        self.assertEqual(physical.texts[0].text_content, "U1_CH2")
+        self.assertIn("board.PcbDoc: 2 texts", prepare(self.channel_board("1"), "board.PcbDoc")[0])
+
+    def test_only_simple_pads_lose_rows_without_a_size(self) -> None:
+        alias, empty, sized = (4, 384, 9, 98, 118, 4), (10, 259, 1, 0, 0, 0), (10, 259, 1, 5, 5, 0)
+
+        def pad(mode: int, *rows: tuple) -> SimpleNamespace:
+            return SimpleNamespace(pad_mode=mode, full_stack_layer_entries=list(rows))
+
+        pads = [pad(0, alias, empty), pad(0, alias, sized), pad(2, alias, empty), pad(0)]
+        self.assertEqual(drop_empty_rows(SimpleNamespace(pads=pads)), 1)
+        self.assertEqual(
+            [p.full_stack_layer_entries for p in pads],
+            [[alias], [alias, sized], [alias, empty], []],
+        )
+
+    def test_empty_rows_closed_the_mask(self) -> None:
+        def openings(correct: bool) -> int:
+            doc = am.AltiumPcbDoc()
+            doc.set_outline_rectangle_mils(0, 0, 1000, 1000)
+            pad = doc.add_pad(
+                designator="9", position_mils=(500, 500), width_mils=100, height_mils=100,
+                layer=am.PcbLayer.TOP_SOLDER, shape="rectangle",
+            )  # fmt: skip
+            pad.full_stack_layer_entries = [(8, 259, 1, 0, 0, 0)]
+            if correct:
+                prepare(doc, "b")
+            return len(doc.fab().view().layer("TOPSOLDER").lands or ())
+
+        self.assertEqual((openings(False), openings(True)), (0, 1))
+
+    def test_plane_pullback(self) -> None:
+        stack = {"V9_STACK_LAYER5_LAYERID": "16842754", "V9_STACK_LAYER5_PULLBACKDISTANCE": "15mil"}
+        self.assertEqual(plane_pullback(stack, 2), 15.0)
+        self.assertEqual(plane_pullback(stack, 1), 20.0)
+        self.assertEqual(plane_pullback({"PLANE1PULLBACK": "12.5mil"}, 1), 12.5)
+
+    def test_child_area_strokes_the_outline_only(self) -> None:
+        square = [(0, 0), (100, 0), (100, 100), (0, 100)]
+        slot = [(100, 40), (150, 40), (150, 60), (100, 60)]
+        area = child_area([square, slot], 10)
+        self.assertAlmostEqual(area.bounds[0], -10)
+        self.assertAlmostEqual(area.bounds[2], 150)  # no pullback around the cutout
+
+    def test_patches_are_removed(self) -> None:
+        from altium_monkey.fab.view import dimensions
+        from altium_monkey.fab.view import embedded_boards as eb
+        from altium_monkey.fab.view.pcb_fab_view import PcbFabView
+
+        def state() -> tuple:
+            return (
+                dimensions._fixed,
+                eb.AltiumPcbDoc,
+                PcbFabView._indexed_direct_aperture_sources,
+            )
+
+        before = state()
+        with altium_drawing(am.AltiumPcbDoc(), ","):
+            self.assertEqual(dimensions._fixed(110.0, 2), "110,00")
+            self.assertIsNot(eb.AltiumPcbDoc, before[1])
+        self.assertEqual(state(), before)
+
+    def test_unknown_altium_monkey_refuses(self) -> None:
+        doc = SimpleNamespace(embedded_boards=[1], dimensions=[])
+        plain = SimpleNamespace(embedded_boards=[], dimensions=[])
+        with mock.patch("copperfox.fab.altium_drawing._internals", return_value=None):
+            with altium_drawing(doc, ".") as report:
+                self.assertIn("L16", report.errors[0])
+            with altium_drawing(plain, ".") as report:
+                self.assertEqual(report.errors, [])
+
+
 class CommandTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -539,7 +652,7 @@ GATE = (
         "DA08_CPU_Probe/DA08_CPU_Panel_150.PcbDoc",
         "DA08_CPU_Probe/Project Outputs for DA08_CPU/DA08_CPU_Panel_150_Panel_Rev11.zip",
         "2026-12-12T23:46",
-        {"Legend,Top"},  # L48 logo regions
+        {"Legend,Top"},  # L48: Altium draws the logo's arcs as coarse chords
     ),
 )
 

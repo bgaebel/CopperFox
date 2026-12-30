@@ -8,15 +8,16 @@ from datetime import datetime
 from pathlib import Path
 
 from copperfox.commands._output import InputError, check_input
+from copperfox.fab.altium_drawing import altium_drawing, clear_child_boards, prepare
 from copperfox.fab.gerber_x2 import FileSet, build, zip_bytes
 from copperfox.fab.panel_layers import stack_order
 from copperfox.fab.settings import SettingsError, find_project, read_settings
 from copperfox.fab.strings import (
     DateFormats,
     FormatError,
+    decimal_separator,
     locale_formats,
     print_parameters,
-    resolve_layer_ids,
 )
 from copperfox.guard import WriteSession
 
@@ -69,6 +70,11 @@ def register(subparsers: argparse._SubParsersAction) -> None:
         "--time-format",
         metavar="PATTERN",
         help="time pattern in Windows notation, e.g. HH:mm:ss (default: Windows long time)",
+    )
+    parser.add_argument(
+        "--decimal-separator",
+        choices=(".", ","),
+        help="decimal separator of dimensions (default: Windows regional settings)",
     )
     parser.add_argument(
         "--force",
@@ -148,13 +154,20 @@ def run(args: argparse.Namespace) -> int:
         import altium_monkey
 
         doc = altium_monkey.AltiumPcbDoc.from_file(pcb)
-        layer_notes = resolve_layer_ids(doc)
+        document_notes = prepare(doc, pcb.name)
         fab = doc.fab(parameters=printed)
     except Exception as exc:  # altium-monkey raises various errors on unreadable files
         print(f"{name}: cannot read {pcb.name}: {exc}", file=sys.stderr)
         return 2
     try:
-        with stack_order(bool(doc.embedded_boards)) as panel:
+        decimal = args.decimal_separator or decimal_separator()
+        with (
+            altium_drawing(doc, decimal) as drawing,
+            stack_order(bool(doc.embedded_boards)) as panel,
+        ):
+            if doc.embedded_boards:
+                clear_child_boards(doc, fab.view(), drawing)
+                fab = doc.fab(parameters=printed)  # a new view that sees the added regions
             built = build(fab, pcb.stem, settings, creation_date=moment.astimezone().isoformat())
     except Exception as exc:  # nothing is written when the output cannot be made
         print(f"{name}: internal error, nothing written: {exc}", file=sys.stderr)
@@ -164,9 +177,10 @@ def run(args: argparse.Namespace) -> int:
         f".Print_Date {printed['Print_Date']}, .Print_Time {printed['Print_Time']} "
         f"({formats.date} {formats.time}, {formats.source})",
     )
-    built.notes.extend(layer_notes)
-    built.notes.extend(panel.notes)
-    built.errors.extend(panel.errors)
+    built.notes.extend(document_notes)
+    for report in (drawing, panel):
+        built.notes.extend(dict.fromkeys(report.notes))
+        built.errors.extend(dict.fromkeys(report.errors))
     for error in built.errors:
         print(f"{name}: ERROR: {error}", file=sys.stderr)
     if built.errors and not args.force:

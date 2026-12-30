@@ -47,8 +47,14 @@ def locale_formats() -> DateFormats:
     return DateFormats(US_DATE, US_TIME, "English (United States), no Windows regional settings")
 
 
+def decimal_separator() -> str:
+    """The user's Windows decimal separator, as Altium's dimensions use it; "." elsewhere."""
+    return (_windows_pattern(0x0E) if sys.platform == "win32" else None) or "."
+
+
 def _windows_pattern(kind: int) -> str | None:
-    """One pattern of the user's locale (``GetLocaleInfoEx``): 0x1F short date, 0x1003 time."""
+    """One setting of the user's locale (``GetLocaleInfoEx``): 0x1F short date, 0x1003 time,
+    0x0E decimal separator."""
     import ctypes
 
     buffer = ctypes.create_unicode_buffer(100)

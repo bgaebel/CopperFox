@@ -579,3 +579,18 @@ Neueste unten. Überholte Entscheidungen bleiben stehen und bekommen „ersetzt 
   Upstream-Fix warten (blockiert M2; ein Issue an altium-monkey ist trotzdem sinnvoll, öffentlich,
   daher nur mit Björns Zustimmung); die Lagen im gelesenen Dokument umbenennen (greift tiefer in
   den Lagenaufbau ein als zwei Methoden).
+
+## E33 – Abweichungen von Altiums Zeichnung in cfx korrigieren, gebündelt in einem Modul (30.12.2026)
+
+- **Entscheidung:** `copperfox.fab.altium_drawing` korrigiert vier Unterschiede zwischen
+  altium-monkey 2026.11.26 und Altiums Filmen: logische Designatoren bei
+  `DESIGNATORDISPLAYMODE=1` (L17), leere Pad-Zeilen (L19), Bemaßungslinien auf Paste und Lötstopp
+  samt Dezimalzeichen (L20), Plane-Kupfer des Nutzens über eingebetteten Platinen (L16). Wo es
+  geht, wird das gelesene Dokument im Speicher geändert (nie gespeichert); nur Laden der
+  Kindplatine und Bemaßung werden während des Zeichnens ersetzt, wie bei E32. Fehlen die
+  Innereien, meldet cfx bei Nutzen und Bemaßungen einen Fehler (Exit 2).
+- Das Dezimalzeichen kommt aus der Windows-Ländereinstellung, `--decimal-separator` überschreibt es.
+- **Nicht nachgebildet:** Altiums Sehnen statt Bögen (L48) und der Pullback-Strich außerhalb der
+  Platine. Beides ändert an der gefertigten Platine nichts; cfx ist bei Bögen genauer.
+- **Begründung:** Messungen in `research/m2.md`, Schritt 5.
+- **Alternativen:** Upstream-Fix abwarten (blockiert M2); altium-monkey forken (Pflegeaufwand).
